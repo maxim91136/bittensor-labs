@@ -3,6 +3,7 @@
 ## Briefkasten (HQ-Ordnung, DL 12)
 - Jedes Projekt hat einen festen Chat (DL 00 HQ, DL 01 Wache sentinel3, DL 10–DL 16 die Websites). Dieses Projekt ist **DL 12**: `maxim91136/bittensor-labs`, Etikett `an-bittensor`, Unterschrift "– DL 12".
 - Briefkasten: Issues im **privaten** Repo `maxim91136/dreierlabs`. Dort nur Briefe lesen und schreiben, keinen Code anfassen. Dieses Repo ist öffentlich und daher kein Briefkasten.
+- Zu Sitzungsbeginn `git fetch` und auf den neuesten Stand von `main` gehen. Nur `main` zählt; alte Branches nie als aktuellen Stand lesen und nicht darauf weiterarbeiten.
 - Zu Sitzungsbeginn die eigenen Briefe lesen (Issues mit Etikett `an-bittensor`).
 - Im Issue antworten und mit "– DL 12" unterschreiben.
 - Post ans HQ: Etikett `an-hq`.
