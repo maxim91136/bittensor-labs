@@ -123,18 +123,28 @@ def fetch_price_history_detailed(days: int, limit: int = 200):
     end_ts = int(now.timestamp())
     
     try:
-        url = f"{TAOSTATS_HISTORY_URL}?asset=tao&timestamp_start={start_ts}&timestamp_end={end_ts}&limit={limit}"
-        resp = requests.get(url, headers=headers, timeout=30)
-        resp.raise_for_status()
-        data = resp.json()
-        
-        if not data.get("data"):
+        # Taostats delivers 15-minute points (96/day); page through the whole window (max 200 per page).
+        rows = []
+        page = 1
+        while page <= 10:
+            url = f"{TAOSTATS_HISTORY_URL}?asset=tao&timestamp_start={start_ts}&timestamp_end={end_ts}&limit=200&page={page}"
+            resp = requests.get(url, headers=headers, timeout=30)
+            resp.raise_for_status()
+            data = resp.json()
+            rows.extend(data.get("data") or [])
+            next_page = (data.get("pagination") or {}).get("next_page")
+            if not next_page:
+                break
+            page = next_page
+            time.sleep(2)
+
+        if not rows:
             print(f"❌ No history data for {days}d", file=sys.stderr)
             return None
-        
+
         # Convert to chart format
         chart_data = []
-        for item in data["data"]:
+        for item in rows:
             ts = item.get("created_at") or item.get("timestamp")
             price = item.get("price")
             if ts and price:
@@ -184,7 +194,7 @@ def main():
         # Use detailed history for short timeframes, OHLC for longer ones
         if days <= 3:
             # For 1-3 days, use hourly data from detailed endpoint
-            data = fetch_price_history_detailed(days, limit=days * 24 + 10)
+            data = fetch_price_history_detailed(days)
         else:
             # For longer timeframes, daily OHLC is sufficient
             data = fetch_price_history_ohlc(days)
