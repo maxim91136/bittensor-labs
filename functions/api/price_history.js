@@ -53,6 +53,19 @@ export async function onRequest(context) {
       });
     }
     
+    // Candle/volume mode: ?ohlcv=1 adds candles and volume bars (Taostats OHLC)
+    const candles = url.searchParams.get('ohlcv') === '1' ? data.ohlcv?.[range] : null;
+    if (candles?.length) {
+      return new Response(JSON.stringify({
+        prices: rangeData,
+        ohlcv: candles.map(c => ({ x: c.x, o: c.o, h: c.h, l: c.l, c: c.c })),
+        volume: candles.map(c => ({ x: c.x, y: c.v })),
+        _source: data._source || 'taostats',
+        _timestamp: data._timestamp,
+        range: range
+      }), { status: 200, headers: cors });
+    }
+
     // Return in CoinGecko-compatible format: { prices: [[ts, price], ...] }
     return new Response(JSON.stringify({
       prices: rangeData,

@@ -38,6 +38,45 @@ def fetch_price_history_binance(days: int):
         return None
 
 
+CANDLES = {}
+
+
+def _candle(item):
+    """Taostats OHLC item -> chart candle (ts in ms, volume = rolling 24h volume at candle end)."""
+    try:
+        dt = datetime.fromisoformat(item["timestamp"].replace("Z", "+00:00"))
+        return {"x": int(dt.timestamp() * 1000), "o": float(item["open"]), "h": float(item["high"]),
+                "l": float(item["low"]), "c": float(item["close"]), "v": float(item.get("volume_24h") or 0)}
+    except Exception:
+        return None
+
+
+def fetch_candles(days: int, period: str):
+    """Fetch OHLC candles (period 1h or 1d) for the last `days` days, paged (max 200 per page)."""
+    headers = {"accept": "application/json", "Authorization": TAOSTATS_API_KEY}
+    now = datetime.now(timezone.utc)
+    start_ts = int((now - timedelta(days=days)).timestamp())
+    end_ts = int(now.timestamp())
+    rows, page = [], 1
+    try:
+        while page <= 10:
+            url = f"{TAOSTATS_OHLC_URL}?asset=tao&period={period}&timestamp_start={start_ts}&timestamp_end={end_ts}&limit=200&page={page}"
+            resp = requests.get(url, headers=headers, timeout=30)
+            resp.raise_for_status()
+            data = resp.json()
+            rows.extend(data.get("data") or [])
+            page = (data.get("pagination") or {}).get("next_page")
+            if not page:
+                break
+            time.sleep(2)
+    except Exception as e:
+        print(f"❌ Candle fetch failed for {days}d: {e}", file=sys.stderr)
+        return None
+    out = sorted((c for c in map(_candle, rows) if c), key=lambda c: c["x"])
+    print(f"✅ Fetched {len(out)} {period} candles for {days}d", file=sys.stderr)
+    return out or None
+
+
 def fetch_price_history_ohlc(days: int):
     """Fetch price history using OHLC endpoint (daily candles)."""
     if not TAOSTATS_API_KEY:
@@ -97,6 +136,7 @@ def fetch_price_history_ohlc(days: int):
         
         # Sort ascending by timestamp
         chart_data.sort(key=lambda x: x[0])
+        CANDLES[str(days)] = sorted((c for c in map(_candle, all_data) if c), key=lambda c: c["x"])
         
         print(f"✅ Fetched {len(chart_data)} OHLC points for {days}d", file=sys.stderr)
         return chart_data
@@ -206,6 +246,12 @@ def main():
             if data:
                 sources.add("binance")
 
+        if days <= 7 and TAOSTATS_API_KEY:
+            time.sleep(3)
+            candles = fetch_candles(days, "1h")
+            if candles:
+                CANDLES[key] = candles
+
         if data:
             result["data"][key] = data
         else:
@@ -216,6 +262,8 @@ def main():
         sys.exit(1)
     
     result["_source"] = "+".join(sorted(sources)) or "taostats"
+    # Candles (open/high/low/close + volume) for the candle/volume chart modes
+    result["ohlcv"] = {k: v for k, v in CANDLES.items() if v}
 
     # Save to file
     output_file = "price_history.json"
