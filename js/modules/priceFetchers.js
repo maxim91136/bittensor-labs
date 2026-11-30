@@ -283,7 +283,20 @@ export async function fetchEthPriceHistory(range = '7') {
   } catch (e) {
     if (window._debug) console.debug('ETH price history fetch failed:', e);
   }
-  return null;
+
+  // Fallback to CoinGecko (same as BTC) when Binance is unavailable
+  const cgDays = Math.min(days, 365);
+  const cgInterval = cgDays <= 7 ? '' : '&interval=daily';
+  try {
+    const res = await fetchT(`${COINGECKO_API}/coins/ethereum/market_chart?vs_currency=usd&days=${cgDays}${cgInterval}`, { cache: 'no-store' });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data?.prices?.length) return null;
+    setCachedPrice?.(cacheKey, data.prices);
+    return data.prices;
+  } catch (e) {
+    return null;
+  }
 }
 
 /**
@@ -317,7 +330,20 @@ export async function fetchSolPriceHistory(range = '7') {
   } catch (e) {
     if (window._debug) console.debug('SOL price history fetch failed:', e);
   }
-  return null;
+
+  // Fallback to CoinGecko (same as BTC) when Binance is unavailable
+  const cgDays = Math.min(days, 365);
+  const cgInterval = cgDays <= 7 ? '' : '&interval=daily';
+  try {
+    const res = await fetchT(`${COINGECKO_API}/coins/solana/market_chart?vs_currency=usd&days=${cgDays}${cgInterval}`, { cache: 'no-store' });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data?.prices?.length) return null;
+    setCachedPrice?.(cacheKey, data.prices);
+    return data.prices;
+  } catch (e) {
+    return null;
+  }
 }
 
 /**

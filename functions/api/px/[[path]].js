@@ -11,7 +11,9 @@ const UPSTREAM = {
       'simple/price': ['ids', 'vs_currencies', 'include_24hr_change'],
       'coins/bittensor': [],
       'coins/bittensor/market_chart': ['vs_currency', 'days', 'interval'],
-      'coins/bitcoin/market_chart': ['vs_currency', 'days', 'interval']
+      'coins/bitcoin/market_chart': ['vs_currency', 'days', 'interval'],
+      'coins/ethereum/market_chart': ['vs_currency', 'days', 'interval'],
+      'coins/solana/market_chart': ['vs_currency', 'days', 'interval']
     } }
 };
 const VALUE = /^[A-Za-z0-9_,.\-]{1,40}$/;
