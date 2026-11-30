@@ -1010,6 +1010,12 @@ async function initDashboard() {
   // Expose taostats globally and update UI after available
   window._taostats = taostats ?? null;
 
+  // First load got nothing at all (e.g. slow/hanging request): try once more shortly after
+  if (!networkData && !taostats && !window._initRetryDone) {
+    window._initRetryDone = true;
+    setTimeout(() => { try { refreshDashboard(); } catch (e) { /* ignore */ } }, 4000);
+  }
+
   // Set lastUpdated BEFORE updates so tooltips have access (same as refreshDashboard)
   let lastUpdated = null;
   if (taoPrice && taoPrice.last_updated) {

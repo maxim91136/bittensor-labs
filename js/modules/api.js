@@ -2,11 +2,24 @@
 import { API_BASE } from './config.js';
 
 /**
+ * fetch with timeout: a hanging request must never block the whole dashboard load.
+ */
+export async function fetchT(url, opts = {}, ms = 8000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { ...opts, signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
  * Fetch network data (validator count, active miners, etc.)
  */
 export async function fetchNetworkData() {
   try {
-    const res = await fetch(`${API_BASE}/network`);
+    const res = await fetchT(`${API_BASE}/network`, {}, 12000);
     if (!res.ok) throw new Error(`Network API error: ${res.status}`);
     const data = await res.json();
     return data;
@@ -21,7 +34,7 @@ export async function fetchNetworkData() {
  */
 export async function fetchTaostats() {
   try {
-    const res = await fetch(`${API_BASE}/taostats`);
+    const res = await fetchT(`${API_BASE}/taostats`, {}, 12000);
     if (!res.ok) throw new Error(`Taostats API error: ${res.status}`);
     const data = await res.json();
     if (!data || !data.circulating_supply || !data.price) throw new Error('No valid Taostats data');
