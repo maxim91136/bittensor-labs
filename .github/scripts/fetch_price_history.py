@@ -41,6 +41,22 @@ def fetch_price_history_binance(days: int):
 CANDLES = {}
 
 
+def fetch_compare_series(symbol: str, days: int):
+    """Close prices of a comparison coin (BTC/ETH/SOL vs USDT) from Binance public klines."""
+    interval = "1h" if days <= 7 else "1d"
+    limit = days * 24 if days <= 7 else days
+    for base in ("https://data-api.binance.vision/api/v3/klines", "https://api.binance.com/api/v3/klines"):
+        try:
+            resp = requests.get(base, params={"symbol": symbol, "interval": interval, "limit": min(limit, 1000)}, timeout=30)
+            resp.raise_for_status()
+            rows = resp.json()
+            if rows:
+                return [[int(k[0]), float(k[4])] for k in rows]
+        except Exception as e:
+            print(f"⚠️ compare {symbol} {days}d via {base}: {e}", file=sys.stderr)
+    return None
+
+
 def _candle(item):
     """Taostats OHLC item -> chart candle (ts in ms, volume = rolling 24h volume at candle end)."""
     try:
@@ -262,6 +278,16 @@ def main():
         sys.exit(1)
     
     result["_source"] = "+".join(sorted(sources)) or "taostats"
+    # Comparison coins for the TAO-vs-BTC/ETH/SOL chart (served from our own API, no live upstream calls)
+    compare = {}
+    for coin, symbol in (("btc", "BTCUSDT"), ("eth", "ETHUSDT"), ("sol", "SOLUSDT")):
+        for key, days in timeframes.items():
+            series = fetch_compare_series(symbol, days)
+            if series:
+                compare.setdefault(coin, {})[key] = series
+    result["compare"] = compare
+    print(f"✅ Compare series: { {c: len(v) for c, v in compare.items()} }", file=sys.stderr)
+
     # Candles (open/high/low/close + volume) for the candle/volume chart modes
     result["ohlcv"] = {k: v for k, v in CANDLES.items() if v}
 

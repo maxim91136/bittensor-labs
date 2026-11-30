@@ -202,6 +202,21 @@ export async function fetchPriceHistory(range = '7', options = {}) {
   return null;
 }
 
+/** Comparison series from our own API (precomputed, fast); null if unavailable. */
+async function fetchOwnCompare(coin, key, cacheKey) {
+  if (key === 'max') return null;
+  try {
+    const res = await fetchT(`${API_BASE}/price_history?range=${key}&coin=${coin}`, { cache: 'no-store' }, 6000);
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data?.prices?.length) return null;
+    setCachedPrice?.(cacheKey, data.prices);
+    return data.prices;
+  } catch (e) {
+    return null;
+  }
+}
+
 /**
  * Fetch BTC price history for TAO vs BTC comparison
  * @param {string} range - Time range
@@ -214,6 +229,9 @@ export async function fetchBtcPriceHistory(range = '7') {
   const cacheKey = `btc_${key}`;
   const cached = getCachedPrice?.(cacheKey);
   if (cached) return cached;
+
+  const own = await fetchOwnCompare('btc', key, cacheKey);
+  if (own) return own;
 
   // Try Binance first (free, extensive history)
   try {
@@ -265,6 +283,9 @@ export async function fetchEthPriceHistory(range = '7') {
   const cached = getCachedPrice?.(cacheKey);
   if (cached) return cached;
 
+  const own = await fetchOwnCompare('eth', key, cacheKey);
+  if (own) return own;
+
   // Binance (free, extensive history)
   try {
     const interval = (!isMax && days <= 7) ? '1h' : '1d';
@@ -311,6 +332,9 @@ export async function fetchSolPriceHistory(range = '7') {
   const cacheKey = `sol_${key}`;
   const cached = getCachedPrice?.(cacheKey);
   if (cached) return cached;
+
+  const own = await fetchOwnCompare('sol', key, cacheKey);
+  if (own) return own;
 
   // Binance (free, extensive history)
   try {

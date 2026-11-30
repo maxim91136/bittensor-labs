@@ -40,6 +40,16 @@ export async function onRequest(context) {
       return new Response(JSON.stringify(data), { status: 200, headers: cors });
     }
     
+    // Comparison coin (btc/eth/sol): ?coin=eth -> same format, from precomputed series
+    const coin = url.searchParams.get('coin');
+    if (coin) {
+      const series = data.compare?.[coin]?.[range];
+      if (!series?.length) {
+        return new Response(JSON.stringify({ error: `No ${coin} data for range ${range}` }), { status: 404, headers: cors });
+      }
+      return new Response(JSON.stringify({ prices: series, _source: 'binance', _timestamp: data._timestamp, range, coin }), { status: 200, headers: cors });
+    }
+
     // Return specific timeframe
     const rangeData = data.data?.[range];
     if (!rangeData) {
