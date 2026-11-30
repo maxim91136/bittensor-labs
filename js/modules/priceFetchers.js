@@ -3,7 +3,7 @@
 
 import { API_BASE, BINANCE_API, COINGECKO_API } from './config.js';
 import { normalizeRange, getCachedPrice, setCachedPrice } from './utils.js';
-import { fetchTaostats, fetchTaostatsAggregates } from './api.js';
+import { fetchTaostats, fetchTaostatsAggregates, fetchT } from './api.js';
 
 // Module-level state
 let _eurUsdRate = null;
@@ -31,7 +31,7 @@ export function setEurUsdRate(rate) {
 export async function fetchTaoPrice() {
   // Try Binance first (real-time, <1s delay)
   try {
-    const binanceRes = await fetch(`${BINANCE_API}/ticker/24hr?symbol=TAOUSDT`, { cache: 'no-store' });
+    const binanceRes = await fetchT(`${BINANCE_API}/ticker/24hr?symbol=TAOUSDT`, { cache: 'no-store' });
     if (binanceRes.ok) {
       const ticker = await binanceRes.json();
       if (ticker?.lastPrice) {
@@ -76,7 +76,7 @@ export async function fetchTaoPrice() {
   // Last fallback: CoinGecko
   const url = `${COINGECKO_API}/simple/price?ids=bittensor&vs_currencies=usd&include_24hr_change=true`;
   try {
-    const res = await fetch(url);
+    const res = await fetchT(url);
     const data = await res.json();
     return {
       price: data.bittensor?.usd ?? null,
@@ -114,7 +114,7 @@ export async function fetchPriceHistory(range = '7', options = {}) {
   if (!isMax && !needsOHLCV) {
     try {
       const taostatsEndpoint = `${API_BASE}/price_history?range=${key}`;
-      const res = await fetch(taostatsEndpoint, { cache: 'no-store' });
+      const res = await fetchT(taostatsEndpoint, { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         if (data?.prices?.length) {
@@ -136,7 +136,7 @@ export async function fetchPriceHistory(range = '7', options = {}) {
       const interval = (!isMax && days <= 7) ? '1h' : '1d';
       const limit = (!isMax && days <= 7) ? days * 24 : Math.min(days, 1000);
       const endpoint = `${BINANCE_API}/klines?symbol=TAOUSDT&interval=${interval}&limit=${limit}`;
-      const res = await fetch(endpoint, { cache: 'no-store' });
+      const res = await fetchT(endpoint, { cache: 'no-store' });
       if (res.ok) {
         const klines = await res.json();
         if (klines?.length) {
@@ -168,7 +168,7 @@ export async function fetchPriceHistory(range = '7', options = {}) {
   // Candle/volume mode: Taostats candles as fallback when Binance (real per-candle volume) is unavailable
   if (!isMax && needsOHLCV) {
     try {
-      const res = await fetch(`${API_BASE}/price_history?range=${key}&ohlcv=1`, { cache: 'no-store' });
+      const res = await fetchT(`${API_BASE}/price_history?range=${key}&ohlcv=1`, { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         if (data?.ohlcv?.length) {
@@ -188,7 +188,7 @@ export async function fetchPriceHistory(range = '7', options = {}) {
     const interval = cgDays <= 7 ? '' : '&interval=daily';
     const endpoint = `${COINGECKO_API}/coins/bittensor/market_chart?vs_currency=usd&days=${cgDays}${interval}`;
     try {
-      const res = await fetch(endpoint, { cache: 'no-store' });
+      const res = await fetchT(endpoint, { cache: 'no-store' });
       if (!res.ok) return null;
       const data = await res.json();
       if (!data?.prices?.length) return null;
@@ -220,7 +220,7 @@ export async function fetchBtcPriceHistory(range = '7') {
     const interval = (!isMax && days <= 7) ? '1h' : '1d';
     const limit = (!isMax && days <= 7) ? days * 24 : Math.min(days, 1000);
     const endpoint = `${BINANCE_API}/klines?symbol=BTCUSDT&interval=${interval}&limit=${limit}`;
-    const res = await fetch(endpoint, { cache: 'no-store' });
+    const res = await fetchT(endpoint, { cache: 'no-store' });
     if (res.ok) {
       const klines = await res.json();
       if (klines?.length) {
@@ -239,7 +239,7 @@ export async function fetchBtcPriceHistory(range = '7') {
   const cgInterval = cgDays <= 7 ? '' : '&interval=daily';
   const endpoint = `${COINGECKO_API}/coins/bitcoin/market_chart?vs_currency=usd&days=${cgDays}${cgInterval}`;
   try {
-    const res = await fetch(endpoint, { cache: 'no-store' });
+    const res = await fetchT(endpoint, { cache: 'no-store' });
     if (!res.ok) return null;
     const data = await res.json();
     if (!data?.prices?.length) return null;
@@ -270,7 +270,7 @@ export async function fetchEthPriceHistory(range = '7') {
     const interval = (!isMax && days <= 7) ? '1h' : '1d';
     const limit = (!isMax && days <= 7) ? days * 24 : Math.min(days, 1000);
     const endpoint = `${BINANCE_API}/klines?symbol=ETHUSDT&interval=${interval}&limit=${limit}`;
-    const res = await fetch(endpoint, { cache: 'no-store' });
+    const res = await fetchT(endpoint, { cache: 'no-store' });
     if (res.ok) {
       const klines = await res.json();
       if (klines?.length) {
@@ -304,7 +304,7 @@ export async function fetchSolPriceHistory(range = '7') {
     const interval = (!isMax && days <= 7) ? '1h' : '1d';
     const limit = (!isMax && days <= 7) ? days * 24 : Math.min(days, 1000);
     const endpoint = `${BINANCE_API}/klines?symbol=SOLUSDT&interval=${interval}&limit=${limit}`;
-    const res = await fetch(endpoint, { cache: 'no-store' });
+    const res = await fetchT(endpoint, { cache: 'no-store' });
     if (res.ok) {
       const klines = await res.json();
       if (klines?.length) {
@@ -327,7 +327,7 @@ export async function fetchSolPriceHistory(range = '7') {
 export async function fetchEurUsdRate() {
   if (_eurUsdRate) return _eurUsdRate;
   try {
-    const res = await fetch(`${BINANCE_API}/ticker/price?symbol=EURUSDT`, { cache: 'no-store' });
+    const res = await fetchT(`${BINANCE_API}/ticker/price?symbol=EURUSDT`, { cache: 'no-store' });
     if (res.ok) {
       const data = await res.json();
       _eurUsdRate = parseFloat(data.price);
@@ -353,7 +353,7 @@ export async function fetchCirculatingSupply() {
     return taostats.circulating_supply;
   }
   try {
-    const res = await fetch(`${COINGECKO_API}/coins/bittensor`);
+    const res = await fetchT(`${COINGECKO_API}/coins/bittensor`);
     const data = await res.json();
     window._circSupplySource = 'coingecko';
     return data.market_data?.circulating_supply ?? null;
