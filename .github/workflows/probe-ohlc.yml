@@ -9,24 +9,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: probe
-        env:
-          K: ${{ secrets.TAOSTATS_API_KEY }}
         run: |
-          python3 - <<'PY'
-          import os,json,urllib.request,time
-          o='https://api.taostats.io/v1/price/ohlc'
-          h='https://api.taostats.io/v1/price/history'
-          now=int(time.time())
-          tests=[("ohlc1d",o+f"?asset=tao&period=1d&timestamp_start={now-3*86400}&timestamp_end={now}&limit=2"),
-                 ("ohlc1h",o+f"?asset=tao&period=1h&timestamp_start={now-86400}&timestamp_end={now}&limit=2"),
-                 ("hist",h+f"?asset=tao&timestamp_start={now-3600}&timestamp_end={now}&limit=1")]
-          for n,u in tests:
-              try:
-                  r=urllib.request.urlopen(urllib.request.Request(u,headers={"Authorization":os.environ["K"],"accept":"application/json","User-Agent":"python-requests/2.31"}),timeout=30)
-                  print("RES",n,r.status,json.dumps(json.load(r))[:900])
-              except Exception as e: print("RES",n,"ERR",e)
-              time.sleep(3)
-          try:
-              r=urllib.request.urlopen("https://data-api.binance.vision/api/v3/klines?symbol=TAOUSDT&interval=1d&limit=1",timeout=20);print("RES binance.vision",r.status)
-          except Exception as e: print("RES binance.vision ERR",e)
-          PY
+          for p in "taostats?x=$RANDOM" "network?x=$RANDOM" "dex?x=$RANDOM" "price_history?range=3&x=$RANDOM" "px/binance/ticker/24hr?symbol=TAOUSDT" "px/coingecko/simple/price?ids=bittensor&vs_currencies=usd"; do
+            echo "RES == $p"
+            curl -s -m 25 -o /tmp/o -w "RES code=%{http_code} size=%{size_download}\n" "https://bittensor-labs.com/api/$p" || echo "RES curl-fail"
+            echo "RES body: $(head -c 250 /tmp/o | tr '\n' ' ')"
+          done
+          curl -s -m 25 -o /dev/null -w "RES home code=%{http_code}\n" "https://bittensor-labs.com/?x=$RANDOM"
