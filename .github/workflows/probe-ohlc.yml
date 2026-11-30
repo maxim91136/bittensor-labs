@@ -22,7 +22,7 @@ jobs:
                  ("hist",h+f"?asset=tao&timestamp_start={now-3600}&timestamp_end={now}&limit=1")]
           for n,u in tests:
               try:
-                  r=urllib.request.urlopen(urllib.request.Request(u,headers={"Authorization":os.environ["K"],"accept":"application/json"}),timeout=30)
+                  r=urllib.request.urlopen(urllib.request.Request(u,headers={"Authorization":os.environ["K"],"accept":"application/json","User-Agent":"python-requests/2.31"}),timeout=30)
                   print("RES",n,r.status,json.dumps(json.load(r))[:900])
               except Exception as e: print("RES",n,"ERR",e)
               time.sleep(3)
