@@ -117,6 +117,54 @@ let showEurPrices = localStorage.getItem('showEurPrices') === 'true';
 let showCandleChart = localStorage.getItem('showCandleChart') === 'true';
 let showVolume = localStorage.getItem('showVolume') === 'true';
 
+// Every request gets a time limit (15 s) unless the caller passes its own signal:
+// one hanging API call must never freeze the rest of the page.
+(function installFetchTimeout() {
+  if (window._fetchTimeoutInstalled || typeof AbortController === 'undefined') return;
+  window._fetchTimeoutInstalled = true;
+  const nativeFetch = window.fetch.bind(window);
+  window.fetch = function (input, init = {}) {
+    if (init && init.signal) return nativeFetch(input, init);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    return nativeFetch(input, { ...init, signal: ctrl.signal }).finally(() => clearTimeout(timer));
+  };
+})();
+
+// Price chart loads on its own, independent of the rest of the dashboard
+let _initialChartPromise = null;
+function loadInitialPriceChart() {
+  if (_initialChartPromise) return _initialChartPromise;
+  _initialChartPromise = (async () => {
+    try {
+      const [, priceHistory] = await Promise.all([
+        (showEurPrices && !eurUsdRate) ? fetchEurUsdRate().catch(() => null) : null,
+        fetchPriceHistory(currentPriceRange)
+      ]);
+      if (priceHistory) {
+        // Draw TAO right away; comparison lines follow as soon as they arrive
+        syncChartConfig();
+        createPriceChart(priceHistory, currentPriceRange, { btcHistory: null, ethHistory: null, solHistory: null });
+      }
+      if (showBtcComparison || showEthComparison || showSolComparison) {
+        const [btcHistory, ethHistory, solHistory] = await Promise.all([
+          showBtcComparison ? fetchBtcPriceHistory(currentPriceRange) : null,
+          showEthComparison ? fetchEthPriceHistory(currentPriceRange) : null,
+          showSolComparison ? fetchSolPriceHistory(currentPriceRange) : null
+        ]);
+        if (priceHistory && (btcHistory || ethHistory || solHistory)) {
+          syncChartConfig();
+          createPriceChart(priceHistory, currentPriceRange, { btcHistory, ethHistory, solHistory });
+        }
+      }
+    } catch (e) {
+      console.error('loadInitialPriceChart failed:', e);
+      _initialChartPromise = null;
+    }
+  })();
+  return _initialChartPromise;
+}
+
 // Wrapper: fetchPriceHistory with current OHLCV mode
 async function fetchPriceHistory(range = '7') {
   return _fetchPriceHistory(range, { needsOHLCV: showCandleChart || showVolume });
@@ -1002,6 +1050,7 @@ async function initDashboard() {
   window._dashboardInitInProgress = true;
   let initSucceeded = false;
   try {
+    loadInitialPriceChart(); // not awaited: chart must not wait for the other cards
     const [networkData, taoPrice, taostats] = await Promise.all([
       fetchNetworkData(),
       fetchTaoPrice(),
@@ -1190,20 +1239,7 @@ async function initDashboard() {
   // Update API status (badge + tooltip) with improved classification
   await updateApiStatus(networkData, taostats, taoPrice);
 
-  const priceCard = document.querySelector('#priceChart')?.closest('.dashboard-card');
-  // Pre-fetch EUR rate if EUR display is enabled
-  if (showEurPrices) await fetchEurUsdRate();
-  const priceHistory = await fetchPriceHistory(currentPriceRange);
-  // Fetch comparison data in parallel
-  const [btcHistory, ethHistory, solHistory] = await Promise.all([
-    showBtcComparison ? fetchBtcPriceHistory(currentPriceRange) : null,
-    showEthComparison ? fetchEthPriceHistory(currentPriceRange) : null,
-    showSolComparison ? fetchSolPriceHistory(currentPriceRange) : null
-  ]);
-  if (priceHistory) {
-    syncChartConfig();
-    createPriceChart(priceHistory, currentPriceRange, { btcHistory, ethHistory, solHistory });
-  }
+  await loadInitialPriceChart();
     startHalvingCountdown();
     startAutoRefresh();
     // Auto-load user-supplied FNG graphics if present (assets/fng-spoon-*.png)
@@ -1227,8 +1263,8 @@ async function initDashboard() {
 
 document.addEventListener('DOMContentLoaded', () => {
   (async () => {
+    updateAthAtlPills(); // independent of the dashboard data, start right away
     await initDashboard();
-    await updateAthAtlPills();
     await updateBlockTime();
     await updateStakingApr();
 
