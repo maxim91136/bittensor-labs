@@ -129,23 +129,6 @@ export async function fetchPriceHistory(range = '7', options = {}) {
     }
   }
 
-  // Candle/volume mode: Taostats candles first (same source as the line chart), Binance as fallback
-  if (!isMax && needsOHLCV) {
-    try {
-      const res = await fetch(`${API_BASE}/price_history?range=${key}&ohlcv=1`, { cache: 'no-store' });
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.ohlcv?.length) {
-          const result = { prices: data.prices, ohlcv: data.ohlcv, volume: data.volume || null, source: 'taostats' };
-          setCachedPrice?.(cacheKey, result);
-          return result;
-        }
-      }
-    } catch (e) {
-      if (window._debug) console.debug('Taostats candles failed, trying Binance:', e);
-    }
-  }
-
   // Try Binance (free, 600+ days history since TAO listing April 2024)
   if (days && days > 0) {
     try {
@@ -179,6 +162,23 @@ export async function fetchPriceHistory(range = '7', options = {}) {
       }
     } catch (e) {
       if (window._debug) console.debug('Binance price history failed, trying CoinGecko:', e);
+    }
+  }
+
+  // Candle/volume mode: Taostats candles as fallback when Binance (real per-candle volume) is unavailable
+  if (!isMax && needsOHLCV) {
+    try {
+      const res = await fetch(`${API_BASE}/price_history?range=${key}&ohlcv=1`, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.ohlcv?.length) {
+          const result = { prices: data.prices, ohlcv: data.ohlcv, volume: data.volume || null, source: 'taostats' };
+          setCachedPrice?.(cacheKey, result);
+          return result;
+        }
+      }
+    } catch (e) {
+      if (window._debug) console.debug('Taostats candles failed, trying Binance:', e);
     }
   }
 
