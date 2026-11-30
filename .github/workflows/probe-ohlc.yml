@@ -15,9 +15,8 @@ jobs:
           S=$(date -d '3 days ago' +%s); E=$(date +%s)
           python3 - <<'PY'
           import os,re,json,urllib.request,time
-          src=open('.github/scripts/fetch_price_history.py').read()
-          ohlc=re.search(r'TAOSTATS_OHLC_URL\s*=\s*"([^"]+)"',src).group(1)
-          hist=re.search(r'TAOSTATS_HISTORY_URL\s*=\s*"([^"]+)"',src).group(1)
+                    ohlc='https://api.taostats.io/v1/price/ohlc'
+          hist='https://api.taostats.io/v1/price/history'
           now=int(time.time())
           for name,u in (("ohlc1d",f"{ohlc}?asset=tao&period=1d&timestamp_start={now-3*86400}&timestamp_end={now}&limit=2"),("ohlc1h",f"{ohlc}?asset=tao&period=1h&timestamp_start={now-86400}&timestamp_end={now}&limit=2"),("hist",f"{hist}?asset=tao&timestamp_start={now-3600}&timestamp_end={now}&limit=1")):
               try:
