@@ -334,7 +334,7 @@ function identifyNewcomers(topSubnets, alphaPrices, predictions, fullHistory, ow
  */
 function renderNewcomers(displayList, prospects, fallenAngels, taoPrice, isCollectingData = false) {
   if (prospects.length === 0 && fallenAngels.length === 0) {
-    displayList.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:20px;color:#666;">
+    displayList.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:20px;color:#949494;">
       ${starIcon} No rising talents found matching criteria
     </td></tr>`;
     return;
