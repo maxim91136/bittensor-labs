@@ -2,8 +2,11 @@ name: Fetch DEX Data
 
 on:
   schedule:
-    # Run every 15 minutes (DexScreener has no API key, 300 req/min limit)
-    - cron: '*/15 * * * *'
+    # Stündlich zu ungerader Minute: ein Viertelstunden-Takt wird von GitHub
+    # unter Last häufig verschluckt (Läufe nur alle ~10 h), die Daten sind
+    # sonst >18 h alt. Zweiter Eintrag als Rückfall zu anderer Minute.
+    - cron: '41 * * * *'
+    - cron: '13 */3 * * *'
   workflow_dispatch:
 
 permissions:
