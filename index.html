@@ -24,10 +24,11 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-title" content="Bittensor-Labs" />
 
-  <link rel="preload" href="style.css?v=16.17" as="style" />
+  <link rel="preload" href="style.css?v=16.18" as="style" />
   <link rel="preload" href="assets/miner-map-thumb-light.png" as="image" />
-  <link rel="stylesheet" href="style.css?v=16.17" />
+  <link rel="stylesheet" href="style.css?v=16.18" />
   <link rel="stylesheet" href="market-conditions.css" />
+  <noscript><style>.terminal-boot{display:none!important}</style></noscript>
   <!-- Terminal font for max supply badge --><link rel="stylesheet" href="fonts/fonts.css">
   <script src="vendor/luxon.min.js" defer></script>
   <script src="vendor/chart.umd.min.js" defer></script>
@@ -160,6 +161,23 @@
   <a href="https://nosinglepoint.com" target="_blank" rel="noopener"><strong>NoSinglePoint</strong> <span>Bitcoin &amp; Tor infrastructure concentration</span></a>
   <a href="https://satoshisgrid.com" target="_blank" rel="noopener"><strong>SatoshisGrid</strong> <span>live 3D Bitcoin blockchain</span></a>
 </nav>
+
+<!-- Plain-language intro + no-JavaScript fallback (static, bilingual) -->
+<section class="laien-intro" aria-labelledby="laien-title">
+  <h2 id="laien-title" class="laien-title">What is this page? <span lang="de">/ Worum geht es hier?</span></h2>
+  <div class="laien-cols">
+    <div lang="en">
+      <p>This page is a free live dashboard for <strong>Bittensor</strong>, a network where AI services compete and are paid in a digital coin called <abbr title="TAO: the coin of the Bittensor network">TAO</abbr>. It shows the TAO price, how many coins exist, which <abbr title="Subnet: a sub-network within Bittensor that works on one specific task">subnets</abbr> are most active and when the next <abbr title="Halving: the reward paid out for new coins is cut in half at fixed intervals">halving</abbr> is due. For anyone who wants to follow the network without reading blockchain data themselves. Not financial advice; data may be delayed.</p>
+    </div>
+    <div lang="de">
+      <p>Diese Seite ist ein kostenloses Live-Dashboard für <strong>Bittensor</strong>, ein Netzwerk, in dem KI-Dienste miteinander konkurrieren und in einer digitalen Münze namens <abbr title="TAO: die Münze des Bittensor-Netzwerks">TAO</abbr> bezahlt werden. Sie zeigt den TAO-Preis, wie viele Münzen es gibt, welche <abbr title="Subnetz: ein Teilnetz von Bittensor, das eine bestimmte Aufgabe erledigt">Subnetze</abbr> am aktivsten sind und wann das nächste <abbr title="Halving: die Belohnung für neue Münzen wird in festen Abständen halbiert">Halving</abbr> ansteht. Für alle, die das Netzwerk verfolgen wollen, ohne selbst Blockchain-Daten zu lesen. Keine Anlageberatung; Daten können verzögert sein.</p>
+    </div>
+  </div>
+  <noscript>
+    <p class="laien-noscript" lang="en"><strong>JavaScript is off.</strong> The live numbers (price, charts, halving countdown, subnets) are loaded by a script and cannot appear without it. Enable JavaScript or reload the page.</p>
+    <p class="laien-noscript" lang="de"><strong>JavaScript ist aus.</strong> Die Live-Zahlen (Preis, Charts, Halving-Countdown, Subnetze) werden per Skript nachgeladen und erscheinen ohne JavaScript nicht. Bitte JavaScript aktivieren oder die Seite neu laden.</p>
+  </noscript>
+</section>
 
 <!-- Hero Banner: Halving Prediction Showcase -->
 <section class="halving-hero-banner">
