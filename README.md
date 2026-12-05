@@ -340,20 +340,21 @@ Real-time market analysis card combining multiple data sources into actionable i
 ```bash
 git clone https://github.com/maxim91136/bittensor-labs.git
 cd bittensor-labs
-npm install
 ```
+
+The site is static (no build step, no `package.json`). The `/api/*` endpoints are Cloudflare Pages Functions in `functions/` and only run on Cloudflare, not locally.
 
 ## Usage
 
 ```bash
-npm run start
+python3 -m http.server 3000
 ```
 
-Then open [http://localhost:3000](http://localhost:3000) in your browser.
+Then open [http://localhost:3000](http://localhost:3000) in your browser. Without the Pages Functions the live data panels stay empty locally.
 
 ## Contributing
 
-Pull requests and issues are welcome! Please follow the guidelines in CONTRIBUTING.md.
+Pull requests and issues are welcome!
 
 ## CI & Releases
 
@@ -425,39 +426,9 @@ Detailed documentation for issuance history and halving projections lives under 
 
 Visit the `docs/` directory for more details on using the network API and interpreting projection results.
 
-## Deployment (Cloudflare Worker)
+## Deployment (Cloudflare Pages)
 
-Brief: A small GitHub Actions workflow publishes the Cloudflare Worker that serves the ATH/ATL API.
-
-- Trigger: the workflow runs on `push` to `main` **only** when one of these paths changes:
-	- `functions/**`
-	- `worker-entry.js`
-	- `.github/workflows/deploy-worker.yml`
-
-- Manual run: you can also start the workflow from the Actions UI (`Run workflow`) or with the GH CLI:
-
-	```bash
-	gh workflow run deploy-worker.yml --ref main
-	```
-
-- What it does: generates `wrangler.toml` from repository secrets and runs `wrangler deploy` to publish the Worker.
-
-- Required repo secrets used by the workflow (make sure they exist in Settings → Secrets):
-	- `CF_API_TOKEN` (passed to Wrangler as `CLOUDFLARE_API_TOKEN`)
-	- `CF_ACCOUNT_ID`
-	- `CF_METRICS_NAMESPACE_ID`
-
-- Safety: the workflow is limited to worker-related pushes to avoid accidental deploys from unrelated changes.
-
-Quick smoke checks after a deploy:
-
-```bash
-curl -sS https://<your-worker>.workers.dev/api/taostats | jq .
-curl -sS https://<your-worker>.workers.dev/api/taostats_history | jq .
-curl -sS https://<your-worker>.workers.dev/api/taostats_history/health | jq .
-```
-
-If you prefer fully manual deploys only, run the workflow from the Actions UI; if you want assistance changing triggers, I can update the workflow.
+The site is delivered as a Cloudflare Pages project. Static files come from the repository root, the API endpoints from `functions/`. Data is written to Cloudflare KV by the scheduled GitHub Actions workflows in `.github/workflows/`.
 
 ## Automated Backups — `issuance_history`
 
