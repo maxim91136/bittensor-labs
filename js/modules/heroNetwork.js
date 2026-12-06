@@ -193,7 +193,7 @@ async function updateHero() {
     setText('cx-price', '$' + fmt(ts.price, 2));
     const ch = document.getElementById('cx-change');
     if (ch) {
-      const c24 = Number(ts.price_change_24h), c7 = Number(ts.price_change_7d);
+      const c24 = Number(ts.percent_change_24h ?? ts.price_change_24h), c7 = Number(ts.percent_change_7d ?? ts.price_change_7d);
       const part = (v, l) => isFinite(v) ? `<span class="${v >= 0 ? 'cx-up' : 'cx-down'}">${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}% ${l}</span>` : '';
       ch.innerHTML = [part(c24, '24h'), part(c7, '7d')].filter(Boolean).join(' · ');
     }

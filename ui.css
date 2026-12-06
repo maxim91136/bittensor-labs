@@ -543,3 +543,55 @@ html .site-footer .sibling-projects { display: flex; flex-wrap: wrap; justify-co
 html .exp-badge { background: var(--r-brand-dim) !important; color: var(--r-brand) !important; border-color: var(--r-brand-border) !important; }
 html .time-btn.active, html .toggle-btn.active, html .filter-btn.active, html .history-btn.active { background: var(--r-subtle) !important; color: var(--r-text) !important; }
 html .dashboard-card, html .market-conditions-card { margin: 0 !important; }
+
+/* ==========================================================================
+   One type system everywhere: sans for words, mono only for figures
+   ========================================================================== */
+html main.dashboard *:not(svg):not(svg *),
+html .site-header *:not(svg):not(svg *) { font-family: var(--r-sans) !important; text-shadow: none !important; }
+html main.dashboard .card-header h2,
+html main.dashboard .market-title,
+html main.dashboard .cx-card-head h2,
+html main.dashboard .cx-section-title,
+html .site-header .logo-title { font-family: var(--r-head) !important; }
+html main.dashboard .metric-value,
+html main.dashboard .metric-value-main,
+html main.dashboard .stat-value,
+html main.dashboard td,
+html main.dashboard .pill-value,
+html .site-header .pill-value { font-family: var(--r-mono) !important; font-variant-numeric: tabular-nums; }
+html main.dashboard th { letter-spacing: 0.04em !important; }
+
+/* Market conditions: calm, readable */
+html #marketConditionsCard .market-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; border: 0 !important; padding: 0 0 12px !important; margin: 0 !important; }
+html #marketConditionsCard .market-title::before { content: none !important; }
+html #marketConditionsCard .market-last-updated { font-size: 12px !important; color: var(--r-muted) !important; }
+html #marketConditionsCard .metric-label { font-size: 11px !important; letter-spacing: 0.05em !important; color: var(--r-text-2) !important; }
+html #marketConditionsCard .metric-value,
+html #marketConditionsCard .metric-value-main { font-family: var(--r-head) !important; font-size: 24px !important; font-weight: 600 !important; }
+html #marketConditionsCard .market-details,
+html #marketConditionsCard .market-ma-section,
+html #marketConditionsCard .ma-grid > *,
+html #marketConditionsCard .market-confidence {
+  background: var(--r-elevated) !important;
+  border: 1px solid var(--r-border) !important;
+  border-radius: var(--r-radius-sm) !important;
+  color: var(--r-text-2) !important;
+  font-size: 13px !important;
+  box-shadow: none !important;
+}
+html #marketConditionsCard .market-confidence { background: transparent !important; border: 0 !important; color: var(--r-muted) !important; font-size: 12px !important; }
+html #marketConditionsCard .ma-title { font-size: 12px !important; letter-spacing: 0.05em; color: var(--r-text-2) !important; }
+
+/* Subnet league: keep the championship idea, lose the terminal costume */
+html #topSubnetsCard td, html #topSubnetsCard th { border-color: var(--r-border) !important; }
+html #topSubnetsCard tr[class*="champion"] td,
+html #topSubnetsCard .champion-row td,
+html #topSubnetsCard .belt-row td { font-family: var(--r-head) !important; letter-spacing: 0.08em !important; }
+
+/* Header: compact on phones */
+@media (max-width: 560px) {
+  html .cx-nav { display: none !important; }
+  html .site-header .header-content { padding-top: 8px; padding-bottom: 8px; }
+  html .whitepaper-btn { display: none !important; }
+}
