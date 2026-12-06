@@ -14,3 +14,12 @@
   Access-Control-Allow-Headers: *
   Cache-Control: public, max-age=30, s-maxage=60
 */
+# HTML, scripts and styles: always revalidate, so a deploy is seen at once
+/*.js
+  Cache-Control: public, max-age=0, must-revalidate
+/*.css
+  Cache-Control: public, max-age=0, must-revalidate
+/
+  Cache-Control: public, max-age=0, must-revalidate
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
