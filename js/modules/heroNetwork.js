@@ -174,7 +174,8 @@ async function updateHero() {
     getJson('/api/top_subnets')
   ]);
   const subs = subnetList(top);
-  const total = Number(net?.subnets) || subs.length;
+  // network.subnets counts the root network (SN0) too; it gets no subnet emission
+  const total = Number(net?.subnets) > 0 ? Number(net.subnets) - 1 : subs.length;
   const daily = Number(net?.emission_daily) || 0;
   const halving = net ? halvingProgress(net) : null;
 
