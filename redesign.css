@@ -613,3 +613,7 @@ html[data-style] .halving-hero-banner .proof-link {
 }
 html[data-style] .halving-hero-banner .proof-link svg { width: 11px; height: 11px; }
 html[data-style="terminal"] .halving-hero-banner .hero-title { color: var(--r-green) !important; }
+html[data-style] .halving-hero-banner,
+html[data-style] body.light-bg .halving-hero-banner,
+html[data-style] .halving-hero-banner .hero-content { background: var(--r-surface) !important; background-image: none !important; }
+html[data-style] .halving-hero-banner .hero-proof { flex-direction: row !important; }
