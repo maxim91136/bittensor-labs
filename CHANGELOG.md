@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.9.1 (2026-12-07)
+### Changed
+- **Header**: one quiet bar – τ mark and name, section links, price as text, ghost icon buttons; one row on phones.
+### Fixed
+- **Subnet count in the hero**: the network count includes the root network (SN0); the hero now shows 134 like the stats card.
+
 ## v0.9.0 (2026-12-07)
 Version reset to 0.9: new interface, design still being refined before 1.0.
 ### Changed
