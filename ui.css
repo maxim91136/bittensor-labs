@@ -598,3 +598,7 @@ html #topSubnetsCard .belt-row td { font-family: var(--r-head) !important; lette
 html .fold-card > .card-header { display: flex !important; align-items: center !important; gap: 10px; }
 html #topSubnetsCard td:first-child, html #topSubnetsCard th.rank-col { min-width: 72px; white-space: nowrap; overflow: visible !important; text-overflow: clip !important; }
 html .cx-stream-rest { fill-opacity: 0.35; }
+html body #soundToggleBtn, html body #bgToggleBtn,
+html body.light-bg #soundToggleBtn, html body.light-bg #bgToggleBtn,
+html #soundToggleBtn.light-bg, html #bgToggleBtn.light-bg { background: var(--r-surface) !important; border: 1px solid var(--r-border) !important; color: var(--r-text) !important; }
+html body .price-pill, html body .price-pill.light-bg, html body.light-bg .price-pill { border: 1px solid var(--r-border) !important; box-shadow: none !important; outline: 0 !important; }
