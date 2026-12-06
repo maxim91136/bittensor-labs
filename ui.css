@@ -602,3 +602,83 @@ html body #soundToggleBtn, html body #bgToggleBtn,
 html body.light-bg #soundToggleBtn, html body.light-bg #bgToggleBtn,
 html #soundToggleBtn.light-bg, html #bgToggleBtn.light-bg { background: var(--r-surface) !important; border: 1px solid var(--r-border) !important; color: var(--r-text) !important; }
 html body .price-pill, html body .price-pill.light-bg, html body.light-bg .price-pill { border: 1px solid var(--r-border) !important; box-shadow: none !important; outline: 0 !important; }
+
+/* ==========================================================================
+   Header v2: one quiet bar – mark · nav · price · controls
+   ========================================================================== */
+html .site-header { border-bottom: 1px solid var(--r-border) !important; }
+html .site-header .header-content { min-height: 60px; gap: 6px 22px !important; }
+html .refresh-logo-row { display: contents !important; }
+html .logo-section { order: 1; margin: 0 !important; }
+html .cx-nav { order: 2; margin-right: auto; }
+html .pills-row { order: 3; margin: 0 !important; }
+html #refresh-indicator { order: 4; }
+html .whitepaper-btn { order: 5; }
+html #soundToggleBtn { order: 6; }
+html #bgToggleBtn { order: 7; }
+
+html .logo { gap: 10px !important; text-decoration: none; }
+html .cx-mark {
+  width: 30px !important; height: 30px !important; flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--r-sky-soft);
+  display: grid !important; place-items: center;
+  font-family: var(--r-head) !important; font-weight: 600; font-size: 16px; line-height: 1;
+  color: var(--r-text) !important; background: transparent !important; box-shadow: none !important;
+}
+html .logo-text { display: flex; align-items: center; }
+html .logo-title { font-size: 18px !important; letter-spacing: -0.02em !important; }
+html .logo-subtitle { display: none !important; }
+
+/* controls: ghost icon buttons, same size, no borders */
+html body #soundToggleBtn, html body #bgToggleBtn, html body .whitepaper-btn, html body #refresh-indicator,
+html body.light-bg #soundToggleBtn, html body.light-bg #bgToggleBtn,
+html #soundToggleBtn.light-bg, html #bgToggleBtn.light-bg {
+  width: 34px !important; height: 34px !important; min-width: 34px;
+  margin: 0 !important; padding: 0 !important;
+  border: 0 !important; border-radius: 10px !important;
+  background: transparent !important; box-shadow: none !important;
+  display: grid !important; place-items: center; transform: none !important;
+  color: var(--r-text-2) !important; opacity: 1 !important;
+}
+html body #soundToggleBtn:hover, html body #bgToggleBtn:hover, html body .whitepaper-btn:hover, html body #refresh-indicator:hover {
+  background: var(--r-subtle) !important; color: var(--r-text) !important; box-shadow: none !important;
+}
+html .whitepaper-btn svg { fill: currentColor !important; margin: 0 !important; width: 16px; height: 16px; }
+html #soundToggleBtn svg, html #bgToggleBtn svg { stroke: currentColor !important; width: 16px; height: 16px; }
+html #soundMusicNote { color: currentColor !important; font-size: 16px; }
+html #refresh-indicator svg { width: 24px !important; height: 24px !important; }
+html #refresh-indicator svg circle { stroke: var(--r-border-strong) !important; }
+html #refresh-indicator svg circle + circle, html #refresh-indicator svg circle:last-of-type { stroke: var(--r-sky-soft) !important; }
+html #refresh-indicator svg text, html #refresh-indicator span { fill: var(--r-text-2) !important; color: var(--r-text-2) !important; font-size: 9px !important; font-family: var(--r-mono) !important; }
+
+/* price: text, not a pill */
+html body .price-pill, html body .price-pill.light-bg, html body.light-bg .price-pill {
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  padding: 0 !important; min-height: 34px !important; gap: 8px !important; animation: none !important;
+}
+html .price-pill .pill-value { font-family: var(--r-head) !important; font-size: 15px !important; font-weight: 600 !important; color: var(--r-text) !important; }
+html .price-pill .price-change-7d { background: transparent !important; border: 0 !important; padding: 0 !important; font-size: 13px !important; font-family: var(--r-sans) !important; }
+html .pill-currency-toggle {
+  width: auto !important; height: 26px !important; padding: 0 8px !important;
+  border-radius: 8px !important; border: 1px solid var(--r-border) !important;
+  background: transparent !important; color: var(--r-text-2) !important;
+  font: 500 12px var(--r-sans) !important; box-shadow: none !important;
+}
+
+/* nav: quiet links with a hover underline */
+html .cx-nav a { position: relative; font-weight: 500; }
+html .cx-nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 1px; background: var(--r-sky-soft); transform: scaleX(0); transition: transform .15s ease; }
+html .cx-nav a:hover::after { transform: scaleX(1); }
+
+@media (max-width: 720px) {
+  html .cx-nav { order: 9; width: 100%; margin: 0; }
+  html .site-header .header-content { min-height: 52px; }
+}
+@media (max-width: 560px) {
+  html .whitepaper-btn { display: none !important; }
+  html .logo-title { font-size: 16px !important; }
+  html .price-pill .price-change-7d { display: none !important; }
+}
+html #refresh-indicator .refresh-label { display: none !important; }
+html #refresh-indicator svg { width: 18px !important; height: 18px !important; }
