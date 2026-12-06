@@ -1,3 +1,4 @@
+import { tokensEqual } from '../_shared/constantTime.js';
 // Helper: Get date string for chunk key (YYYY-MM-DD)
 function getChunkKey(date = new Date()) {
   const d = new Date(date);
@@ -107,7 +108,7 @@ export async function onRequest(context) {
       const WRITE_TOKEN = context.env?.WRITE_TOKEN || null;
       if (WRITE_TOKEN) {
         const provided = context.request.headers.get('X-WRITE-TOKEN');
-        if (!provided || provided !== WRITE_TOKEN) {
+        if (!provided || !(await tokensEqual(provided, WRITE_TOKEN))) {
           return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: cors });
         }
       }
