@@ -380,7 +380,9 @@ html[data-style] .jump-nav-menu {
   color: var(--r-text, #edf2f7);
 }
 .style-switch button:focus-visible { outline: 2px solid var(--r-brand, #ff6b35); outline-offset: 1px; }
-.style-switch-wrap { display: flex; justify-content: center; width: 100%; }
+.style-switch-wrap { display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; padding: 10px 16px 0; }
+.style-switch-label { font: 500 11px/1 var(--r-font, sans-serif); color: var(--r-muted, #64748b); }
+.style-switch { margin: 0; }
 
 /* ==========================================================================
    Collapsible sections below the price chart
@@ -407,7 +409,10 @@ html[data-style] .fold-card.is-open > .card-header { margin-bottom: 14px !import
 html[data-style] .fold-card.is-open > .card-header::after { transform: rotate(-135deg); }
 html[data-style] .fold-card.is-open { border-color: var(--r-brand-border) !important; }
 html[data-style] .fold-card:not(.is-open) > :not(.card-header):not(.info-badge) { display: none !important; }
-html[data-style] .fold-card:not(.is-open) > .info-badge { display: none !important; }
+html[data-style] .fold-card:not(.is-open) .info-badge { display: none !important; }
+html[data-style] .fold-card:not(.is-open) { min-height: 0 !important; height: auto !important; }
+html[data-style] .fold-card.is-open > .card-header::after { margin-right: 30px; }
+html[data-style] .fold-card > .card-header { justify-content: flex-start !important; text-align: left; }
 html[data-style] .fold-card:not(.is-open) { padding-top: 14px !important; padding-bottom: 14px !important; }
 html[data-style] .fold-card > .card-header:focus-visible { outline: 2px solid var(--r-brand); outline-offset: 4px; border-radius: 4px; }
 

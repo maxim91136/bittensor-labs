@@ -37,8 +37,9 @@ export function applyStyle(id) {
 }
 
 function buildSwitcher() {
-  const header = document.querySelector('.site-header .header-content') || document.querySelector('.site-header');
-  if (!header || header.querySelector('.style-switch')) return;
+  // Below the sticky header (not inside it), so the header stays compact on phones
+  const header = document.querySelector('.site-header');
+  if (!header || document.querySelector('.style-switch')) return;
   const wrap = document.createElement('div');
   wrap.className = 'style-switch-wrap';
   const group = document.createElement('div');
@@ -53,8 +54,11 @@ function buildSwitcher() {
     b.addEventListener('click', () => applyStyle(s.id));
     group.appendChild(b);
   });
-  wrap.appendChild(group);
-  header.appendChild(wrap);
+  const label = document.createElement('span');
+  label.className = 'style-switch-label';
+  label.textContent = 'Style';
+  wrap.append(label, group);
+  header.insertAdjacentElement('afterend', wrap);
 }
 
 // ---------- Collapsible sections ----------
