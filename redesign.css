@@ -543,3 +543,73 @@ html[data-style] .sibling-projects a {
 html[data-style] .sibling-projects a strong { color: var(--r-text) !important; }
 html[data-style="terminal"] .hero-title,
 html[data-style="terminal"] .laien-title { color: var(--r-green) !important; }
+
+/* ---------- Halving hero: compact badge instead of a big banner ---------- */
+html[data-style] .halving-hero-banner {
+  padding: 12px 14px !important;
+  margin-top: 10px !important;
+  margin-bottom: 10px !important;
+  border-left: 3px solid var(--r-green) !important;
+}
+html[data-style] .halving-hero-banner .hero-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  text-align: left !important;
+  padding: 0 !important;
+  max-width: none !important;
+}
+html[data-style] .halving-hero-banner .hero-icon { display: none !important; }
+html[data-style] .halving-hero-banner .hero-title {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  margin: 0 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+html[data-style] .halving-hero-banner .hero-subtitle,
+html[data-style] .halving-hero-banner .hero-disclaimer {
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+  margin: 0 !important;
+  color: var(--r-muted) !important;
+}
+html[data-style] .halving-hero-banner .hero-disclaimer { display: none !important; }
+html[data-style] .halving-hero-banner .hero-stats {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 6px !important;
+  margin: 2px 0 0 !important;
+  justify-content: flex-start !important;
+}
+html[data-style] .halving-hero-banner .hero-stat {
+  flex-direction: row !important;
+  align-items: baseline !important;
+  gap: 6px !important;
+  padding: 3px 9px !important;
+  min-width: 0 !important;
+  border-radius: 999px !important;
+}
+html[data-style] .halving-hero-banner .hero-stat-label { font-size: 11px !important; }
+html[data-style] .halving-hero-banner .hero-stat-value { font-size: 12px !important; font-weight: 600 !important; }
+html[data-style] .halving-hero-banner .hero-stat-block { display: none !important; }
+html[data-style] .halving-hero-banner .hero-proof {
+  display: flex !important;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px !important;
+  margin: 0 !important;
+  justify-content: flex-start !important;
+}
+html[data-style] .halving-hero-banner .proof-label { font-size: 11px !important; color: var(--r-muted) !important; }
+html[data-style] .halving-hero-banner .hero-proof-links { gap: 6px !important; justify-content: flex-start !important; }
+html[data-style] .halving-hero-banner .proof-link {
+  font-size: 11px !important;
+  padding: 3px 8px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--r-border) !important;
+}
+html[data-style] .halving-hero-banner .proof-link svg { width: 11px; height: 11px; }
+html[data-style="terminal"] .halving-hero-banner .hero-title { color: var(--r-green) !important; }
