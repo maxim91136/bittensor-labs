@@ -56,7 +56,7 @@ import {
 } from './js/modules/tooltipManager.js';
 import { initBackToTop } from './js/modules/backToTop.js';
 import { initJumpNavigation } from './js/modules/jumpNavigation.js';
-import { initStyleSwitcher } from './js/modules/styleSwitcher.js';
+import { initHeroNetwork } from './js/modules/heroNetwork.js';
 import {
   initRefreshControls,
   startAutoRefresh,
@@ -1610,7 +1610,7 @@ document.addEventListener('DOMContentLoaded', initAllSeasonalEffects);
 document.addEventListener('DOMContentLoaded', () => {
   initBackToTop();
   initJumpNavigation();
-  try { initStyleSwitcher(); } catch (e) { console.error('initStyleSwitcher failed', e); }
+  try { initHeroNetwork(); } catch (e) { console.error('initHeroNetwork failed', e); }
 });
 
 // ===== Force Fear & Greed Badge Position on Desktop =====

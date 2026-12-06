@@ -1,0 +1,545 @@
+/* ==========================================================================
+   bittensor-labs UI (Dec 2026) – "Constellation"
+   Night-sky ground, sky-blue network lines, orange for what matters.
+   Space Grotesk headings, Inter text, JetBrains Mono numbers. All fonts self-hosted.
+   Loaded after style.css; legacy markup is restyled here, data code untouched.
+   ========================================================================== */
+html {
+  --r-bg: #070b14;
+  --r-surface: #0b1324;
+  --r-elevated: #0e1830;
+  --r-subtle: #16213a;
+  --r-border: #1e293b;
+  --r-border-strong: #334155;
+  --r-text: #f1f5f9;
+  --r-text-2: #94a3b8;
+  --r-muted: #64748b;
+  --r-brand: #fb923c;
+  --r-brand-dim: rgba(251, 146, 60, 0.12);
+  --r-brand-border: rgba(251, 146, 60, 0.35);
+  --r-sky: #38bdf8;
+  --r-sky-soft: #7dd3fc;
+  --r-green: #4ade80;
+  --r-red: #f87171;
+  --r-header: rgba(7, 11, 20, 0.88);
+  --r-radius: 16px;
+  --r-radius-sm: 10px;
+  --r-pad: 20px;
+  --r-head: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --r-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --r-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --r-font: var(--r-sans);
+  --r-gutter: clamp(16px, 4vw, 48px);
+}
+html body.light-bg {
+  --r-bg: #f5f7fb;
+  --r-surface: #ffffff;
+  --r-elevated: #f8fafc;
+  --r-subtle: #eef2f7;
+  --r-border: #e2e8f0;
+  --r-border-strong: #cbd5e1;
+  --r-text: #0b1020;
+  --r-text-2: #475569;
+  --r-muted: #64748b;
+  --r-brand: #ea580c;
+  --r-brand-dim: rgba(234, 88, 12, 0.1);
+  --r-brand-border: rgba(234, 88, 12, 0.3);
+  --r-sky: #0284c7;
+  --r-sky-soft: #0369a1;
+  --r-green: #15803d;
+  --r-red: #b91c1c;
+  --r-header: rgba(245, 247, 251, 0.9);
+}
+
+/* ==========================================================================
+   Shared overrides (all three styles)
+   ========================================================================== */
+html body {
+  background: var(--r-bg) !important;
+  color: var(--r-text);
+  font-family: var(--r-font);
+}
+
+/* Map the legacy palette onto the new tokens, so existing rules follow along */
+html body {
+  --bg: var(--r-bg);
+  --surface: var(--r-surface);
+  --text: var(--r-text);
+  --text-muted: var(--r-text-2);
+  --border: var(--r-border);
+  --brand: var(--r-brand);
+  --accent: var(--r-green);
+}
+
+/* Calm everything down: no glows, glitches, pulses on decoration */
+html .dashboard-card,
+html .market-conditions-card,
+html .stat-card,
+html .halving-pill,
+html .price-pill,
+html .info-badge,
+html .jump-nav-toggle,
+html .market-metric,
+html .ath-atl-pill {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  animation: none !important;
+}
+html .dashboard-card::before,
+html .dashboard-card::after,
+html .market-conditions-card::before,
+html .market-conditions-card::after,
+html .halving-pill::before,
+html .halving-pill::after,
+html .price-pill::before,
+html .price-pill::after {
+  display: none !important;
+}
+html h1,
+html h2,
+html h3,
+html .market-title,
+html .metric-value,
+html .pill-value {
+  text-shadow: none !important;
+}
+
+/* ---------- Header ---------- */
+html .site-header {
+  background: var(--r-header) !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--r-border) !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+
+/* Pills: one consistent capsule */
+html .halving-pill,
+html .price-pill {
+  background: var(--r-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--r-border) !important;
+  border-radius: var(--r-radius) !important;
+  color: var(--r-text) !important;
+}
+html .halving-pill .pill-value,
+html .price-pill .pill-value {
+  font-family: var(--r-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--r-text) !important;
+}
+html .halving-icon {
+  animation: none !important;
+  color: var(--r-brand);
+}
+html .pill-tap-hint {
+  color: var(--r-muted) !important;
+  opacity: 0.8;
+}
+
+/* ---------- Cards: one system ---------- */
+html .dashboard-card,
+html .market-conditions-card {
+  background: var(--r-surface) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid var(--r-border) !important;
+  border-radius: var(--r-radius) !important;
+  padding: var(--r-pad) !important;
+  color: var(--r-text);
+  transform: none !important;
+}
+html .dashboard-card:hover,
+html .market-conditions-card:hover {
+  border-color: var(--r-border-strong) !important;
+  transform: none !important;
+}
+html .stat-card,
+html .market-metric {
+  background: var(--r-elevated) !important;
+  background-image: none !important;
+  border: 1px solid var(--r-border) !important;
+  border-radius: var(--r-radius-sm) !important;
+}
+
+html .card-header h2,
+html .market-title {
+  font-family: var(--r-font);
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em;
+  color: var(--r-text) !important;
+}
+html .exp-badge {
+  background: var(--r-brand-dim) !important;
+  color: var(--r-brand) !important;
+  border: 1px solid var(--r-brand-border) !important;
+  border-radius: 999px;
+  font-size: 10px !important;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 1px 7px !important;
+  box-shadow: none !important;
+}
+
+/* Numbers always mono and aligned */
+html .metric-value,
+html .metric-value-main,
+html .stat-value,
+html .hero-stat-value,
+html .percentile-value,
+html td {
+  font-variant-numeric: tabular-nums;
+}
+html .metric-value,
+html .metric-value-main,
+html .stat-value,
+html .hero-stat-value {
+  font-family: var(--r-mono);
+}
+html .metric-label,
+html .stat-label,
+html .hero-stat-label {
+  color: var(--r-text-2) !important;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Segmented controls: never wrap, scroll sideways if needed ---------- */
+html .time-range-toggle,
+html .view-toggle,
+html .chart-controls > div {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 2px !important;
+  background: var(--r-elevated) !important;
+  border: 1px solid var(--r-border) !important;
+  border-radius: var(--r-radius-sm) !important;
+  padding: 3px !important;
+}
+html .time-range-toggle::-webkit-scrollbar,
+html .view-toggle::-webkit-scrollbar { display: none; }
+html .chart-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+html .time-btn,
+html .toggle-btn,
+html .compare-toggle,
+html .filter-btn,
+html .history-btn {
+  flex: 1 0 auto;
+  min-height: 34px;
+  padding: 0 10px !important;
+  font-family: var(--r-mono) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  background: transparent !important;
+  color: var(--r-text-2) !important;
+  border: 0 !important;
+  border-radius: calc(var(--r-radius-sm) - 2px) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+html .time-btn.active,
+html .toggle-btn.active,
+html .filter-btn.active,
+html .history-btn.active {
+  background: var(--r-brand) !important;
+  color: #ffffff !important;
+}
+html .compare-toggle.active {
+  background: var(--r-subtle) !important;
+  color: var(--r-text) !important;
+}
+
+/* ---------- Tables ---------- */
+html table th {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--r-muted) !important;
+  background: var(--r-elevated) !important;
+  border-bottom: 1px solid var(--r-border) !important;
+}
+html table td {
+  border-bottom: 1px solid var(--r-border) !important;
+}
+
+/* ---------- Info badges ---------- */
+html .info-badge {
+  background: var(--r-elevated) !important;
+  border: 1px solid var(--r-border) !important;
+  color: var(--r-text-2) !important;
+}
+
+/* ---------- Jump nav ---------- */
+html .jump-nav-toggle {
+  background: var(--r-surface) !important;
+  border: 1px solid var(--r-border) !important;
+  border-radius: var(--r-radius) !important;
+  color: var(--r-text) !important;
+  font-family: var(--r-font);
+}
+html .jump-nav-menu {
+  background: var(--r-surface) !important;
+  border: 1px solid var(--r-border) !important;
+  border-radius: var(--r-radius) !important;
+}
+
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+html body { font-family: var(--r-sans); font-size: 15px; line-height: 1.55; }
+html .card-header h2,
+html .market-title,
+html .cx-section-title,
+html .cx-card-head h2 {
+  font-family: var(--r-head) !important;
+  font-size: 19px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  text-transform: none !important;
+  line-height: 1.25 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html a { color: var(--r-sky-soft); }
+
+/* Retired decoration from the old terminal look */
+#terminalBoot, #maxSupplyTerminal, #matrixGlitch, #snowfall, #nye-sparkles, #confetti, #rockets,
+.halving-pill, .pill-tap-hint, .jump-nav, .halving-hero-banner { display: none !important; }
+
+/* ==========================================================================
+   Header: logo · section links · price · controls
+   ========================================================================== */
+html .site-header { padding: 0 !important; position: sticky; top: 0; z-index: 100; }
+html .site-header .header-content {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 10px var(--r-gutter);
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap;
+  align-items: center !important;
+  justify-content: space-between;
+  gap: 8px 20px !important;
+  box-sizing: border-box;
+}
+html .refresh-logo-row { order: 1; display: flex; align-items: center; gap: 10px; margin: 0 !important; }
+html .cx-nav { order: 2; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; }
+html .cx-nav a { color: var(--r-text-2); text-decoration: none; padding: 6px 0; }
+html .cx-nav a:hover { color: var(--r-text); }
+html .pills-row { order: 3; margin: 0 0 0 auto !important; padding: 0 !important; width: auto !important; gap: 8px !important; display: flex !important; }
+html #soundToggleBtn { order: 4; }
+html #bgToggleBtn { order: 5; }
+html .logo-section { width: auto !important; justify-content: flex-start !important; }
+html .logo { display: flex; align-items: center; gap: 10px; }
+html .logo-title { font-family: var(--r-head) !important; font-size: 17px !important; font-weight: 600 !important; color: var(--r-text) !important; background: none !important; -webkit-text-fill-color: currentColor !important; text-shadow: none !important; letter-spacing: -0.01em; }
+html .logo-subtitle { font-size: 12px !important; color: var(--r-muted) !important; font-family: var(--r-sans) !important; letter-spacing: 0 !important; }
+html #soundToggleBtn,
+html #bgToggleBtn {
+  position: static !important;
+  width: 36px !important; height: 36px !important;
+  border-radius: 50% !important;
+  border: 1px solid var(--r-border) !important;
+  background: var(--r-surface) !important;
+  display: grid !important; place-items: center;
+  box-shadow: none !important;
+  transform: none !important;
+  margin: 0 !important;
+}
+html .price-pill {
+  min-height: 36px !important;
+  height: auto !important;
+  padding: 4px 6px 4px 10px !important;
+  border-radius: 999px !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  width: auto !important;
+}
+html .price-pill .price-icon { display: none !important; }
+html .price-pill .pill-value { font-size: 14px !important; font-weight: 600 !important; }
+html .price-pill .price-change-7d { font-size: 12px !important; padding: 2px 6px !important; border-radius: 999px !important; }
+html .pill-currency-toggle { width: 26px !important; height: 26px !important; border-radius: 50% !important; font-size: 12px !important; }
+@media (max-width: 720px) {
+  html .cx-nav { order: 6; width: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  html .cx-nav::-webkit-scrollbar { display: none; }
+  html .logo-subtitle { display: none !important; }
+}
+
+/* ==========================================================================
+   Hero
+   ========================================================================== */
+.cx-hero {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px var(--r-gutter) 12px;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 32px;
+}
+.cx-hero-text { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.cx-eyebrow { font-size: 13px; color: var(--r-sky-soft); }
+.cx-hero h1 {
+  margin: 0;
+  font-family: var(--r-head);
+  font-weight: 600;
+  font-size: clamp(32px, 4.4vw, 52px);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--r-text);
+  text-wrap: balance;
+}
+.cx-lede { margin: 0; font-size: 16px; line-height: 1.55; color: var(--r-text-2); max-width: 460px; }
+.cx-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cx-tile {
+  padding: 14px 16px;
+  border: 1px solid var(--r-border);
+  border-radius: 14px;
+  background: var(--r-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.cx-tile-label { font-size: 12px; color: var(--r-text-2); }
+.cx-tile-value { font-family: var(--r-head); font-size: clamp(20px, 2.4vw, 26px); font-weight: 500; color: var(--r-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cx-tile-sub { font-size: 13px; color: var(--r-text-2); }
+.cx-orange { color: var(--r-brand); }
+.cx-up { color: var(--r-green); }
+.cx-down { color: var(--r-red); }
+.cx-note { margin: 0; font-size: 13px; color: var(--r-muted); }
+.cx-hero-figure { flex: 1.3 1 420px; margin: 0; min-width: 0; }
+.cx-hero-figure figcaption { font-size: 12px; color: var(--r-muted); margin-top: 8px; }
+.cx-constellation { aspect-ratio: 640 / 520; width: 100%; }
+.cx-constellation svg { width: 100%; height: 100%; display: block; }
+.cx-dust { fill: #5b6b8c; fill-opacity: 0.55; }
+.cx-spoke { stroke: var(--r-sky-soft); }
+.cx-ring { stroke: var(--r-border-strong); stroke-width: 1; }
+.cx-halving-track { fill: none; stroke: var(--r-subtle); stroke-width: 5; }
+.cx-halving-arc { fill: none; stroke: var(--r-brand); stroke-width: 5; stroke-linecap: round; }
+.cx-core { fill: var(--r-surface); stroke: var(--r-sky-soft); stroke-width: 2; }
+.cx-core-label { font-family: var(--r-head); font-size: 26px; font-weight: 600; fill: var(--r-text); }
+.cx-node { fill: var(--r-surface); stroke-width: 2; }
+.cx-node-label { font-family: var(--r-sans); font-size: 13px; fill: var(--r-text-2); }
+.cx-node-id { font-weight: 600; fill: var(--r-text); }
+@media (max-width: 560px) {
+  .cx-node-name { display: none; }
+  .cx-node-label { font-size: 17px; }
+  .cx-hero { padding-top: 20px; gap: 20px; }
+}
+
+/* ==========================================================================
+   Layout of main: emission, market row, vitals, league, network data
+   ========================================================================== */
+html main.dashboard {
+  max-width: 1280px !important;
+  margin: 0 auto !important;
+  padding: 12px var(--r-gutter) 40px !important;
+  box-sizing: border-box;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 20px !important;
+}
+.cx-card {
+  background: var(--r-surface);
+  border: 1px solid var(--r-border);
+  border-radius: var(--r-radius);
+  padding: var(--r-pad);
+}
+.cx-card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 12px; }
+.cx-card-meta { font-size: 13px; color: var(--r-text-2); }
+
+/* Emission flow */
+.cx-flow-svg { width: 100%; height: auto; display: block; }
+.cx-flow-source { fill: var(--r-elevated); stroke: var(--r-border); }
+.cx-flow-big { font-family: var(--r-head); font-size: 36px; font-weight: 600; fill: var(--r-text); }
+.cx-flow-small { font-family: var(--r-sans); font-size: 13px; fill: var(--r-text-2); }
+.cx-stream { fill: var(--r-sky); fill-opacity: 0.55; }
+.cx-stream-top { fill: var(--r-brand); fill-opacity: 0.65; }
+.cx-stream-rest { fill: var(--r-border-strong); fill-opacity: 0.6; }
+.cx-flow-label { font-family: var(--r-sans); font-size: 12px; fill: var(--r-text); }
+.cx-flow-pct { fill: var(--r-text-2); }
+.cx-flow-list { display: none; list-style: none; margin: 0; padding: 0; }
+.cx-flow-list li { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 48px; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--r-border); font-size: 13px; }
+.cx-fl-name { color: var(--r-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx-fl-bar { height: 6px; background: var(--r-subtle); border-radius: 3px; }
+.cx-fl-bar span { display: block; height: 6px; border-radius: 3px; background: var(--r-sky); }
+.cx-fl-bar span.top { background: var(--r-brand); }
+.cx-fl-bar span.rest { background: var(--r-border-strong); }
+.cx-fl-pct { text-align: right; color: var(--r-text-2); font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) {
+  .cx-flow-svg { display: none; }
+  .cx-flow-list { display: block; }
+}
+
+/* Price chart + market conditions side by side */
+.cx-row { display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch; }
+.cx-row > #priceChartCard { flex: 1.5 1 480px; min-width: 0; margin: 0 !important; }
+.cx-row > #marketConditionsCard { flex: 1 1 320px; min-width: 0; margin: 0 !important; }
+html #marketConditionsCard .market-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+
+/* Network vitals (old stats grid) */
+html .stats-grid { gap: 10px !important; margin: 0 !important; }
+html .stat-card { padding: 12px 14px !important; }
+html .stat-icon svg * { stroke: var(--r-sky-soft); }
+html .stat-icon { opacity: 0.85; }
+
+/* Section title for the deep dives */
+.cx-section-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--r-text) !important; margin-top: 12px !important; }
+.cx-fold-all {
+  min-height: 36px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--r-border); background: var(--r-surface); color: var(--r-text-2);
+  font: 500 13px/1 var(--r-sans); cursor: pointer;
+}
+html .dashboard-grid { gap: 10px !important; margin: 0 !important; display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)) !important; align-items: start; }
+html .dashboard-grid > .is-open,
+html .dashboard-grid > .disclaimer-card,
+html .dashboard-grid > .fng-map-container,
+html .dashboard-grid > .embed-modal { grid-column: 1 / -1; }
+html .fng-map-container { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)) !important; gap: 10px !important; }
+html .fng-map-container > .is-open { grid-column: 1 / -1; }
+
+/* Collapsible cards */
+html .fold-card > .card-header { cursor: pointer; margin-bottom: 0 !important; min-height: 30px; user-select: none; -webkit-user-select: none; justify-content: flex-start !important; text-align: left; flex-wrap: nowrap !important; }
+html .fold-card > .card-header::after {
+  content: ""; width: 9px; height: 9px; margin-left: auto; flex-shrink: 0;
+  border-right: 2px solid var(--r-muted); border-bottom: 2px solid var(--r-muted);
+  transform: rotate(45deg); transition: transform 0.2s ease;
+}
+html .fold-card.is-open > .card-header { margin-bottom: 14px !important; }
+html .fold-card.is-open > .card-header::after { transform: rotate(-135deg); margin-right: 30px; }
+html .fold-card:not(.is-open) > :not(.card-header) { display: none !important; }
+html .fold-card:not(.is-open) .info-badge { display: none !important; }
+html .fold-card:not(.is-open) { min-height: 0 !important; height: auto !important; padding-top: 16px !important; padding-bottom: 16px !important; }
+html .fold-card:not(.is-open):hover { border-color: var(--r-border-strong) !important; }
+html .fold-card > .card-header:focus-visible { outline: 2px solid var(--r-sky); outline-offset: 4px; border-radius: 6px; }
+html .fold-card .card-header h2 { font-size: 16px !important; font-weight: 500 !important; }
+
+/* About + footer */
+html .cx-about {
+  max-width: 1280px; margin: 0 auto 8px !important; box-sizing: border-box;
+  padding: 18px var(--r-gutter) !important;
+  background: transparent !important; border: 0 !important; border-top: 1px solid var(--r-border) !important; border-radius: 0 !important;
+}
+html .cx-about .laien-title { font-family: var(--r-head) !important; font-size: 16px !important; color: var(--r-text) !important; }
+html .cx-about p { font-size: 14px !important; color: var(--r-text-2) !important; }
+html .site-footer { border-top: 1px solid var(--r-border) !important; background: transparent !important; color: var(--r-muted) !important; font-size: 13px; }
+html .site-footer .sibling-projects { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 12px; padding: 0; position: static; background: none !important; border: 0 !important; }
+
+/* Legacy accents in the new palette */
+html .exp-badge { background: var(--r-brand-dim) !important; color: var(--r-brand) !important; border-color: var(--r-brand-border) !important; }
+html .time-btn.active, html .toggle-btn.active, html .filter-btn.active, html .history-btn.active { background: var(--r-subtle) !important; color: var(--r-text) !important; }
+html .dashboard-card, html .market-conditions-card { margin: 0 !important; }
