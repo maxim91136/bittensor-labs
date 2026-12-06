@@ -2,7 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## v0.9.0 (2026-12-07)
+Version reset to 0.9: new interface, design still being refined before 1.0.
+### Changed
+- **New UI "Constellation"**: network map as the hero (largest subnets as nodes sized by emission share, all others as dust, halving progress as a ring around the τ core), live from `/api/top_subnets` and `/api/network`; "Follow the emission" stream diagram (bar list on phones); price chart and market conditions side by side; subnet league; all other sections collapsible under "Network data". Space Grotesk, Inter and JetBrains Mono, self-hosted. Terminal boot, matrix effects and the style switcher are gone; data code unchanged.
+- **Price history**: 1D/3D now use all 15-minute points; candles and volume from Binance with Taostats candles as fallback; BTC/ETH/SOL comparison lines served from the site's own API.
+- **Loading**: every request has a time limit, the price chart loads independently of the other cards.
+- **Caching**: `script.js` is versioned, JS/CSS/HTML always revalidate; `/api/top_subnets` sends a 5-minute cache header.
 ### Fixed
 - **Taostats API migration**: Taostats retired the old `/api/` endpoints on 2026-11-09 (HTTP 410 since then), so price, staking APY, distribution, top validators/wallets/subnets, block time and price history stopped updating. All scripts now use the new `/v1` API (same key). Subnet data comes from `/v1/subnets/metrics` + `/hyperparameters` + `/identities`; the emission share is computed as emission / sum(emission).
 - **Fallback alarm**: the Taostats-based workflows (price, top validators/subnets/wallets) now turn red when only the stale KV cache was used. The cache keeps its original `last_updated`, so freshness checks still see the real age. `fetch_taostats.py` also refuses Taostats data older than 6 h (`MAX_DATA_AGE_HOURS`). `fetch_top_validators.py` exits non-zero when no validators were fetched.
