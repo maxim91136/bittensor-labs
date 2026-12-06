@@ -682,3 +682,10 @@ html .cx-nav a:hover::after { transform: scaleX(1); }
 }
 html #refresh-indicator .refresh-label { display: none !important; }
 html #refresh-indicator svg { width: 18px !important; height: 18px !important; }
+html body .whitepaper-btn svg { width: 15px !important; height: 15px !important; }
+@media (max-width: 560px) {
+  html body .whitepaper-btn, html body #soundToggleBtn { display: none !important; }
+  html .site-header .header-content { flex-wrap: nowrap !important; gap: 8px !important; }
+  html .logo-section { margin-right: auto !important; min-width: 0; }
+  html .cx-nav { display: none !important; }
+}
