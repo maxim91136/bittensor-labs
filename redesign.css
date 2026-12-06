@@ -496,3 +496,50 @@ html[data-style="pro"] table td { padding-top: 7px !important; padding-bottom: 7
     transition: none !important;
   }
 }
+
+/* ---------- Intro, halving banner, related projects ---------- */
+html[data-style] .laien-intro,
+html[data-style] .halving-hero-banner {
+  background: var(--r-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--r-border) !important;
+  border-radius: var(--r-radius) !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+html[data-style] .laien-intro { border-left: 3px solid var(--r-brand) !important; }
+html[data-style] .laien-title { color: var(--r-text) !important; font-family: var(--r-font); }
+html[data-style] .laien-intro p { color: var(--r-text-2) !important; }
+html[data-style] .hero-title {
+  color: var(--r-text) !important;
+  text-shadow: none !important;
+  font-size: clamp(20px, 5vw, 28px) !important;
+  letter-spacing: -0.02em;
+  animation: none !important;
+}
+html[data-style] .hero-icon { animation: none !important; }
+html[data-style] .hero-subtitle,
+html[data-style] .hero-disclaimer { color: var(--r-text-2) !important; }
+html[data-style] .hero-stat {
+  background: var(--r-elevated) !important;
+  border: 1px solid var(--r-border) !important;
+  border-radius: var(--r-radius-sm) !important;
+  box-shadow: none !important;
+}
+html[data-style] .hero-stat-value { color: var(--r-brand) !important; text-shadow: none !important; }
+html[data-style] .hero-stat.accuracy .hero-stat-value { color: var(--r-green) !important; }
+html[data-style] .proof-link {
+  color: var(--r-text-2) !important;
+  border-color: var(--r-border) !important;
+  background: var(--r-elevated) !important;
+}
+html[data-style] .sibling-projects a {
+  background: var(--r-surface) !important;
+  border: 1px solid var(--r-border) !important;
+  border-radius: 999px !important;
+  color: var(--r-text-2) !important;
+  box-shadow: none !important;
+}
+html[data-style] .sibling-projects a strong { color: var(--r-text) !important; }
+html[data-style="terminal"] .hero-title,
+html[data-style="terminal"] .laien-title { color: var(--r-green) !important; }
