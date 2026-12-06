@@ -19,7 +19,7 @@ export async function onRequest(context) {
     if (!raw) {
       return new Response(JSON.stringify({ error: 'No top_subnets data found', _status: 'empty' }), { status: 404, headers: cors });
     }
-    return new Response(JSON.stringify(raw), { status: 200, headers: cors });
+    return new Response(JSON.stringify(raw), { status: 200, headers: { ...cors, 'Cache-Control': 'public, max-age=300' } });
   } catch (e) {
     return new Response(JSON.stringify({ error: 'Failed to fetch top_subnets', details: e.message }), { status: 500, headers: cors });
   }
