@@ -595,3 +595,6 @@ html #topSubnetsCard .belt-row td { font-family: var(--r-head) !important; lette
   html .site-header .header-content { padding-top: 8px; padding-bottom: 8px; }
   html .whitepaper-btn { display: none !important; }
 }
+html .fold-card > .card-header { display: flex !important; align-items: center !important; gap: 10px; }
+html #topSubnetsCard td:first-child, html #topSubnetsCard th.rank-col { min-width: 72px; white-space: nowrap; overflow: visible !important; text-overflow: clip !important; }
+html .cx-stream-rest { fill-opacity: 0.35; }
