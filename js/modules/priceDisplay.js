@@ -146,7 +146,7 @@ export function updateTaoPrice(priceData, options = {}) {
       ? priceData.price / eurUsdRate
       : priceData.price;
     const symbol = showEurPrices ? '€' : '$';
-    priceEl.textContent = `${symbol}${displayPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    priceEl.textContent = `${symbol}${displayPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     priceEl.classList.remove('skeleton-text');
 
     // Get 7d change from taostats
@@ -225,7 +225,7 @@ export function updateTaoPrice(priceData, options = {}) {
         const lines = ['Price changes:'];
         parts.forEach(p => lines.push(p));
         lines.push(`Source: ${priceSource}`);
-        if (window._lastUpdated) lines.push(`Last updated: ${new Date(window._lastUpdated).toLocaleString()}`);
+        if (window._lastUpdated) lines.push(`Last updated: ${new Date(window._lastUpdated).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`);
         pill.setAttribute('data-tooltip', lines.join('\n'));
       } else {
         pill.removeAttribute('data-tooltip');
@@ -259,11 +259,11 @@ export function updateMarketCapAndFDV(price, circulatingSupply) {
       const supplySource = window._circSupplySource || 'Taostats';
       const lines = [
         'Market capitalization = price × circulating supply',
-        `Exact: $${marketCap.toLocaleString(undefined, { maximumFractionDigits: 0 })}`,
+        `Exact: $${marketCap.toLocaleString('en-US', { maximumFractionDigits: 0 })}`,
         '',
         `Sources: ${priceSource} (price), ${supplySource} (supply)`
       ];
-      if (window._lastUpdated) lines.push(`Last updated: ${new Date(window._lastUpdated).toLocaleString()}`);
+      if (window._lastUpdated) lines.push(`Last updated: ${new Date(window._lastUpdated).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`);
       mcBadge.setAttribute('data-tooltip', lines.join('\n'));
     }
 
@@ -273,11 +273,11 @@ export function updateMarketCapAndFDV(price, circulatingSupply) {
       const priceSource = window._priceSource || 'Binance';
       const lines = [
         'Fully Diluted Valuation = price × max supply (21M TAO)',
-        `Exact: $${fdv.toLocaleString(undefined, { maximumFractionDigits: 0 })}`,
+        `Exact: $${fdv.toLocaleString('en-US', { maximumFractionDigits: 0 })}`,
         '',
         `Source: ${priceSource} (price)`
       ];
-      if (window._lastUpdated) lines.push(`Last updated: ${new Date(window._lastUpdated).toLocaleString()}`);
+      if (window._lastUpdated) lines.push(`Last updated: ${new Date(window._lastUpdated).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`);
       fdvBadge.setAttribute('data-tooltip', lines.join('\n'));
     }
   }

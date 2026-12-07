@@ -53,7 +53,7 @@ export async function loadTopValidatorsDisplay(displayList) {
       const name = v.name || `Validator ${rank}`;
       const stake = v.stake_formatted || '—';
       const dominance = v.dominance != null ? `${v.dominance}%` : '—';
-      const nominators = v.nominators != null ? v.nominators.toLocaleString() : '—';
+      const nominators = v.nominators != null ? v.nominators.toLocaleString('en-US') : '—';
 
       // Calculate rank change
       let changeHtml = '';
@@ -84,7 +84,7 @@ export async function loadTopValidatorsDisplay(displayList) {
     const updateEl = document.getElementById('validatorsUpdate');
     if (updateEl && data.last_updated) {
       const date = new Date(data.last_updated);
-      updateEl.textContent = `Updated: ${date.toLocaleString()}`;
+      updateEl.textContent = `Updated: ${date.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`;
     }
   } catch (err) {
     console.error('Error loading top validators:', err);

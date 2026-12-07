@@ -19,7 +19,7 @@ function formatCompactVolume(num) {
   if (Math.abs(num) >= 1e9) return '$' + (num / 1e9).toFixed(2) + 'B';
   if (Math.abs(num) >= 1e6) return '$' + (num / 1e6).toFixed(2) + 'M';
   if (Math.abs(num) >= 1e3) return '$' + (num / 1e3).toFixed(2) + 'k';
-  return '$' + Number(num).toLocaleString();
+  return '$' + Number(num).toLocaleString('en-US');
 }
 
 /**
@@ -30,7 +30,7 @@ function formatMADollar(num) {
   if (Math.abs(num) >= 1e9) return '$' + (num / 1e9).toFixed(2) + 'B';
   if (Math.abs(num) >= 1e6) return '$' + (num / 1e6).toFixed(2) + 'M';
   if (Math.abs(num) >= 1e3) return '$' + (num / 1e3).toFixed(2) + 'k';
-  return '$' + Number(num).toLocaleString();
+  return '$' + Number(num).toLocaleString('en-US');
 }
 
 /**
@@ -150,7 +150,7 @@ async function updateMarketConditionsCard(currentVolume, priceChange24h) {
     // Build HTML content with plain text lines
     let htmlContent = phaseLines.map(line => {
       // Escape HTML entities
-      return line.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{2B55}\u{FE0F}\u{200D}]/gu, '').trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return line.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{2B55}\u{FE0F}\u{200D}]/gu, '').trim().replace(/^./, c => c.toUpperCase()).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }).join('<br>');
 
     // Add ATH/ATL distance line with colored values
@@ -247,9 +247,9 @@ async function updateMarketConditionsCard(currentVolume, priceChange24h) {
   if (lastUpdated) {
     let lastUpdatedStr = '—';
     if (aggregates && aggregates.last_updated) {
-      lastUpdatedStr = new Date(aggregates.last_updated).toLocaleString();
+      lastUpdatedStr = new Date(aggregates.last_updated).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
     } else if (volumeData && volumeData.last_updated) {
-      lastUpdatedStr = new Date(volumeData.last_updated).toLocaleString();
+      lastUpdatedStr = new Date(volumeData.last_updated).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
     }
     lastUpdated.textContent = lastUpdatedStr;
   }
@@ -295,9 +295,9 @@ async function updateTokenEconomicsCard() {
       ];
       // Use last_issuance_ts (unix seconds) or _timestamp (ISO string)
       if (data.last_issuance_ts) {
-        lines.push(`Last updated: ${new Date(data.last_issuance_ts * 1000).toLocaleString()}`);
+        lines.push(`Last updated: ${new Date(data.last_issuance_ts * 1000).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`);
       } else if (data._timestamp) {
-        lines.push(`Last updated: ${new Date(data._timestamp).toLocaleString()}`);
+        lines.push(`Last updated: ${new Date(data._timestamp).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`);
       }
       badge.setAttribute('data-tooltip', lines.join('\n'));
     }

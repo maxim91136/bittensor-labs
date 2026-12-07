@@ -15,9 +15,9 @@ export async function updateAthAtlPills() {
     const atlValue = document.getElementById('atlValue');
     const atlDate = document.getElementById('atlDate');
     if (athValue && data.ath) athValue.textContent = `$${Number(data.ath).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-    if (athDate && data.ath_date) athDate.textContent = new Date(data.ath_date).toLocaleDateString('en-US');
+    if (athDate && data.ath_date) athDate.textContent = new Date(data.ath_date).toLocaleDateString('en-US', { dateStyle: 'medium' });
     if (atlValue && data.atl) atlValue.textContent = `$${Number(data.atl).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-    if (atlDate && data.atl_date) atlDate.textContent = new Date(data.atl_date).toLocaleDateString('en-US');
+    if (atlDate && data.atl_date) atlDate.textContent = new Date(data.atl_date).toLocaleDateString('en-US', { dateStyle: 'medium' });
   } catch (err) {
     console.error('❌ updateAthAtlPills:', err);
   }
@@ -58,7 +58,7 @@ export async function updateBlockTime() {
         `Source: ${sourceLabel}`
       ];
       const blockLastUpd = data.last_updated || window._lastUpdated;
-      if (blockLastUpd) tooltipLines.push(`Last updated: ${new Date(blockLastUpd).toLocaleString()}`);
+      if (blockLastUpd) tooltipLines.push(`Last updated: ${new Date(blockLastUpd).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`);
       badge.setAttribute('data-tooltip', tooltipLines.join('\n'));
     }
   } else {
@@ -87,7 +87,7 @@ export async function updateStakingApr() {
       const minApr = data.min_apr !== undefined ? `${Number(data.min_apr).toFixed(2)}%` : '—';
       const maxApr = data.max_apr !== undefined ? `${Number(data.max_apr).toFixed(2)}%` : '—';
       const validators = data.validators_analyzed || 50;
-      const lastUpdatedStr = data.last_updated ? new Date(data.last_updated).toLocaleString() : null;
+      const lastUpdatedStr = data.last_updated ? new Date(data.last_updated).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : null;
       const tooltipLines = [
         `Stake-weighted average APR across top ${validators} validators.`,
         '',
@@ -109,7 +109,7 @@ export async function updateStakingApr() {
       const lastUpd = window._lastUpdated;
       let tooltip = 'Current TAO price from Taostats API';
       if (priceVal) tooltip += `\nPrice: $${priceVal}`;
-      if (lastUpd) tooltip += `\nLast updated: ${new Date(lastUpd).toLocaleString()}`;
+      if (lastUpd) tooltip += `\nLast updated: ${new Date(lastUpd).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`;
       priceBadge.setAttribute('data-tooltip', tooltip);
     }
   } else {

@@ -201,8 +201,8 @@ function renderTable(subnets, filter = 'all', expanded = false, timestamp = null
     // Format flows with color
     const flow7d = s.net_flow_7d_tao || 0;
     const flow30d = s.net_flow_30d_tao || 0;
-    const flow7dFormatted = flow7d >= 0 ? `+${Math.round(flow7d).toLocaleString()}` : Math.round(flow7d).toLocaleString();
-    const flow30dFormatted = flow30d >= 0 ? `+${Math.round(flow30d).toLocaleString()}` : Math.round(flow30d).toLocaleString();
+    const flow7dFormatted = flow7d >= 0 ? `+${Math.round(flow7d).toLocaleString('en-US')}` : Math.round(flow7d).toLocaleString('en-US');
+    const flow30dFormatted = flow30d >= 0 ? `+${Math.round(flow30d).toLocaleString('en-US')}` : Math.round(flow30d).toLocaleString('en-US');
     const flow7dClass = flow7d >= 0 ? 'flow-positive' : 'flow-negative';
     const flow30dClass = flow30d >= 0 ? 'flow-positive' : 'flow-negative';
 
@@ -305,7 +305,7 @@ function renderTable(subnets, filter = 'all', expanded = false, timestamp = null
   // Update timestamp
   if (updateEl && timestamp) {
     const date = new Date(timestamp);
-    updateEl.textContent = `Updated: ${date.toLocaleTimeString()}`;
+    updateEl.textContent = `Updated: ${date.toLocaleTimeString('en-US', { timeStyle: 'short' })}`;
   }
 
   updateFavoritesCount(subnets);

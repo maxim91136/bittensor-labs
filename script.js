@@ -350,7 +350,7 @@ async function updateNetworkStats(data) {
           'Source: Network API'
         ];
         if (data.last_issuance_ts) {
-          tooltipLines.push(`Last updated: ${new Date(data.last_issuance_ts * 1000).toLocaleString()}`);
+          tooltipLines.push(`Last updated: ${new Date(data.last_issuance_ts * 1000).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`);
         }
         blockHeightBadge.setAttribute('data-tooltip', tooltipLines.join('\n'));
       }
@@ -365,8 +365,8 @@ async function updateNetworkStats(data) {
       // Update Subnets tooltip with source + timestamp
       const subnetsBadge = document.querySelector('#subnetsCard .info-badge');
       if (subnetsBadge) {
-        const lines = ['Total active subnets in the Bittensor network', '', 'Source: Bittensor SDK (on-chain)'];
-        if (data.last_issuance_ts) lines.push(`Last updated: ${new Date(data.last_issuance_ts * 1000).toLocaleString()}`);
+        const lines = ['Active subnets in the Bittensor network (the root network SN0 is not counted)', '', 'Source: Bittensor SDK (on-chain)'];
+        if (data.last_issuance_ts) lines.push(`Last updated: ${new Date(data.last_issuance_ts * 1000).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`);
         subnetsBadge.setAttribute('data-tooltip', lines.join('\n'));
       }
     }
@@ -379,7 +379,7 @@ async function updateNetworkStats(data) {
       const validatorsBadge = document.querySelector('#validatorsCard .info-badge');
       if (validatorsBadge) {
         const lines = ['Number of active validators securing the network', '', 'Source: Bittensor SDK (on-chain)'];
-        if (data.last_issuance_ts) lines.push(`Last updated: ${new Date(data.last_issuance_ts * 1000).toLocaleString()}`);
+        if (data.last_issuance_ts) lines.push(`Last updated: ${new Date(data.last_issuance_ts * 1000).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`);
         validatorsBadge.setAttribute('data-tooltip', lines.join('\n'));
       }
     }
@@ -395,9 +395,9 @@ async function updateNetworkStats(data) {
         // Build tooltip with GPS methodology
         const method = nextHalving.method || 'unknown';
         const gpsStage = nextHalving.gps_stage || 'unknown';
-        const methodLabel = method === 'empirical_halved' ? "Doug's Cheat" : method.replace('emission_', '') + 'd';
-        const stageLabel = gpsStage.replace(/_/g, ' ');
-        elements.emission.title = `Current emission (${methodLabel}) — GPS: ${stageLabel} — exact: ${formatExact(emissionUsed)} TAO/day`;
+        const days = method.replace('emission_', '').replace(/d$/, '');
+        const methodLabel = method === 'empirical_halved' ? 'measured before the halving, halved' : `${days}-day average`;
+        elements.emission.title = `Emission per day (${methodLabel}): ${formatExact(emissionUsed)} TAO`;
       } else if (data && data.avg_emission_for_projection !== undefined && data.avg_emission_for_projection !== null) {
         // Fallback to avg_emission_for_projection
         const avgVal = Number(data.avg_emission_for_projection);
@@ -429,27 +429,27 @@ async function updateNetworkStats(data) {
             const confidence = nextHalving.confidence || data.projection_confidence || 'unknown';
 
             // Method label
-            const methodLabel = method === 'empirical_halved' ? "Doug's Cheat (empirical halved)" :
-                               method.startsWith('emission_') ? `${method.replace('emission_', '')}d moving average` :
+            const methodLabel = method === 'empirical_halved' ? 'measured before the halving, then halved' :
+                               method.startsWith('emission_') ? `${method.replace('emission_', '').replace(/d$/, '')}-day moving average` :
                                method;
 
             // GPS stage label
             const stageLabels = {
-              'post_halving_stabilization': 'Stage 1: Post-Halving Stabilization (0-7d)',
-              'terminal_approach_transition': 'Stage 2: Terminal Approach (Transition)',
-              'long_range_transition': 'Stage 2: Long-Range (Transition)',
-              'terminal_approach': 'Stage 3: Terminal Approach (<7d to halving)',
-              'long_range': 'Stage 3: Long-Range (>7d to halving)'
+              'post_halving_stabilization': 'settling after the halving (first 7 days)',
+              'terminal_approach_transition': 'transition, close to the halving',
+              'long_range_transition': 'transition, far from the halving',
+              'terminal_approach': 'close to the halving (under 7 days)',
+              'long_range': 'far from the halving (over 7 days)'
             };
             const stageLabel = stageLabels[gpsStage] || gpsStage.replace(/_/g, ' ');
 
-            lines.push('Current emission rate used for halving projections');
+            lines.push('Daily emission used for the halving forecast.');
             lines.push('');
             lines.push(`Method: ${methodLabel}`);
-            lines.push(`GPS: ${stageLabel}`);
+            lines.push(`Phase: ${stageLabel}`);
             lines.push(`Confidence: ${confidence}`);
             lines.push('');
-            lines.push('Source: Bittensor SDK (calculated)');
+            lines.push('Source: Bittensor chain (calculated)');
           } else if (data && data.avg_emission_for_projection !== undefined && data.avg_emission_for_projection !== null) {
             lines.push('Avg emission rate used for halving projections');
             lines.push('Based on our own issuance history');
@@ -463,7 +463,7 @@ async function updateNetworkStats(data) {
             lines.push('Emission: unavailable');
           }
 
-          if (data.last_issuance_ts) lines.push(`Last updated: ${new Date(data.last_issuance_ts * 1000).toLocaleString()}`);
+          if (data.last_issuance_ts) lines.push(`Last updated: ${new Date(data.last_issuance_ts * 1000).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`);
           emissionBadge.setAttribute('data-tooltip', lines.join('\n'));
         }
       } catch (e) {
@@ -479,7 +479,7 @@ async function updateNetworkStats(data) {
       const neuronsBadge = document.querySelector('#neuronsCard .info-badge');
       if (neuronsBadge) {
         const lines = ['Total number of neurons in the network', '', 'Source: Bittensor SDK (on-chain)'];
-        if (data.last_issuance_ts) lines.push(`Last updated: ${new Date(data.last_issuance_ts * 1000).toLocaleString()}`);
+        if (data.last_issuance_ts) lines.push(`Last updated: ${new Date(data.last_issuance_ts * 1000).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`);
         neuronsBadge.setAttribute('data-tooltip', lines.join('\n'));
       }
     }
@@ -505,7 +505,7 @@ async function updateNetworkStats(data) {
         '',
         `Source: ${source}`
       ];
-      if (data.last_issuance_ts) lines.push(`Last updated: ${new Date(data.last_issuance_ts * 1000).toLocaleString()}`);
+      if (data.last_issuance_ts) lines.push(`Last updated: ${new Date(data.last_issuance_ts * 1000).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`);
       circBadge.setAttribute('data-tooltip', lines.join('\n'));
     }
   } else {
@@ -529,7 +529,7 @@ async function updateNetworkStats(data) {
           '',
           'Source: Block-derived (fallback)'
         ];
-        if (data.last_issuance_ts) lines.push(`Last updated: ${new Date(data.last_issuance_ts * 1000).toLocaleString()}`);
+        if (data.last_issuance_ts) lines.push(`Last updated: ${new Date(data.last_issuance_ts * 1000).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`);
         circBadge.setAttribute('data-tooltip', lines.join('\n'));
       }
     }
@@ -770,7 +770,7 @@ async function updateNetworkStats(data) {
           const methodLabel = getMethodLabel(h.method || method);
           const etaDateTime = usedEtaMs ? formatEtaFromMs(usedEtaMs) : '?';
           const daysAway = h.days !== undefined ? `~${Math.round(h.days)}d` : '';
-          const rateFormatted = usedEmission ? Math.round(usedEmission).toLocaleString() : '?';
+          const rateFormatted = usedEmission ? Math.round(usedEmission).toLocaleString('en-US') : '?';
 
           halvingLines.push(`${step} ${t} - ${methodLabel} - ${daysAway} → ${etaDateTime} (${rateFormatted}/day)`);
         });
@@ -828,7 +828,7 @@ async function updateNetworkStats(data) {
     }
     // Use last_issuance_ts from Network API for timestamp
     if (data && data.last_issuance_ts) {
-      halvingLines.push(`Last updated: ${new Date(data.last_issuance_ts * 1000).toLocaleString()}`);
+      halvingLines.push(`Last updated: ${new Date(data.last_issuance_ts * 1000).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`);
     }
 
     halvingPill.setAttribute('data-tooltip', halvingLines.join('\n'));
@@ -997,7 +997,7 @@ async function refreshDashboard() {
     const mo = (d.getMonth() + 1).toString().padStart(2, '0');
     const hh = d.getHours().toString().padStart(2, '0');
     const mm = d.getMinutes().toString().padStart(2, '0');
-    if (priceUpdateEl) priceUpdateEl.textContent = `Updated: ${dd}.${mo}. ${hh}:${mm}`;
+    if (priceUpdateEl) priceUpdateEl.textContent = `Updated: ${d.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`;
   } else {
     if (priceUpdateEl) priceUpdateEl.textContent = `Updated: —`;
   }
@@ -1084,7 +1084,7 @@ async function initDashboard() {
     const mo = (d.getMonth() + 1).toString().padStart(2, '0');
     const hh = d.getHours().toString().padStart(2, '0');
     const mm = d.getMinutes().toString().padStart(2, '0');
-    if (priceUpdateEl) priceUpdateEl.textContent = `Updated: ${dd}.${mo}. ${hh}:${mm}`;
+    if (priceUpdateEl) priceUpdateEl.textContent = `Updated: ${d.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`;
   } else {
     if (priceUpdateEl) priceUpdateEl.textContent = `Updated: —`;
   }

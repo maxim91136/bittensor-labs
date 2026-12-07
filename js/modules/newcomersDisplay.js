@@ -551,7 +551,7 @@ export async function loadNewcomersDisplay(displayList) {
     // Update timestamp
     const updateEl = document.getElementById('newcomersUpdate');
     if (updateEl) {
-      updateEl.textContent = `Updated: ${new Date().toLocaleString()}`;
+      updateEl.textContent = `Updated: ${new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`;
     }
 
   } catch (err) {
