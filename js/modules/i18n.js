@@ -90,6 +90,9 @@ const DICT = {
   'Pool': 'Pool',
   'MCap': 'Marktkap.',
   'CONTENDERS': 'HERAUSFORDERER',
+  'Overview': 'Überblick',
+  'Network vitals': 'Netzwerk-Kennzahlen',
+  'Disclaimer & Data Sources': 'Haftungsausschluss & Datenquellen',
   'Open all': 'Alle öffnen',
   'Close all': 'Alle schließen',
   // talent scouting

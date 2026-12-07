@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.9.5 (2026-12-07)
+### Changed
+- **Layout**: one grid with one rhythm (spacing 8 · 13 · 21 · 34, Fibonacci steps close to the golden ratio). The price chart stays open; everything below it is a collapsible card, closed by default: "Overview" (emission, market conditions, network vitals, subnet league) in two columns, "Network data" in three. Collapsed cards share one height and alignment; an open card spans the full row. "Open all" per section.
+
 ## v0.9.4 (2026-12-07)
 ### Added
 - **Language switch EN / DE** in the header. English stays the default; German translates all visible texts and info boxes and uses German date and number formats. The choice is remembered per browser.

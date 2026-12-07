@@ -5,9 +5,9 @@
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const ORANGE = '#fb923c';
 const SKY = '#38bdf8';
-const FOLD_KEY = 'bl_open_sections';
+const FOLD_KEY = 'bl_open_cards_v2';
 // Cards that always stay open
-const ALWAYS_OPEN = new Set(['priceChartCard', 'topSubnetsCard']);
+const ALWAYS_OPEN = new Set(['priceChartCard']);
 
 function esc(v) {
   return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -212,55 +212,60 @@ async function updateHero() {
   }
 }
 
-// ---------- collapsible "Network data" ----------
+// ---------- collapsible cards (everything below the price chart) ----------
+const head = (card) => card.querySelector(':scope > .card-header, :scope > .market-header');
 function readOpen() {
   try { return new Set(JSON.parse(localStorage.getItem(FOLD_KEY) || '[]')); } catch (e) { return new Set(); }
 }
 function saveOpen() {
   try { localStorage.setItem(FOLD_KEY, JSON.stringify([...document.querySelectorAll('.fold-card.is-open')].map(c => c.id))); } catch (e) { /* ignore */ }
-  const btn = document.getElementById('foldAllBtn');
-  const all = [...document.querySelectorAll('.fold-card')];
-  if (btn) btn.textContent = all.length && all.every(c => c.classList.contains('is-open')) ? 'Close all' : 'Open all';
+  document.querySelectorAll('.cx-fold-all').forEach(btn => {
+    const cards = [...document.querySelectorAll(btn.dataset.scope + ' .fold-card')];
+    btn.textContent = cards.length && cards.every(c => c.classList.contains('is-open')) ? 'Close all' : 'Open all';
+  });
 }
 function setOpen(card, open) {
   card.classList.toggle('is-open', open);
-  const head = card.querySelector(':scope > .card-header');
-  if (head) head.setAttribute('aria-expanded', String(open));
+  const h = head(card);
+  if (h) h.setAttribute('aria-expanded', String(open));
   if (open) requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
 }
 function initFolds() {
-  const grid = document.querySelector('.dashboard-grid');
-  if (!grid) return;
-  const cards = [...grid.querySelectorAll('.dashboard-card[id]')].filter(c => !ALWAYS_OPEN.has(c.id) && c.querySelector(':scope > .card-header'));
+  const cards = [...document.querySelectorAll('main .dashboard-card[id], main .market-conditions-card[id]')]
+    .filter(c => !ALWAYS_OPEN.has(c.id) && head(c));
   const remembered = readOpen();
   cards.forEach(card => {
     card.classList.add('fold-card');
-    const head = card.querySelector(':scope > .card-header');
-    head.setAttribute('role', 'button');
-    head.setAttribute('tabindex', '0');
+    const h = head(card);
+    h.classList.add('fold-head');
+    h.setAttribute('role', 'button');
+    h.setAttribute('tabindex', '0');
     const toggle = (e) => {
       if (e.target.closest('.info-badge, button, a, input, select')) return;
       setOpen(card, !card.classList.contains('is-open'));
       saveOpen();
     };
-    head.addEventListener('click', toggle);
-    head.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(e); } });
+    h.addEventListener('click', toggle);
+    h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(e); } });
     setOpen(card, remembered.has(card.id));
   });
-  const title = document.getElementById('more');
-  if (title && !document.getElementById('foldAllBtn')) {
+  // "Open all / Close all" per section
+  document.querySelectorAll('.cx-section-title').forEach(title => {
+    const grid = title.nextElementSibling;
+    if (!grid || title.querySelector('.cx-fold-all')) return;
+    if (!grid.id) grid.id = 'grid-' + title.id;
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.id = 'foldAllBtn';
     btn.className = 'cx-fold-all';
+    btn.dataset.scope = '#' + grid.id;
     btn.addEventListener('click', () => {
-      const all = [...document.querySelectorAll('.fold-card')];
+      const all = [...grid.querySelectorAll('.fold-card')];
       const openAll = !all.every(c => c.classList.contains('is-open'));
       all.forEach(c => setOpen(c, openAll));
       saveOpen();
     });
     title.append(btn);
-  }
+  });
   const openTarget = (hash) => {
     if (!hash || hash.length < 2) return;
     let t = null;

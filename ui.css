@@ -521,7 +521,7 @@ html .fold-card > .card-header::after {
 }
 html .fold-card.is-open > .card-header { margin-bottom: 14px !important; }
 html .fold-card.is-open > .card-header::after { transform: rotate(-135deg); margin-right: 30px; }
-html .fold-card:not(.is-open) > :not(.card-header) { display: none !important; }
+html .fold-card:not(.is-open) > :not(.fold-head) { display: none !important; }
 html .fold-card:not(.is-open) .info-badge { display: none !important; }
 html .fold-card:not(.is-open) { min-height: 0 !important; height: auto !important; padding-top: 16px !important; padding-bottom: 16px !important; }
 html .fold-card:not(.is-open):hover { border-color: var(--r-border-strong) !important; }
@@ -756,3 +756,77 @@ html #bgToggleBtn { order: 8; }
 @media (max-width: 380px) {
   html .logo-title { display: none !important; }
 }
+
+/* ==========================================================================
+   Layout v3: one grid, one rhythm
+   Spacing follows the Fibonacci scale (8 · 13 · 21 · 34 · 55), which approximates
+   the golden ratio: gaps 13, card padding 21, section spacing 34/55.
+   Everything below the price chart is a collapsible card, closed by default.
+   ========================================================================== */
+html { --f1: 8px; --f2: 13px; --f3: 21px; --f4: 34px; --f5: 55px; }
+html main.dashboard { gap: var(--f3) !important; }
+html #priceChartCard { padding: var(--f3) !important; }
+.cx-section-title { margin: var(--f4) 0 0 !important; padding: 0 !important; }
+.cx-grid, html .dashboard-grid {
+  display: grid !important;
+  gap: var(--f2) !important;
+  margin: 0 !important;
+  align-items: start;
+  grid-auto-flow: row dense;
+}
+.cx-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html .dashboard-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+@media (max-width: 1024px) { html .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+@media (max-width: 680px) { .cx-grid-2, html .dashboard-grid { grid-template-columns: minmax(0, 1fr) !important; } }
+
+/* the F&G + map wrapper joins the main grid */
+html .dashboard-grid > .fng-map-container { display: contents !important; }
+
+/* open cards and the disclaimer span the full row */
+html .cx-grid > .is-open, html .dashboard-grid > .is-open,
+html .dashboard-grid > .fng-map-container > .is-open,
+html .dashboard-grid > .disclaimer-card { grid-column: 1 / -1 !important; }
+
+/* every card: same box, same padding, same radius */
+html main .dashboard-card, html main .market-conditions-card {
+  margin: 0 !important; width: auto !important; max-width: none !important;
+  padding: var(--f3) !important; border-radius: var(--r-radius) !important;
+  box-sizing: border-box;
+}
+/* collapsed: one identical row height for all, title left, chevron right */
+html .fold-card:not(.is-open) {
+  height: 68px !important; min-height: 68px !important; max-height: 68px !important;
+  padding: 0 var(--f3) !important;
+  display: flex !important; align-items: center; overflow: hidden;
+}
+html .fold-card > .fold-head {
+  display: flex !important; align-items: center !important; justify-content: flex-start !important;
+  gap: var(--f1) !important; width: 100%; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
+  border: 0 !important; cursor: pointer; text-align: left !important; flex-wrap: nowrap !important;
+}
+html .fold-card.is-open > .fold-head { margin-bottom: var(--f3) !important; }
+html .fold-card > .fold-head h2, html .fold-card > .fold-head h3 {
+  font-family: var(--r-head) !important; font-size: 17px !important; font-weight: 500 !important;
+  color: var(--r-text) !important; margin: 0 !important; padding: 0 !important; letter-spacing: -0.01em !important;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; text-transform: none !important;
+  display: flex; align-items: center; gap: var(--f1);
+}
+html .fold-card > .fold-head::after {
+  content: ""; width: 9px; height: 9px; margin-left: auto; flex: none;
+  border-right: 2px solid var(--r-muted); border-bottom: 2px solid var(--r-muted);
+  transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s ease;
+}
+html .fold-card.is-open > .fold-head::after { transform: rotate(-135deg); margin-right: 30px; }
+html .fold-card:not(.is-open) > :not(.fold-head) { display: none !important; }
+html .fold-card:not(.is-open) .fold-head > :not(h2):not(h3) { display: none !important; }
+html .fold-card:not(.is-open) .exp-badge { flex: none; }
+html .fold-card:not(.is-open):hover { border-color: var(--r-border-strong) !important; }
+html .fold-card > .fold-head:focus-visible { outline: 2px solid var(--r-sky); outline-offset: 4px; border-radius: 6px; }
+html .fold-card .card-header::before, html .fold-card .market-header::before { content: none !important; display: none !important; }
+html #marketConditionsCard.is-open .market-last-updated { margin-left: auto; }
+.cx-card-meta { margin: 0 0 var(--f2); }
+html .cx-vitals .stats-grid { margin: 0 !important; }
+html main .dashboard-grid .dashboard-card, html main .cx-grid > * { justify-self: stretch !important; width: auto !important; max-width: none !important; }
+html #marketConditionsCard > .market-header.fold-head { padding: 0 !important; align-items: center !important; }
+html #marketConditionsCard .ma-grid { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important; gap: var(--f1) !important; }
+html #marketConditionsCard .ma-grid > * { white-space: nowrap; }
