@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.9.2 (2026-12-07)
+### Changed
+- **No emoji in the interface**: filters, search, sound, warnings and status markers use line icons and colour dots; texts in Market Conditions, tooltips and the halving model are plain text; quiet back-to-top button.
+
 ## v0.9.1 (2026-12-07)
 ### Changed
 - **Header**: one quiet bar – τ mark and name, section links, price as text, ghost icon buttons; one row on phones.

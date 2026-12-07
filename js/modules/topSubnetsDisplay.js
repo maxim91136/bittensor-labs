@@ -362,7 +362,7 @@ function renderTable(displayList) {
     if (momentumClass) rowClass += ' ' + momentumClass;
 
     // Warning indicator for zero emission subnets
-    const emissionWarning = isZeroEmission ? ' <span class="emission-warning" title="No emissions - speculative value">⚠️</span>' : '';
+    const emissionWarning = isZeroEmission ? ' <span class="emission-warning" title="No emissions - speculative value">!</span>' : '';
 
     return `${championRow}<tr class="${rowClass}">
       <td class="rank-col">${item.rank}${changeHtml}${rank7dHtml}</td>

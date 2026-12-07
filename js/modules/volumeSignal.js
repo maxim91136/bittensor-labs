@@ -159,7 +159,7 @@ export function getVolumeSignal(volumeData, priceChange, currentVolume = null, a
   const now = new Date();
   const dayUTC = now.getUTCDay(); // 0=Sunday, 6=Saturday
   const isWeekend = (dayUTC === 0 || dayUTC === 6);
-  const weekendNote = isWeekend ? '\n\n📅 Weekend — typically lower activity' : '';
+  const weekendNote = isWeekend ? '\n\nWeekend — typically lower activity' : '';
 
   // Support both old format (number) and new format (object with change, confidence)
   const volumeChange = typeof volumeData === 'object' ? volumeData.change : volumeData;
@@ -220,51 +220,51 @@ export function getVolumeSignal(volumeData, priceChange, currentVolume = null, a
       // Base market phase from MA trend
       if (ma7dTrend > 5) {
         marketPhase = 'bullish';
-        let phaseText = `📈 Market: Bullish (+${ma7dTrend.toFixed(2)}% Vol. MA 3d/7d)`;
+        let phaseText = `Market: Bullish (+${ma7dTrend.toFixed(2)}% Vol. MA 3d/7d)`;
 
         // Add Fear & Greed context
         if (fngSentiment === 'extreme_greed') {
-          phaseText += `\n⚠️ Sentiment: Extreme Greed (${fngValue})\n🌡️ overheating?\n📊 max optimism`;
+          phaseText += `\nSentiment: Extreme Greed (${fngValue})\noverheating?\nmax optimism`;
         } else if (fngSentiment === 'greed') {
-          phaseText += `\n🔥 Sentiment: Greed (${fngValue})\n✨ euphoria?\n📊 high optimism`;
+          phaseText += `\nSentiment: Greed (${fngValue})\neuphoria?\nhigh optimism`;
         } else if (fngSentiment === 'extreme_fear' || fngSentiment === 'fear') {
-          phaseText += `\n✅ Sentiment: ${fngClass} (${fngValue})\n🤔 divergence?\n📊 fear in uptrend`;
+          phaseText += `\nSentiment: ${fngClass} (${fngValue})\ndivergence?\nfear in uptrend`;
         }
 
         marketPhaseNote = `\n${phaseText}`;
       } else if (ma7dTrend < -5) {
         marketPhase = 'bearish';
-        let phaseText = `📉 Market: Bearish (-${Math.abs(ma7dTrend).toFixed(2)}% Vol. MA 3d/7d)`;
+        let phaseText = `Market: Bearish (-${Math.abs(ma7dTrend).toFixed(2)}% Vol. MA 3d/7d)`;
 
         // Add Fear & Greed context
         if (fngSentiment === 'extreme_fear') {
-          phaseText += `\n🔻 Sentiment: Extreme Fear (${fngValue})\n💀 capitulation?\n📊 max selling pressure`;
+          phaseText += `\nSentiment: Extreme Fear (${fngValue})\ncapitulation?\nmax selling pressure`;
         } else if (fngSentiment === 'fear') {
-          phaseText += `\n😰 Sentiment: Fear (${fngValue})\n😟 panic?\n📊 selling pressure`;
+          phaseText += `\nSentiment: Fear (${fngValue})\npanic?\nselling pressure`;
         } else if (fngSentiment === 'extreme_greed' || fngSentiment === 'greed') {
-          phaseText += `\n⚠️ Sentiment: ${fngClass} (${fngValue})\n🔀 disconnect?\n📊 greed in downtrend`;
+          phaseText += `\nSentiment: ${fngClass} (${fngValue})\ndisconnect?\ngreed in downtrend`;
         }
 
         marketPhaseNote = `\n${phaseText}`;
       } else {
         const absValue = Math.abs(ma7dTrend).toFixed(2);
         const sign = ma7dTrend >= 0 ? '+' : '-';
-        let phaseText = `➡️ Market: Neutral (${sign}${absValue}% Vol. MA 3d/7d)`;
+        let phaseText = `Market: Neutral (${sign}${absValue}% Vol. MA 3d/7d)`;
 
         // Add Fear & Greed as primary indicator in neutral markets
         if (fngSentiment === 'extreme_greed') {
-          phaseText += `\n⚠️ Sentiment: Extreme Greed (${fngValue})\n🎯 correction?\n📊 high sentiment`;
+          phaseText += `\nSentiment: Extreme Greed (${fngValue})\ncorrection?\nhigh sentiment`;
         } else if (fngSentiment === 'extreme_fear') {
-          phaseText += `\n💎 Sentiment: Extreme Fear (${fngValue})\n😰 extreme fear?\n📊 low sentiment`;
+          phaseText += `\nSentiment: Extreme Fear (${fngValue})\nextreme fear?\nlow sentiment`;
         } else if (fngSentiment) {
-          phaseText += `\n😐 Sentiment: ${fngClass} (${fngValue})`;
+          phaseText += `\nSentiment: ${fngClass} (${fngValue})`;
         }
 
         marketPhaseNote = `\n${phaseText}`;
       }
     } else if (fngSentiment) {
       // No MA data available, use Fear & Greed as fallback
-      marketPhaseNote = `\n😐 Sentiment: ${fngClass} (${fngValue})`;
+      marketPhaseNote = `\nSentiment: ${fngClass} (${fngValue})`;
     }
 
     // STRICT RULE (refined): Only RED when significant drop + no MA support
@@ -276,7 +276,7 @@ export function getVolumeSignal(volumeData, priceChange, currentVolume = null, a
       if (window._debug) console.debug('Ampelsystem strict rule: significant drop in non-bullish phase', {priceChange, volumeChange, marketPhase});
       return {
         signal: 'red',
-        tooltip: `🔴 Bearish
+        tooltip: `Bearish
 Volume: ${volStrStrict}
 Price: ${priceStrStrict}
 Both declining — downward momentum${marketPhaseNote}` + (confidenceLine || '') + weekendNote
@@ -288,7 +288,7 @@ Both declining — downward momentum${marketPhaseNote}` + (confidenceLine || '')
       if (window._debug) console.debug('Ampelsystem soft strict: both down, no MA support', {priceChange, volumeChange, confidence, masAligned, marketPhase});
       return {
         signal: 'red',
-        tooltip: `🔴 Bearish\nVolume: ${volStrStrict}\nPrice: ${priceStrStrict}\nBoth declining — downward momentum${marketPhaseNote}` + (confidenceLine || '') + weekendNote
+        tooltip: `Bearish\nVolume: ${volStrStrict}\nPrice: ${priceStrStrict}\nBoth declining — downward momentum${marketPhaseNote}` + (confidenceLine || '') + weekendNote
       };
     }
     // traded share (percent) if data available — convert USD volume to TAO using lastPrice when possible
@@ -316,7 +316,7 @@ Both declining — downward momentum${marketPhaseNote}` + (confidenceLine || '')
     if (masAligned && (tradedShareGood || priceChange >= SUSTAIN_PRICE_PCT)) {
       return {
         signal: 'green',
-        tooltip: `🟢 Strong Bullish\nVolume: ${volStr}\nPrice: ${priceStr}\nSustained upward momentum confirmed${marketPhaseNote}` + (confidenceLine || '') + weekendNote
+        tooltip: `Strong Bullish\nVolume: ${volStr}\nPrice: ${priceStr}\nSustained upward momentum confirmed${marketPhaseNote}` + (confidenceLine || '') + weekendNote
       };
     }
     // Otherwise use hysteresis to avoid flapping for marginal signals
@@ -328,7 +328,7 @@ Both declining — downward momentum${marketPhaseNote}` + (confidenceLine || '')
     if ((window._sustainedBullishCount || 0) >= HYSTERESIS_REQUIRED) {
       return {
         signal: 'green',
-        tooltip: `🟢 Strong Bullish\nVolume: ${volStr}\nPrice: ${priceStr}\nSustained upward momentum confirmed${marketPhaseNote}` + (confidenceLine || '') + weekendNote
+        tooltip: `Strong Bullish\nVolume: ${volStr}\nPrice: ${priceStr}\nSustained upward momentum confirmed${marketPhaseNote}` + (confidenceLine || '') + weekendNote
       };
     }
   } catch (e) {
@@ -359,40 +359,40 @@ Both declining — downward momentum${marketPhaseNote}` + (confidenceLine || '')
       const ma7dTrend = ((ma3dVal - ma7dVal) / ma7dVal) * 100;
 
       if (ma7dTrend > 5) {
-        let phaseText = `📈 Market: Bullish (+${ma7dTrend.toFixed(2)}% Vol. MA 3d/7d)`;
+        let phaseText = `Market: Bullish (+${ma7dTrend.toFixed(2)}% Vol. MA 3d/7d)`;
         if (fngSentiment === 'extreme_greed') {
-          phaseText += `\n⚠️ Sentiment: Extreme Greed (${fngValue})\n🌡️ overheating?\n📊 max optimism`;
+          phaseText += `\nSentiment: Extreme Greed (${fngValue})\noverheating?\nmax optimism`;
         } else if (fngSentiment === 'greed') {
-          phaseText += `\n🔥 Sentiment: Greed (${fngValue})\n✨ euphoria?\n📊 high optimism`;
+          phaseText += `\nSentiment: Greed (${fngValue})\neuphoria?\nhigh optimism`;
         } else if (fngSentiment === 'extreme_fear' || fngSentiment === 'fear') {
-          phaseText += `\n✅ Sentiment: ${fngClass} (${fngValue})\n🤔 divergence?\n📊 fear in uptrend`;
+          phaseText += `\nSentiment: ${fngClass} (${fngValue})\ndivergence?\nfear in uptrend`;
         }
         marketPhaseNote = `\n${phaseText}`;
       } else if (ma7dTrend < -5) {
-        let phaseText = `📉 Market: Bearish (-${Math.abs(ma7dTrend).toFixed(2)}% Vol. MA 3d/7d)`;
+        let phaseText = `Market: Bearish (-${Math.abs(ma7dTrend).toFixed(2)}% Vol. MA 3d/7d)`;
         if (fngSentiment === 'extreme_fear') {
-          phaseText += `\n🔻 Sentiment: Extreme Fear (${fngValue})\n💀 capitulation?\n📊 max selling pressure`;
+          phaseText += `\nSentiment: Extreme Fear (${fngValue})\ncapitulation?\nmax selling pressure`;
         } else if (fngSentiment === 'fear') {
-          phaseText += `\n😰 Sentiment: Fear (${fngValue})\n😟 panic?\n📊 selling pressure`;
+          phaseText += `\nSentiment: Fear (${fngValue})\npanic?\nselling pressure`;
         } else if (fngSentiment === 'extreme_greed' || fngSentiment === 'greed') {
-          phaseText += `\n⚠️ Sentiment: ${fngClass} (${fngValue})\n🔀 disconnect?\n📊 greed in downtrend`;
+          phaseText += `\nSentiment: ${fngClass} (${fngValue})\ndisconnect?\ngreed in downtrend`;
         }
         marketPhaseNote = `\n${phaseText}`;
       } else {
         const absValue = Math.abs(ma7dTrend).toFixed(2);
         const sign = ma7dTrend >= 0 ? '+' : '-';
-        let phaseText = `➡️ Market: Neutral (${sign}${absValue}% Vol. MA 3d/7d)`;
+        let phaseText = `Market: Neutral (${sign}${absValue}% Vol. MA 3d/7d)`;
         if (fngSentiment === 'extreme_greed') {
-          phaseText += `\n⚠️ Sentiment: Extreme Greed (${fngValue})\n🎯 correction?\n📊 high sentiment`;
+          phaseText += `\nSentiment: Extreme Greed (${fngValue})\ncorrection?\nhigh sentiment`;
         } else if (fngSentiment === 'extreme_fear') {
-          phaseText += `\n💎 Sentiment: Extreme Fear (${fngValue})\n😰 extreme fear?\n📊 low sentiment`;
+          phaseText += `\nSentiment: Extreme Fear (${fngValue})\nextreme fear?\nlow sentiment`;
         } else if (fngSentiment) {
-          phaseText += `\n😐 Sentiment: ${fngClass} (${fngValue})`;
+          phaseText += `\nSentiment: ${fngClass} (${fngValue})`;
         }
         marketPhaseNote = `\n${phaseText}`;
       }
     } else if (fngSentiment) {
-      marketPhaseNote = `\n😐 Sentiment: ${fngClass} (${fngValue})`;
+      marketPhaseNote = `\nSentiment: ${fngClass} (${fngValue})`;
     }
   } catch (e) { /* ignore */ }
 
@@ -400,7 +400,7 @@ Both declining — downward momentum${marketPhaseNote}` + (confidenceLine || '')
   if (volUp && priceUp) {
     return {
       signal: 'green',
-      tooltip: `🟢 Bullish\nVolume: ${volStr}\nPrice: ${priceStr}\nStrong buying interest${marketPhaseNote}${confidenceLine}${weekendNote}`
+      tooltip: `Bullish\nVolume: ${volStr}\nPrice: ${priceStr}\nStrong buying interest${marketPhaseNote}${confidenceLine}${weekendNote}`
     };
   }
 
@@ -408,7 +408,7 @@ Both declining — downward momentum${marketPhaseNote}` + (confidenceLine || '')
   if (volUp && priceDown) {
     return {
       signal: 'red',
-      tooltip: `🔴 Bearish\nVolume: ${volStr}\nPrice: ${priceStr}\nHigh selling pressure${marketPhaseNote}${confidenceLine}${weekendNote}`
+      tooltip: `Bearish\nVolume: ${volStr}\nPrice: ${priceStr}\nHigh selling pressure${marketPhaseNote}${confidenceLine}${weekendNote}`
     };
   }
 
@@ -416,7 +416,7 @@ Both declining — downward momentum${marketPhaseNote}` + (confidenceLine || '')
   if (volUp && priceStable) {
     return {
       signal: 'orange',
-      tooltip: `🟠 Watch\nVolume: ${volStr}\nPrice: ${priceStr}\nHigh activity — direction unclear${marketPhaseNote}${confidenceLine}${weekendNote}`
+      tooltip: `Watch\nVolume: ${volStr}\nPrice: ${priceStr}\nHigh activity — direction unclear${marketPhaseNote}${confidenceLine}${weekendNote}`
     };
   }
 
@@ -426,7 +426,7 @@ Both declining — downward momentum${marketPhaseNote}` + (confidenceLine || '')
     if (currentVolume && window.circulatingSupply) {
       pctTraded = (currentVolume / window.circulatingSupply) * 100;
     }
-    const spikeLines = [`🟡 Low Volume Spike`, `Volume: ${volStr}`, `Price: ${priceStr}`];
+    const spikeLines = [`Low Volume Spike`, `Volume: ${volStr}`, `Price: ${priceStr}`];
     if (pctTraded !== null) spikeLines.push(`Traded: ${pctTraded.toFixed(4)}% of supply`);
     spikeLines.push('Price surge on low liquidity', confidenceLine);
     if (weekendNote) spikeLines.push(weekendNote.trim());
@@ -441,7 +441,7 @@ Both declining — downward momentum${marketPhaseNote}` + (confidenceLine || '')
       if (currentVolume && window.circulatingSupply) {
         pctTraded = (currentVolume / window.circulatingSupply) * 100;
       }
-      const spikeLines = [`🟡 Low Volume Spike`,`Volume: ${volStr}`,`Price: ${priceStr}`];
+      const spikeLines = [`Low Volume Spike`,`Volume: ${volStr}`,`Price: ${priceStr}`];
       if (pctTraded !== null) spikeLines.push(`Traded: ${pctTraded.toFixed(4)}% of supply`);
       spikeLines.push('Price surge on low liquidity — may reverse', confidenceLine);
       if (marketPhaseNote) spikeLines.push(marketPhaseNote.trim());
@@ -451,7 +451,7 @@ Both declining — downward momentum${marketPhaseNote}` + (confidenceLine || '')
 
     return {
       signal: 'yellow',
-      tooltip: `🟡 Caution\nVolume: ${volStr}\nPrice: ${priceStr}\nWeak momentum — needs volume confirmation${marketPhaseNote}${confidenceLine}${weekendNote}`
+      tooltip: `Caution\nVolume: ${volStr}\nPrice: ${priceStr}\nWeak momentum — needs volume confirmation${marketPhaseNote}${confidenceLine}${weekendNote}`
     };
   }
 
@@ -462,19 +462,19 @@ Both declining — downward momentum${marketPhaseNote}` + (confidenceLine || '')
     if (priceChange <= -SLIGHT_BEAR_PCT) {
       return {
         signal: 'red',
-        tooltip: `🔴 Bearish\nVolume: ${volStr}\nPrice: ${priceStr}\nDecline on reduced interest${marketPhaseNote}${confidenceLine}${weekendNote}`
+        tooltip: `Bearish\nVolume: ${volStr}\nPrice: ${priceStr}\nDecline on reduced interest${marketPhaseNote}${confidenceLine}${weekendNote}`
       };
     }
     return {
       signal: 'yellow',
-      tooltip: `🟡 Consolidation\nVolume: ${volStr}\nPrice: ${priceStr}\nLow activity — sideways movement${marketPhaseNote}${confidenceLine}${weekendNote}`
+      tooltip: `Consolidation\nVolume: ${volStr}\nPrice: ${priceStr}\nLow activity — sideways movement${marketPhaseNote}${confidenceLine}${weekendNote}`
     };
   }
 
   // ⚪ STABLE: No significant movement
   return {
     signal: 'neutral',
-    tooltip: `⚪ Stable\nVolume: ${volStr}\nPrice: ${priceStr}\nQuiet market${marketPhaseNote}${confidenceLine}${weekendNote}`
+    tooltip: `Stable\nVolume: ${volStr}\nPrice: ${priceStr}\nQuiet market${marketPhaseNote}${confidenceLine}${weekendNote}`
   };
 }
 
@@ -566,7 +566,7 @@ export async function updateVolumeSignal(currentVolume, priceChange24h, lastPric
   // Fetch MA data and append to tooltip (we already fetched `aggregates` above)
   if (aggregates && aggregates.ma_short) {
     const maLines = [];
-    maLines.push('\n\n📈 Moving Averages:');
+    maLines.push('\n\nMoving Averages:');
     if (aggregates.ma_short) {
       maLines.push(`MA-2h: ${formatMADollar(aggregates.ma_short)} (${formatMAPct(aggregates.pct_change_vs_ma_short)})`);
     }

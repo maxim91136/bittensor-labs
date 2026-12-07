@@ -31,10 +31,10 @@ function formatUsd(num) {
  */
 function getEmissionHealth(sharePct) {
   const share = parseFloat(sharePct) || 0;
-  if (share >= 1.0) return { zone: 'healthy', icon: '🟢', label: 'Healthy', class: 'emission-healthy' };
-  if (share >= 0.5) return { zone: 'rising', icon: '🟡', label: 'Rising', class: 'emission-rising' };
-  if (share >= 0.2) return { zone: 'struggling', icon: '🟠', label: 'Struggling', class: 'emission-struggling' };
-  return { zone: 'critical', icon: '🔴', label: 'Critical', class: 'emission-critical' };
+  if (share >= 1.0) return { zone: 'healthy', icon: '<span class="cx-dot healthy" aria-hidden="true"></span>', label: 'Healthy', class: 'emission-healthy' };
+  if (share >= 0.5) return { zone: 'rising', icon: '<span class="cx-dot rising" aria-hidden="true"></span>', label: 'Rising', class: 'emission-rising' };
+  if (share >= 0.2) return { zone: 'struggling', icon: '<span class="cx-dot struggling" aria-hidden="true"></span>', label: 'Struggling', class: 'emission-struggling' };
+  return { zone: 'critical', icon: '<span class="cx-dot critical" aria-hidden="true"></span>', label: 'Critical', class: 'emission-critical' };
 }
 
 // Newcomer criteria thresholds - Katniss comes from outside Top 10
@@ -399,7 +399,7 @@ function renderNewcomers(displayList, prospects, fallenAngels, taoPrice, isColle
     // Owner dump warning badge (for high but not aggressive dumpers)
     // Katniss Filter: >100% excluded, 70-100% shown with warning
     const dumpWarning = item.hasWarningDump
-      ? ` <span class="dump-warning" title="⚠️ Katniss Trust Filter Warning\n\nOwner Dump Score: ${Math.round(item.ownerDumpScore)}% (90d)\n\nThis owner transfers ${Math.round(item.ownerDumpScore)}% of their 18% emission take.\n70-100% = high activity, shown with warning.\n>100% = aggressive dumpers are excluded.\n\nUse as one indicator among many.">${item.ownerDumpEmoji || '⚠️'}</span>`
+      ? ` <span class="dump-warning" title="Katniss Trust Filter Warning\n\nOwner Dump Score: ${Math.round(item.ownerDumpScore)}% (90d)\n\nThis owner transfers ${Math.round(item.ownerDumpScore)}% of their 18% emission take.\n70-100% = high activity, shown with warning.\n>100% = aggressive dumpers are excluded.\n\nUse as one indicator among many.">!</span>`
       : '';
 
     html += `<tr class="${rowClass}${item.isDeepUnderdog ? ' deep-underdog-row' : ''}${item.hasWarningDump ? ' has-dump-warning' : ''}">
@@ -452,7 +452,7 @@ function renderNewcomers(displayList, prospects, fallenAngels, taoPrice, isColle
 
       html += `<tr class="${rowClass}${giantClass}">
         <td class="rank-col">${item.rank}</td>
-        <td class="subnet-col"><span class="sn-id">SN${item.netuid}</span> ${item.name}${item.isFallenGiant ? ' <span class="giant-badge" title="Former Top 10">👑</span>' : ''}</td>
+        <td class="subnet-col"><span class="sn-id">SN${item.netuid}</span> ${item.name}${item.isFallenGiant ? ' <span class="giant-badge" title="Former Top 10">ex-top 10</span>' : ''}</td>
         <td class="share-col ${healthClass}"><span class="health-icon" title="${trendTooltip}">${healthIcon}${trendArrow}</span>${item.share}%</td>
         <td class="momentum-col">${momentumDisplay}</td>
         <td class="pool-col">${poolDisplay}τ</td>

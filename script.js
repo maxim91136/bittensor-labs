@@ -719,8 +719,8 @@ async function updateNetworkStats(data) {
         if (m === 'emission_86d') return '86d';
         if (m === 'emission_30d') return '30d';
         if (m === 'emission_7d') return '7d';
-        if (m === 'empirical_halved') return '🎯 Doug\'s Cheat';
-        if (m === 'theoretical') return '📡 Theoretical';
+        if (m === 'empirical_halved') return 'Doug\'s Cheat';
+        if (m === 'theoretical') return 'Theoretical';
         return m ? m.replace('emission_', '') : '?';
       };
 
@@ -728,11 +728,11 @@ async function updateNetworkStats(data) {
       const getGpsStageLabel = (stage) => {
         if (!stage) return null;
         const stages = {
-          'post_halving_stabilization': '🛰️ Stage 1: Post-Halving Stabilization',
-          'terminal_approach_transition': '🎯 Stage 2: Terminal Approach (Transition)',
-          'long_range_transition': '🛰️ Stage 2: Long-Range (Transition)',
-          'terminal_approach': '🎯 Stage 3: Terminal Approach',
-          'long_range': '🛰️ Stage 2: Long-Range'
+          'post_halving_stabilization': 'Stage 1: Post-Halving Stabilization',
+          'terminal_approach_transition': 'Stage 2: Terminal Approach (Transition)',
+          'long_range_transition': 'Stage 2: Long-Range (Transition)',
+          'terminal_approach': 'Stage 3: Terminal Approach',
+          'long_range': 'Stage 2: Long-Range'
         };
         return stages[stage] || null;
       };
@@ -792,7 +792,7 @@ async function updateNetworkStats(data) {
             const theoretical = 3600; // Theoretical post-halving value
 
             halvingLines.push('');
-            halvingLines.push('🎯 Doug\'s Cheat Active (Stage 1)');
+            halvingLines.push('Doug\'s Cheat Active (Stage 1)');
             halvingLines.push(`   └─ ${daysSince}d post-halving | Clean in: ${daysUntilClean}d`);
             halvingLines.push('');
             halvingLines.push('What: Using REAL pre-halving emission from chain history');
@@ -807,7 +807,7 @@ async function updateNetworkStats(data) {
           } else if (first.method === 'theoretical') {
             // Theoretical fallback
             halvingLines.push('');
-            halvingLines.push('📡 Theoretical Emission (Fallback)');
+            halvingLines.push('Theoretical Emission (Fallback)');
             halvingLines.push('   └─ Historical data unavailable');
             halvingLines.push('');
             halvingLines.push('Using protocol-defined 7200/2^n τ/day');
@@ -816,7 +816,7 @@ async function updateNetworkStats(data) {
           } else {
             // Normal GPS operation (>30d post-halving)
             halvingLines.push('');
-            halvingLines.push('🛰️ Full GPS Operation (Stage 3)');
+            halvingLines.push('Full GPS Operation (Stage 3)');
             halvingLines.push('   └─ All empirical data clean');
             halvingLines.push('');
             halvingLines.push('Distance-adaptive precision:');
