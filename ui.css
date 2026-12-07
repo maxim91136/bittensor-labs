@@ -826,3 +826,4 @@ html .fold-card .card-header::before, html .fold-card .market-header::before { c
 html #marketConditionsCard.is-open .market-last-updated { margin-left: auto; }
 .cx-card-meta { margin: 0 0 var(--f2); }
 html .cx-vitals .stats-grid { margin: 0 !important; }
+html main .dashboard-grid .dashboard-card, html main .cx-grid > * { justify-self: stretch !important; width: auto !important; max-width: none !important; }
