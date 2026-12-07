@@ -1,0 +1,575 @@
+// ===== Language switch EN / DE (ES6 module) =====
+// The page is written in English. In German mode every visible text node and the
+// tooltip / label attributes are translated in place from a dictionary, dynamic
+// texts by pattern rules, and dates and numbers get German formats.
+// Switching back restores the English originals. Unknown strings stay English.
+
+const LANG_KEY = 'bl_lang';
+const ATTRS = ['data-tooltip', 'title', 'aria-label', 'placeholder'];
+
+// ---------- exact strings (trimmed, whitespace collapsed) ----------
+const DICT = {
+  // header, hero
+  'Emission': 'Emission',
+  'Market': 'Markt',
+  'Subnets': 'Subnets',
+  'Network data': 'Netzwerkdaten',
+  'Whitepaper': 'Whitepaper',
+  'The incentive layer, live': 'Der Incentive-Layer, live',
+  'TAO price': 'TAO-Kurs',
+  'Next halving': 'Nächstes Halving',
+  'Market cap': 'Marktkapitalisierung',
+  'Validators': 'Validatoren',
+  'Proof': 'Beweis',
+  'Node size = share of daily emission, orange = above 5%. The orange ring around τ is the way to the next halving.':
+    'Knotengröße = Anteil an der täglichen Emission, orange = über 5 %. Der orange Ring um τ zeigt den Weg zum nächsten Halving.',
+  'Follow the emission': 'Folge der Emission',
+  'emitted per day': 'pro Tag ausgegeben',
+  // price chart
+  'TAO Price History': 'TAO-Kursverlauf',
+  'Max': 'Max',
+  'Candle': 'Kerzen',
+  'Vol': 'Vol',
+  'ATL:': 'Tief:',
+  'ATH:': 'Hoch:',
+  '| ATH:': '| Hoch:',
+  // market conditions
+  'Market Conditions (short term)': 'Marktlage (kurzfristig)',
+  'Experimental': 'Experimentell',
+  'Signal': 'Signal',
+  'Stable': 'Stabil',
+  'Bullish': 'Bullisch',
+  'Bearish': 'Bärisch',
+  'Strong Bullish': 'Stark bullisch',
+  'Neutral': 'Neutral',
+  'Caution': 'Vorsicht',
+  'Watch': 'Beobachten',
+  'Volume 24h': 'Volumen 24h',
+  'Price 24h': 'Kurs 24h',
+  'Trend (3d/7d)': 'Trend (3T/7T)',
+  'Volume Moving Averages': 'Gleitende Volumen-Durchschnitte',
+  'Divergence?': 'Divergenz?',
+  'Fear in uptrend': 'Angst im Aufwärtstrend',
+  'Greed in downtrend': 'Gier im Abwärtstrend',
+  'Disconnect?': 'Entkopplung?',
+  'Overheating?': 'Überhitzung?',
+  'Max optimism': 'Maximaler Optimismus',
+  'Euphoria?': 'Euphorie?',
+  'High optimism': 'Hoher Optimismus',
+  'Capitulation?': 'Kapitulation?',
+  'Max selling pressure': 'Maximaler Verkaufsdruck',
+  'Panic?': 'Panik?',
+  'Selling pressure': 'Verkaufsdruck',
+  'Correction?': 'Korrektur?',
+  'High sentiment': 'Hohe Stimmung',
+  'Extreme fear?': 'Extreme Angst?',
+  'Low sentiment': 'Schwache Stimmung',
+  'Weekend — typically lower activity': 'Wochenende – meist weniger Aktivität',
+  // vitals
+  'SUBNETS': 'SUBNETS',
+  'VALIDATORS': 'VALIDATOREN',
+  'CIRC SUPPLY': 'UMLAUF',
+  'ISSUED TOKENS': 'AUSGEGEBEN',
+  'MARKET CAP': 'MARKTKAP.',
+  'FDV': 'FDV',
+  'AVG. EMISSION / DAY': 'Ø EMISSION / TAG',
+  'AVG. STAKING APR': 'Ø STAKING-RENDITE',
+  'BLOCK HEIGHT': 'BLOCKHÖHE',
+  'BLOCK TIME': 'BLOCKZEIT',
+  'NEURONS': 'NEURONEN',
+  'API': 'API',
+  // subnet league
+  'Subnet Champions League': 'Subnet Champions League',
+  'Emissions': 'Emission',
+  'Market Cap': 'Marktkap.',
+  'Hybrid': 'Hybrid',
+  'Rank': 'Rang',
+  'Share': 'Anteil',
+  'Daily': 'Täglich',
+  'Alpha': 'Alpha',
+  'Pool': 'Pool',
+  'MCap': 'Marktkap.',
+  'CONTENDERS': 'HERAUSFORDERER',
+  'Open all': 'Alle öffnen',
+  'Close all': 'Alle schließen',
+  // talent scouting
+  'Talent Scouting': 'Talentsuche',
+  'TOP PROSPECT': 'TOP-TALENT',
+  'Unlock full talent scouting': 'Volle Talentsuche freischalten',
+  '[jk, just click → this is open source]': '[Spaß, einfach klicken → das ist Open Source]',
+  'HOT PROSPECTS': 'HEISSE TALENTE',
+  'PROSPECTS': 'TALENTE',
+  'FALLEN ANGELS': 'GEFALLENE ENGEL',
+  // alpha pressure
+  'Alpha Pressure': 'Alpha-Druck',
+  'All': 'Alle',
+  'Favorites': 'Favoriten',
+  'Selling': 'Verkauf',
+  'Buying': 'Kauf',
+  'Dumpers': 'Abverkäufer',
+  'Pressure': 'Druck',
+  'Owner': 'Owner',
+  'Trend': 'Trend',
+  '─── Best Performers ───': '─── Beste Entwicklung ───',
+  'No aggressive dumpers detected.': 'Keine aggressiven Abverkäufer gefunden.',
+  // validators, wallets
+  'Network Titans by Stake': 'Netzwerk-Titanen nach Stake',
+  'Validator': 'Validator',
+  'Stake': 'Stake',
+  'Dom %': 'Anteil %',
+  'Noms': 'Nominatoren',
+  'NEW': 'NEU',
+  'TAO Whales by Balance': 'TAO-Wale nach Guthaben',
+  'Wallet': 'Wallet',
+  'Balance': 'Guthaben',
+  'Staked': 'Gestakt',
+  // developer activity
+  'Developer Activity': 'Entwickleraktivität',
+  'Active Devs': 'Aktive Entwickler',
+  '(30 days)': '(30 Tage)',
+  'Commits': 'Commits',
+  'Contributors': 'Mitwirkende',
+  '(all time)': '(gesamt)',
+  'By Repository (30d)': 'Nach Repository (30 T)',
+  // distribution
+  'TAO Distribution': 'TAO-Verteilung',
+  'Percentile Thresholds': 'Perzentil-Schwellen',
+  'Wallet Brackets': 'Wallet-Klassen',
+  'Inspired by': 'Inspiriert von',
+  // decentralization
+  'Network Decentralization (Own Model)': 'Dezentralisierung des Netzwerks (eigenes Modell)',
+  'Good': 'Gut',
+  'Moderate': 'Mittel',
+  'Low': 'Niedrig',
+  'High': 'Hoch',
+  'Healthy': 'Gesund',
+  'Rising': 'Steigend',
+  'Struggling': 'Schwach',
+  'Critical': 'Kritisch',
+  'Good distribution with room for improvement': 'Gute Verteilung mit Luft nach oben',
+  'Moderate concentration - validator stake is highly centralized': 'Mittlere Konzentration – der Validatoren-Stake ist stark zentralisiert',
+  'Concerning concentration - few entities control majority': 'Bedenkliche Konzentration – wenige kontrollieren die Mehrheit',
+  'High centralization risk - immediate attention needed': 'Hohes Zentralisierungsrisiko – dringend beobachten',
+  'Wallets (30%)': 'Wallets (30 %)',
+  'Validators (30%)': 'Validatoren (30 %)',
+  'Subnets (40%)': 'Subnets (40 %)',
+  'Score History (30 days)': 'Verlauf (30 Tage)',
+  'Score History (7 days)': 'Verlauf (7 Tage)',
+  'Wallets': 'Wallets',
+  'Whales (>10k τ)': 'Wale (>10k τ)',
+  'Whale %': 'Wal-Anteil',
+  'Top 1% Threshold': 'Schwelle Top 1 %',
+  'Total Wallets': 'Wallets gesamt',
+  'Nakamoto Coefficient': 'Nakamoto-Koeffizient',
+  'Gini Index': 'Gini-Index',
+  'Total Validators': 'Validatoren gesamt',
+  'HHI Index': 'HHI-Index',
+  'Top 5 Concentration': 'Konzentration Top 5',
+  'Total Subnets': 'Subnets gesamt',
+  'Decentralization Score 2.0': 'Dezentralisierungs-Score 2.0',
+  'Technical': 'Technisch',
+  'Economic': 'Wirtschaftlich',
+  'Combined': 'Kombiniert',
+  'Technical (Control)': 'Technisch (Kontrolle)',
+  'CEX Holdings': 'Börsenbestände',
+  'Validator Top10': 'Validatoren Top 10',
+  'Economic (Ownership)': 'Wirtschaftlich (Eigentum)',
+  'Ownership Gini': 'Eigentums-Gini',
+  'Stake Spread': 'Stake-Streuung',
+  // fear & greed, map, tensor law, learn
+  'Fear & Greed Index': 'Angst-&-Gier-Index',
+  'FEAR': 'ANGST',
+  'EXTREME FEAR': 'EXTREME ANGST',
+  'GREED': 'GIER',
+  'EXTREME GREED': 'EXTREME GIER',
+  'NEUTRAL': 'NEUTRAL',
+  'Extreme fear': 'Extreme Angst',
+  'Extreme Fear': 'Extreme Angst',
+  'Fear': 'Angst',
+  'Greed': 'Gier',
+  'Extreme Greed': 'Extreme Gier',
+  'there is no spoon...': 'es gibt keinen Löffel …',
+  'Miner Map': 'Miner-Karte',
+  'Open Map': 'Karte öffnen',
+  'Map preview image from learnbittensor.org': 'Kartenvorschau von learnbittensor.org',
+  'TAO Tensor Law — Price Model': 'TAO Tensor Law – Preismodell',
+  '▶ Load interactive model': '▶ Interaktives Modell laden',
+  'Embeds taotensorlaw.com. Only after your click is a connection to that site made and your IP address transmitted.':
+    'Bindet taotensorlaw.com ein. Erst nach deinem Klick wird eine Verbindung zu dieser Seite aufgebaut und deine IP-Adresse übertragen.',
+  'Tap to open full view': 'Tippen für Vollansicht',
+  'Embedding is unavailable — open model in a new tab': 'Einbetten nicht möglich – Modell in neuem Tab öffnen',
+  'Open TAO Tensor Law': 'TAO Tensor Law öffnen',
+  'Close': 'Schließen',
+  'Wanna learn more about Bittensor?': 'Mehr über Bittensor lernen?',
+  '> Your journey begins here...': '> Deine Reise beginnt hier …',
+  '> dive deep with the documentary': '> tauch ein mit der Dokumentation',
+  '▶ Load video from YouTube': '▶ Video von YouTube laden',
+  'The Incentive Layer – Bittensor Documentary.': 'The Incentive Layer – Bittensor-Dokumentation.',
+  'Only after your click is a connection to YouTube (Google) made and your IP address transmitted.':
+    'Erst nach deinem Klick wird eine Verbindung zu YouTube (Google) aufgebaut und deine IP-Adresse übertragen.',
+  // disclaimer
+  'Disclaimer & Data Sources': 'Haftungsausschluss & Datenquellen',
+  'Network Data': 'Netzwerkdaten',
+  'Official Site': 'Offizielle Seite',
+  'Price & Supply': 'Kurs & Menge',
+  'F&G & Market Data': 'Angst & Gier, Marktdaten',
+  'wTAO DEX Data': 'wTAO-DEX-Daten',
+  'Price Data': 'Kursdaten',
+  'Source Code': 'Quellcode',
+  'GitHub Repository': 'GitHub-Repository',
+  'My X Account': 'Mein X-Konto',
+  'My Reddit': 'Mein Reddit',
+  'My Discord': 'Mein Discord',
+  'About': 'Über',
+  'This dashboard is an unofficial, community-run project for informational purposes only and is not affiliated with, endorsed by, or certified by the Opentensor Foundation.':
+    'Dieses Dashboard ist ein inoffizielles Community-Projekt, nur zur Information. Es steht in keiner Verbindung zur Opentensor Foundation und wird von ihr weder unterstützt noch zertifiziert.',
+  "Primary data sources are on-chain values read from the protocol's API (via our `/api/network`). For price and supplementary supply metrics we use third-party providers (e.g., Taostats, Binance, CoinGecko) as fallbacks where necessary. Data may be delayed or limited by third-party rate limits or network conditions and should not be relied on for real-time trading.":
+    'Hauptquelle sind On-Chain-Werte aus der API des Protokolls (über unsere `/api/network`). Für Kurs und ergänzende Mengenangaben nutzen wir bei Bedarf Drittanbieter (z. B. Taostats, Binance, CoinGecko) als Ersatz. Daten können verzögert oder durch Limits der Anbieter eingeschränkt sein und taugen nicht für Echtzeit-Handel.',
+  'Fear & Greed Index and global market metrics are sourced from CoinMarketCap. wTAO DEX trading data (Uniswap, etc.) is provided by DexScreener.':
+    'Angst-&-Gier-Index und globale Marktdaten stammen von CoinMarketCap. wTAO-Handelsdaten von DEXen (Uniswap u. a.) liefert DexScreener.',
+  'This site is not financial, legal, or investment advice. Always verify critical information using authoritative sources and consult a professional before acting on any information found here.':
+    'Diese Seite ist keine Finanz-, Rechts- oder Anlageberatung. Prüfe wichtige Angaben immer bei verlässlichen Quellen und frag eine Fachperson, bevor du danach handelst.',
+  'All data is provided "as-is" without warranty of any kind; the authors disclaim any liability for losses arising from use of this site.':
+    'Alle Daten ohne Gewähr. Die Autoren haften nicht für Verluste aus der Nutzung dieser Seite.',
+  'We use Cloudflare to improve security and performance; we do not collect or store personal user data unless you explicitly provide it.':
+    'Wir nutzen Cloudflare für Sicherheit und Geschwindigkeit. Persönliche Daten erheben oder speichern wir nicht, außer du gibst sie ausdrücklich an.',
+  '“Bittensor”, “TAO” and other asset names are trademarks of their respective owners and are used here for identification only.':
+    '„Bittensor“, „TAO“ und andere Namen sind Marken ihrer Inhaber und dienen hier nur der Kennzeichnung.',
+  'This product uses the Bittensor SDK, Taostats, Binance, CoinGecko, CoinMarketCap and DexScreener APIs and is not endorsed, certified, or affiliated with those providers.':
+    'Dieses Angebot nutzt die APIs von Bittensor SDK, Taostats, Binance, CoinGecko, CoinMarketCap und DexScreener und steht in keiner Verbindung zu diesen Anbietern.',
+  // about
+  'What is this page?': 'Was ist diese Seite?',
+  'bittensor-labs.com is a free, live dashboard for': 'bittensor-labs.com ist ein kostenloses Live-Dashboard für',
+  ': a network where AI services compete and are paid in its own coin,': ': ein Netzwerk, in dem KI-Dienste miteinander konkurrieren und in einer eigenen Münze bezahlt werden,',
+  'It shows the TAO price, how many coins exist, which': 'Es zeigt den TAO-Kurs, wie viele Münzen es gibt, welche',
+  'subnets': 'Subnets',
+  'earn the most, and when the next': 'am meisten verdienen und wann das nächste',
+  'halving': 'Halving',
+  'is due. It is made for anyone who wants to follow the network without reading blockchain data themselves.':
+    'ansteht. Für alle, die das Netzwerk verfolgen wollen, ohne selbst Blockchain-Daten zu lesen.',
+  'Not financial advice. Data may be delayed.': 'Keine Anlageberatung. Daten können verzögert sein.',
+  'Related:': 'Verwandt:',
+  'measuring blockchain decentralization': 'misst die Dezentralisierung von Blockchains',
+  'Bitcoin & Tor infrastructure concentration': 'Konzentration der Bitcoin- und Tor-Infrastruktur',
+  'live 3D Bitcoin blockchain': 'Bitcoin-Blockchain live in 3D',
+  'A project by': 'Ein Projekt von',
+  'Built on': 'Gebaut auf',
+  'Dreier Labs 360 Seal ↗': 'Dreier Labs 360 Siegel ↗',
+  // attributes
+  'Toggle sound on/off': 'Ton an/aus',
+  'Toggle dark/light mode': 'Hell/Dunkel umschalten',
+  'Toggle USD/EUR': 'USD/EUR umschalten',
+  'Sections': 'Abschnitte',
+  'Bittensor network map: the largest subnets by share of daily emission around the TAO core':
+    'Netzwerkkarte von Bittensor: die größten Subnets nach Anteil an der täglichen Emission rund um den TAO-Kern',
+  'Show prices in EUR': 'Kurse in Euro zeigen',
+  'Compare TAO vs BTC': 'TAO mit BTC vergleichen',
+  'Compare TAO vs ETH': 'TAO mit ETH vergleichen',
+  'Compare TAO vs SOL': 'TAO mit SOL vergleichen',
+  'Candlestick Chart (TAO only, not in Compare mode)': 'Kerzenchart (nur TAO, nicht im Vergleich)',
+  'Volume Bars (TAO only, not in Compare mode)': 'Volumenbalken (nur TAO, nicht im Vergleich)',
+  'Price History Chart': 'Kursverlauf',
+  'Subnets table, scrolls sideways': 'Subnet-Tabelle, seitlich scrollbar',
+  'New subnets table, scrolls sideways': 'Tabelle neuer Subnets, seitlich scrollbar',
+  'Pressure table, scrolls sideways': 'Druck-Tabelle, seitlich scrollbar',
+  'Validators table, scrolls sideways': 'Validatoren-Tabelle, seitlich scrollbar',
+  'Wallets table, scrolls sideways': 'Wallet-Tabelle, seitlich scrollbar',
+  'Former Top 10': 'Früher Top 10',
+  'Search subnet...': 'Subnet suchen …',
+  'Buying (≥0% - market absorbs emissions)': 'Kauf (≥0 % – der Markt nimmt die Emission auf)',
+  'Selling (<0% - net selling beyond emissions)': 'Verkauf (<0 % – mehr Verkauf als Emission)',
+  "Owner sell score: share of the owner's 18% emission sold, 90 days / 30 days": 'Owner-Verkaufswert: verkaufter Teil der 18 % Owner-Emission, 90 Tage / 30 Tage',
+  'Add to favorites': 'Zu Favoriten',
+  'Declining': 'Fallend',
+  'Improving': 'Steigend',
+  'Reversing': 'Kippt',
+  'Distribution of miners; click to open the interactive map': 'Verteilung der Miner; Klick öffnet die interaktive Karte',
+  'Open full view': 'Vollansicht öffnen',
+  'TAO Tensor Law price model': 'TAO-Tensor-Law-Preismodell',
+  'TAO Tensor Law embed': 'TAO Tensor Law eingebettet',
+  'TAO: the coin of the Bittensor network': 'TAO: die Münze des Bittensor-Netzwerks',
+  'Subnet: a sub-network of Bittensor that works on one specific task': 'Subnet: ein Teilnetz von Bittensor, das eine bestimmte Aufgabe erledigt',
+  'Halving: the number of new coins paid out per block is cut in half': 'Halving: die Zahl neuer Münzen pro Block wird halbiert',
+  'Related projects': 'Verwandte Projekte',
+  'Dreier Labs 360 Seal: current result on dreierlabs.com': 'Dreier Labs 360 Siegel: aktuelles Ergebnis auf dreierlabs.com',
+  'Back to top': 'Nach oben',
+  'Jump to section': 'Zu Abschnitt springen',
+  'Jump to section...': 'Zu Abschnitt springen …',
+  // tooltips (whole lines)
+  'TAO price history.': 'TAO-Kursverlauf.',
+  'Line chart: Taostats (15-minute points for 1D and 3D, daily points from 7D).': 'Linie: Taostats (15-Minuten-Werte für 1T und 3T, Tageswerte ab 7T).',
+  'Candles and volume: Binance, with Taostats as backup.': 'Kerzen und Volumen: Binance, Taostats als Ersatz.',
+  'EUR: show prices in euros.': 'EUR: Kurse in Euro zeigen.',
+  'BTC / ETH / SOL: compare TAO with another coin, in % change.': 'BTC / ETH / SOL: TAO mit einer anderen Münze vergleichen, in % Veränderung.',
+  'Candle and Vol work for TAO only, not in compare mode.': 'Kerzen und Volumen gibt es nur für TAO, nicht im Vergleich.',
+  'Rankings, three views:': 'Rangliste, drei Ansichten:',
+  '• Emissions: daily τ emission per subnet': '• Emission: tägliche τ-Emission je Subnet',
+  "• Market cap: value of the subnet's alpha token": '• Marktkap.: Wert des Alpha-Tokens des Subnets',
+  '• Hybrid: model-based outlook': '• Hybrid: Ausblick per Modell',
+  'Arrows (▲▼): rank change in about the last hour.': 'Pfeile (▲▼): Rangänderung etwa in der letzten Stunde.',
+  '7d: rank change over 7 days.': '7d: Rangänderung über 7 Tage.',
+  'Gold or red row: strong move (2+ ranks in 7 days).': 'Goldene oder rote Zeile: starke Bewegung (2+ Ränge in 7 Tagen).',
+  'Rising subnets outside the top 10.': 'Aufsteigende Subnets außerhalb der Top 10.',
+  'Shown only if:': 'Nur angezeigt, wenn:',
+  '• rank 11 or lower': '• Rang 11 oder niedriger',
+  '• pool above 5K τ (real liquidity)': '• Pool über 5K τ (echte Liquidität)',
+  'Owner filter: owners who sell more than 100% of their emission share are left out. Above 70%, a warning (!) is shown.':
+    'Owner-Filter: Owner, die mehr als 100 % ihres Emissionsanteils verkaufen, fallen raus. Ab 70 % erscheint eine Warnung (!).',
+  'Emission health:': 'Emissions-Gesundheit:',
+  '• green: 1.0% or more, miners profitable': '• grün: 1,0 % oder mehr, Miner profitabel',
+  '• yellow: 0.5–1.0%, gaining momentum': '• gelb: 0,5–1,0 %, gewinnt an Fahrt',
+  '• orange: 0.2–0.5%, needs growth': '• orange: 0,2–0,5 %, braucht Wachstum',
+  '• red: below 0.2%, miners leaving': '• rot: unter 0,2 %, Miner wandern ab',
+  'Arrows compare with 7 days ago: ↗ rising, ↘ falling. A falling arrow is an exit signal.':
+    'Pfeile vergleichen mit vor 7 Tagen: ↗ steigend, ↘ fallend. Ein fallender Pfeil ist ein Ausstiegssignal.',
+  'Alpha Pressure = net flow ÷ emission × 100.': 'Alpha-Druck = Nettozufluss ÷ Emission × 100.',
+  'Positive: the market absorbs new tokens (buying).': 'Positiv: Der Markt nimmt neue Tokens auf (Kauf).',
+  'Negative: more selling than new emission.': 'Negativ: mehr Verkauf als neue Emission.',
+  "Owner: how much of the owner's 18% emission share was sold, over 90 and 30 days.": 'Owner: wie viel vom 18-%-Emissionsanteil des Owners verkauft wurde, über 90 und 30 Tage.',
+  '• up to 30%: normal': '• bis 30 %: normal',
+  '• up to 70%: moderate': '• bis 70 %: mittel',
+  '• up to 100%: high': '• bis 100 %: hoch',
+  '• above 100%: aggressive': '• über 100 %: aggressiv',
+  'Trend: 7-day vs 30-day flow rate': 'Trend: Zufluss 7 Tage vs. 30 Tage',
+  '↗ improving (7d above 30d × 1.2)': '↗ steigend (7T über 30T × 1,2)',
+  '↘ declining (7d below 30d × 0.8)': '↘ fallend (7T unter 30T × 0,8)',
+  '⟲ reversing (was positive, now negative)': '⟲ kippt (war positiv, jetzt negativ)',
+  'blank: stable (within ±20%)': 'leer: stabil (innerhalb ±20 %)',
+  'The 10 validators with the highest stake.': 'Die 10 Validatoren mit dem höchsten Stake.',
+  'The 10 wallets with the highest total balance.': 'Die 10 Wallets mit dem höchsten Gesamtguthaben.',
+  'GitHub activity in the opentensor repositories:': 'GitHub-Aktivität in den opentensor-Repositories:',
+  'Updated every 6 hours. Source: GitHub API.': 'Alle 6 Stunden aktualisiert. Quelle: GitHub API.',
+  'How much TAO you need to be in the top X% of wallets.': 'Wie viel TAO du brauchst, um zu den Top X % der Wallets zu gehören.',
+  'Updated weekly. Source: Taostats.': 'Wöchentlich aktualisiert. Quelle: Taostats.',
+  'Decentralization score from three parts:': 'Dezentralisierungs-Score aus drei Teilen:',
+  '• wallets (30%)': '• Wallets (30 %)',
+  '• validators (30%)': '• Validatoren (30 %)',
+  '• subnets (40%)': '• Subnets (40 %)',
+  'Nakamoto coefficient: the smallest number of entities that together control 51%.': 'Nakamoto-Koeffizient: die kleinste Zahl von Beteiligten, die zusammen 51 % kontrollieren.',
+  'Higher score = more decentralized.': 'Höherer Score = dezentraler.',
+  'Experimental model with two scores.': 'Experimentelles Modell mit zwei Werten.',
+  'TDS (technical): who controls keys and validators. Higher = less custodial control.': 'TDS (technisch): Wer kontrolliert Schlüssel und Validatoren? Höher = weniger Verwahrer-Kontrolle.',
+  'EDS (economic): who owns the tokens. Higher = broader ownership.': 'EDS (wirtschaftlich): Wem gehören die Tokens? Höher = breiter verteiltes Eigentum.',
+  'Active subnets in the Bittensor network (the root network SN0 is not counted)': 'Aktive Subnets im Bittensor-Netzwerk (das Root-Netzwerk SN0 zählt nicht mit)',
+  'Number of active validators securing the network': 'Zahl der aktiven Validatoren, die das Netzwerk sichern',
+  'Current circulating supply of TAO tokens': 'Aktuell umlaufende TAO-Menge',
+  'Percentage of maximum supply (21M TAO) that has been issued': 'Anteil der Höchstmenge (21 Mio. TAO), der bereits ausgegeben ist',
+  'Market capitalization = price × circulating supply': 'Marktkapitalisierung = Kurs × Umlaufmenge',
+  'Fully Diluted Valuation = price × max supply (21M TAO)': 'Voll verwässerte Bewertung = Kurs × Höchstmenge (21 Mio. TAO)',
+  'Daily emission used for the halving forecast.': 'Tägliche Emission, mit der das Halving vorhergesagt wird.',
+  'Current block height of the Bittensor blockchain': 'Aktuelle Blockhöhe der Bittensor-Blockchain',
+  'Total number of neurons in the network': 'Zahl aller Neuronen im Netzwerk',
+  'Price changes:': 'Kursänderungen:',
+  'Status: normal': 'Status: normal'
+};
+
+// ---------- pattern rules for dynamic text (applied per line) ----------
+const MONTHS = { Jan: 'Jan.', Feb: 'Feb.', Mar: 'März', Apr: 'Apr.', May: 'Mai', Jun: 'Juni', Jul: 'Juli', Aug: 'Aug.', Sep: 'Sep.', Oct: 'Okt.', Nov: 'Nov.', Dec: 'Dez.' };
+const WORD = { high: 'hoch', medium: 'mittel', low: 'niedrig', Bullish: 'bullisch', Bearish: 'bärisch', Neutral: 'neutral', 'extreme fear': 'extreme Angst', 'Extreme Fear': 'extreme Angst', 'Extreme fear': 'extreme Angst', Fear: 'Angst', fear: 'Angst', Greed: 'Gier', greed: 'Gier', 'Extreme Greed': 'extreme Gier', 'extreme greed': 'extreme Gier' };
+const w = (s) => WORD[s] ?? s;
+
+const RULES = [
+  [/^([\d,]+) subnets compete for ([\d,.]+) τ a day\.$/, (m, a, b) => `${a} Subnets konkurrieren um ${b} τ pro Tag.`],
+  [/^One map of the Bittensor network: where emission flows, what TAO trades at, and how far the next halving is\.(?: The three largest subnets take (\d+)% of today’s emission\.)?$/,
+    (m, p) => 'Eine Karte des Bittensor-Netzwerks: wohin die Emission fließt, was TAO kostet und wie weit das nächste Halving entfernt ist.' + (p ? ` Die drei größten Subnets bekommen ${p} % der heutigen Emission.` : '')],
+  [/^The Bittensor network, live\.$/, () => 'Das Bittensor-Netzwerk, live.'],
+  [/^Today’s split of ([\d,.]+) τ across ([\d,]+) subnets$/, (m, a, b) => `Heutige Aufteilung von ${a} τ auf ${b} Subnets`],
+  [/^Today’s split of daily emission across all subnets$/, () => 'Heutige Aufteilung der Emission auf alle Subnets'],
+  [/^(\d+) other subnets$/, (m, n) => `${n} weitere Subnets`],
+  [/^(.+) of (.+) τ · ~(.+)$/, (m, a, b, c) => `${a} von ${b} τ · ~${c}`],
+  [/^Volume 24h (.+)$/, (m, v) => `Volumen 24h ${v}`],
+  [/^([\d,]+) neurons$/, (m, n) => `${n} Neuronen`],
+  [/^Last halving: (.+)\. We called it to the minute\.$/, (m, d) => `Letztes Halving: ${d}. Wir haben es auf die Minute vorhergesagt.`],
+  [/^Updated: (\d+)h ago$/, (m, h) => `Aktualisiert: vor ${h} Std.`],
+  [/^Updated: (\d+)m ago$/, (m, h) => `Aktualisiert: vor ${h} Min.`],
+  [/^Updated: (.+)$/, (m, d) => `Aktualisiert: ${d}`],
+  [/^Last updated: (.+)$/, (m, d) => `Zuletzt aktualisiert: ${d}`],
+  [/^Source: (.+)$/, (m, s) => `Quelle: ${s}`],
+  [/^Sources: (.+)$/, (m, s) => `Quellen: ${s}`],
+  [/^Exact: (.+)$/, (m, s) => `Exakt: ${s}`],
+  [/^Calculation: (.+)$/, (m, s) => `Berechnung: ${s}`],
+  [/^Method: (.+)$/, (m, s) => `Methode: ${({ '30-day moving average': 'gleitender 30-Tage-Durchschnitt', '7-day moving average': 'gleitender 7-Tage-Durchschnitt', 'measured before the halving, then halved': 'vor dem Halving gemessen, dann halbiert' })[s] ?? s}`],
+  [/^Phase: (.+)$/, (m, s) => `Phase: ${({ 'far from the halving (over 7 days)': 'weit vom Halving entfernt (über 7 Tage)', 'close to the halving (under 7 days)': 'kurz vor dem Halving (unter 7 Tage)', 'settling after the halving (first 7 days)': 'Einschwingen nach dem Halving (erste 7 Tage)', 'transition, close to the halving': 'Übergang, nah am Halving', 'transition, far from the halving': 'Übergang, weit vom Halving' })[s] ?? s}`],
+  [/^Confidence: (\w+)$/, (m, c) => `Konfidenz: ${w(c)}`],
+  [/^Confidence: (\w+) \((\d+) samples, ([\d.,]+)h data\)$/, (m, c, n, h) => `Konfidenz: ${w(c)} (${n} Messpunkte, ${h} h Daten)`],
+  [/^Emission per day \((.+)\): (.+)$/, (m, a, b) => `Emission pro Tag (${({ '30-day average': '30-Tage-Durchschnitt', '7-day average': '7-Tage-Durchschnitt' })[a] ?? a}): ${b}`],
+  [/^Market: (Bullish|Bearish|Neutral) \((.+) Vol\. MA 3d\/7d\)$/, (m, a, b) => `Markt: ${w(a)} (${b} Vol.-MA 3T/7T)`],
+  [/^Sentiment: (.+) \((\d+)\)$/, (m, s, v) => `Stimmung: ${w(s)} (${v})`],
+  [/^\(([\d.,]+%) turnover\)$/, (m, p) => `(${p} Umschlag)`],
+  [/^Now: (\d+) \| Yesterday: (\d+) \| Week: (\d+) \| Month: (\d+)$/, (m, a, b, c, d) => `Jetzt: ${a} | Gestern: ${b} | Woche: ${c} | Monat: ${d}`],
+  [/^Now: (.+) \| Yesterday: (.+) \| Week: (.+) \| Month: (.+)$/, (m, a, b, c, d) => `Jetzt: ${w(a)} | Gestern: ${w(b)} | Woche: ${w(c)} | Monat: ${w(d)}`],
+  [/^Current: (.+)$/, (m, s) => `Aktuell: ${s}`],
+  [/^Historical: (.+)$/, (m, s) => `Verlauf: ${s}`],
+  [/^(\d+) commits$/, (m, n) => `${n} Commits`],
+  [/^Sample: ([\d,]+) wallets$/, (m, n) => `Stichprobe: ${n} Wallets`],
+  [/^▼ Show More \((\d+) total\)$/, (m, n) => `▼ Mehr anzeigen (${n} gesamt)`],
+  [/^▲ Show Less$/, () => '▲ Weniger anzeigen'],
+  [/^Was rank #(\d+)$/, (m, n) => `War Rang #${n}`],
+  [/^(Healthy|Rising|Struggling|Critical) \((.+) vs 7d ago\)$/, (m, a, b) => `${DICT[a] ?? a} (${b} vs. vor 7 Tagen)`],
+  [/^Auto-refresh in (\d+)s - Triple-click to pause$/, (m, n) => `Aktualisierung in ${n} s · Dreifachklick pausiert`],
+  [/^Owner Dump Score:$/, () => 'Owner-Verkaufswert:'],
+  [/^To CEX: (.+)$/, (m, s) => `An Börsen: ${s}`],
+  [/^Block: (.+)$/, (m, s) => `Block: ${s}`],
+  [/^Target: (.+)$/, (m, s) => `Ziel: ${s}`],
+  [/^Current: (.+s)$/, (m, s) => `Aktuell: ${s}`],
+  [/^Deviation: (.+)$/, (m, s) => `Abweichung: ${s}`],
+  [/^Average time between blocks \(last (\d+) blocks\)\.$/, (m, n) => `Durchschnittliche Zeit zwischen Blöcken (letzte ${n} Blöcke).`],
+  [/^Stake-weighted average APR across top (\d+) validators\.$/, (m, n) => `Nach Stake gewichtete Durchschnittsrendite der Top-${n}-Validatoren.`],
+  [/^Simple Avg: (.+)$/, (m, s) => `Einfacher Durchschnitt: ${s}`],
+  [/^Range: (.+) to (.+)$/, (m, a, b) => `Spanne: ${a} bis ${b}`],
+  [/^APR per validator: (.+)$/, (m, s) => `Rendite je Validator: ${s}`]
+];
+
+// ---------- German formats for dates and numbers ----------
+function germanFormats(s) {
+  // "Dec 7, 2026, 1:59 PM" / "Dec 7, 2026" / "~Dec 2030" / "4:13 PM"
+  s = s.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2}), (\d{4})(?:, (\d{1,2}):(\d{2}) ?(AM|PM))?/g, (m, mo, d, y, h, mi, ap) => {
+    let out = `${d}. ${MONTHS[mo]} ${y}`;
+    if (h) out += `, ${to24(h, ap)}:${mi}`;
+    return out;
+  });
+  s = s.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4})\b/g, (m, mo, y) => `${MONTHS[mo]} ${y}`);
+  s = s.replace(/\b(\d{1,2}):(\d{2}) ?(AM|PM)\b/g, (m, h, mi, ap) => `${to24(h, ap)}:${mi}`);
+  // 1,234.56 -> 1.234,56 ; 12.5 -> 12,5 (not version numbers like 0.9.3)
+  s = s.replace(/(?<![\w.,])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+)(?![\d]|\.\d|,\d)/g, n => n.replace(/,/g, '\u0000').replace(/\./g, ',').replace(/\u0000/g, '.'));
+  return s;
+}
+function to24(h, ap) {
+  let x = Number(h) % 12;
+  if (ap === 'PM') x += 12;
+  return String(x).padStart(2, '0');
+}
+
+function translateLine(line) {
+  const lead = line.match(/^\s*/)[0];
+  const trail = line.match(/\s*$/)[0];
+  const core = line.trim().replace(/\s+/g, ' ');
+  if (!core) return line;
+  if (Object.prototype.hasOwnProperty.call(DICT, core)) return lead + DICT[core] + trail;
+  for (const [re, fn] of RULES) {
+    const m = core.match(re);
+    if (m) return lead + fn(...m) + trail;
+  }
+  return line;
+}
+export function translate(text) {
+  if (text == null || !/[A-Za-z0-9]/.test(text)) return text;
+  const out = text.includes('\n') ? text.split('\n').map(translateLine).join('\n') : translateLine(text);
+  return germanFormats(out);
+}
+
+// ---------- DOM application ----------
+let lang = 'en';
+const textOrig = new WeakMap();   // text node -> English original
+const textSet = new WeakMap();    // text node -> German value we wrote
+const attrOrig = new WeakMap();   // element -> { attr: English }
+const attrSet = new WeakMap();    // element -> { attr: German }
+let observer = null;
+let busy = false;
+
+function skipNode(n) {
+  const p = n.parentElement;
+  return !p || p.closest('script, style, noscript, code, .i18n-skip');
+}
+function doText(n) {
+  if (skipNode(n)) return;
+  const cur = n.textContent;
+  if (textSet.get(n) === cur) return;          // our own write
+  textOrig.set(n, cur);
+  const de = translate(cur);
+  textSet.set(n, de);
+  if (de !== cur) n.textContent = de;
+}
+function doAttrs(el) {
+  if (!el.getAttribute || el.closest('script, style, .i18n-skip')) return;
+  let orig = attrOrig.get(el), set = attrSet.get(el);
+  for (const a of ATTRS) {
+    if (!el.hasAttribute(a)) continue;
+    const cur = el.getAttribute(a);
+    if (set && set[a] === cur) continue;
+    if (/<[a-z][\s\S]*>/i.test(cur)) continue;   // HTML tooltips stay as they are
+    if (!orig) { orig = {}; attrOrig.set(el, orig); }
+    if (!set) { set = {}; attrSet.set(el, set); }
+    orig[a] = cur;
+    const de = translate(cur);
+    set[a] = de;
+    if (de !== cur) el.setAttribute(a, de);
+  }
+}
+function walk(root) {
+  if (root.nodeType === 3) { doText(root); return; }
+  if (root.nodeType !== 1) return;
+  doAttrs(root);
+  root.querySelectorAll('*').forEach(doAttrs);
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = tw.nextNode())) doText(n);
+}
+function restore() {
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = tw.nextNode())) {
+    if (textOrig.has(n) && textSet.get(n) === n.textContent) n.textContent = textOrig.get(n);
+    textSet.delete(n);
+  }
+  document.querySelectorAll('*').forEach(el => {
+    const orig = attrOrig.get(el), set = attrSet.get(el);
+    if (!orig) return;
+    for (const a in orig) if (set && el.getAttribute(a) === set[a]) el.setAttribute(a, orig[a]);
+    attrSet.delete(el);
+  });
+}
+function startObserver() {
+  if (observer) return;
+  observer = new MutationObserver(muts => {
+    if (lang !== 'de' || busy) return;
+    busy = true;
+    try {
+      for (const m of muts) {
+        if (m.type === 'characterData') doText(m.target);
+        else if (m.type === 'attributes') doAttrs(m.target);
+        else m.addedNodes.forEach(walk);
+      }
+    } finally { busy = false; }
+  });
+  observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+}
+
+export function setLanguage(next) {
+  lang = next === 'de' ? 'de' : 'en';
+  document.documentElement.lang = lang;
+  try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* ignore */ }
+  document.querySelectorAll('.cx-lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  busy = true;
+  try {
+    if (lang === 'de') walk(document.body); else restore();
+  } finally { busy = false; }
+  startObserver();
+}
+
+function buildSwitch() {
+  if (document.querySelector('.cx-lang')) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'cx-lang i18n-skip';
+  wrap.setAttribute('role', 'group');
+  wrap.setAttribute('aria-label', 'Language / Sprache');
+  [['en', 'EN', 'English'], ['de', 'DE', 'Deutsch']].forEach(([code, label, name]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.lang = code;
+    b.textContent = label;
+    b.title = name;
+    b.setAttribute('lang', code);
+    b.addEventListener('click', () => setLanguage(code));
+    wrap.appendChild(b);
+  });
+  const anchor = document.getElementById('refresh-indicator') || document.getElementById('bgToggleBtn');
+  if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(wrap, anchor);
+}
+
+export function initI18n() {
+  buildSwitch();
+  let saved = 'en';
+  try { saved = localStorage.getItem(LANG_KEY) || 'en'; } catch (e) { /* ignore */ }
+  setLanguage(saved);
+}

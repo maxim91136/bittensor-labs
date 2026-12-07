@@ -57,6 +57,7 @@ import {
 import { initBackToTop } from './js/modules/backToTop.js';
 import { initJumpNavigation } from './js/modules/jumpNavigation.js';
 import { initHeroNetwork } from './js/modules/heroNetwork.js';
+import { initI18n } from './js/modules/i18n.js';
 import {
   initRefreshControls,
   startAutoRefresh,
@@ -1611,6 +1612,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initBackToTop();
   initJumpNavigation();
   try { initHeroNetwork(); } catch (e) { console.error('initHeroNetwork failed', e); }
+  try { initI18n(); } catch (e) { console.error('initI18n failed', e); }
 });
 
 // ===== Force Fear & Greed Badge Position on Desktop =====

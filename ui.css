@@ -736,3 +736,23 @@ html .modern-tooltip {
 }
 html .modern-tooltip, html .modern-tooltip * { font-family: var(--r-sans) !important; font-size: 13px !important; line-height: 1.55 !important; text-shadow: none !important; }
 html .modern-tooltip .tooltip-body { white-space: pre-line; }
+
+/* Language switch EN / DE */
+html .cx-lang { order: 4; display: inline-flex; padding: 2px; gap: 2px; border: 1px solid var(--r-border); border-radius: 9px; }
+html .cx-lang button {
+  min-width: 30px; height: 28px; padding: 0 6px; border: 0; border-radius: 7px; cursor: pointer;
+  background: transparent; color: var(--r-text-2); font: 600 12px/1 var(--r-sans);
+}
+html .cx-lang button[aria-pressed="true"] { background: var(--r-subtle); color: var(--r-text); }
+html .cx-lang button:focus-visible { outline: 2px solid var(--r-sky); outline-offset: 1px; }
+html #refresh-indicator { order: 5; }
+html .whitepaper-btn { order: 6; }
+html #soundToggleBtn { order: 7; }
+html #bgToggleBtn { order: 8; }
+@media (max-width: 560px) {
+  html body #refresh-indicator { display: none !important; }
+  html .cx-lang button { min-width: 26px; height: 26px; padding: 0 4px; font-size: 11px; }
+}
+@media (max-width: 380px) {
+  html .logo-title { display: none !important; }
+}
