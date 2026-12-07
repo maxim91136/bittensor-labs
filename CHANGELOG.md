@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.9.4 (2026-12-07)
+### Added
+- **Language switch EN / DE** in the header. English stays the default; German translates all visible texts and info boxes and uses German date and number formats. The choice is remembered per browser.
+
 ## v0.9.3 (2026-12-07)
 ### Changed
 - **English only**: the German half of "What is this page?" is gone; all text is English.
