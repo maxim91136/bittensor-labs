@@ -28,7 +28,7 @@
   <link rel="preload" href="assets/miner-map-thumb-light.png" as="image" />
   <link rel="stylesheet" href="style.css?v=16.18" />
   <link rel="stylesheet" href="market-conditions.css" />
-  <link rel="stylesheet" href="ui.css?v=9" />
+  <link rel="stylesheet" href="ui.css?v=10" />
   <noscript><style>.terminal-boot{display:none!important}</style></noscript>
   <!-- Terminal font for max supply badge --><link rel="stylesheet" href="fonts/fonts.css">
   <script src="vendor/luxon.min.js" defer></script>
@@ -38,7 +38,7 @@
   <script src="glitch.js" defer></script>
   <script src="frisch.js" defer></script>
   <script src="dl360.js" data-domain="bittensor-labs.com" defer></script>
-  <script type="module" src="script.js?v=0.9.4"></script>
+  <script type="module" src="script.js?v=0.9.5"></script>
 </head>
 <body>
 
@@ -198,15 +198,12 @@
 
 <main class="dashboard">
   <!-- Follow the emission (js/modules/heroNetwork.js) -->
-  <section class="cx-card cx-flow" id="emissionFlow" aria-labelledby="cx-flow-title">
-    <div class="cx-card-head"><h2 id="cx-flow-title">Follow the emission</h2><span class="cx-card-meta" id="cx-flow-meta">Today’s split of daily emission across all subnets</span></div>
-    <div id="cx-flow"></div>
-  </section>
+  
 
   <!-- Price Chart Card
    - Position #2 after Market Conditions -->
-  <div class="cx-row" id="market">
-<section class="dashboard-card loading" id="priceChartCard" aria-labelledby="price-heading" style="position: relative;">
+  <div id="market"></div>
+  <section class="dashboard-card loading" id="priceChartCard" data-anchor="market" aria-labelledby="price-heading" style="position: relative;">
     <span class="info-badge" translate="no" aria-hidden="true" data-tooltip="TAO price history.
 
 Line chart: Taostats (15-minute points for 1D and 3D, daily points from 7D).
@@ -257,7 +254,19 @@ Candle and Vol work for TAO only, not in compare mode.">i</span>
       <span class="price-update" id="priceLastUpdate">Updated: —</span>
     </div>
   </section>
-<!-- Market Conditions Card (Volume Signal Expanded) - Prominent Position #1 -->
+
+  
+
+  
+
+  <h2 class="cx-section-title" id="overview">Overview</h2>
+  <div class="cx-grid cx-grid-2">
+  <section class="dashboard-card cx-flow" id="emissionFlow" aria-labelledby="cx-flow-title">
+    <div class="card-header"><h2 id="cx-flow-title">Follow the emission</h2></div>
+    <p class="cx-card-meta" id="cx-flow-meta">Today’s split of daily emission across all subnets</p>
+    <div id="cx-flow"></div>
+  </section>
+  <!-- Market Conditions Card (Volume Signal Expanded) - Prominent Position #1 -->
   <div class="market-conditions-card" id="marketConditionsCard">
     <div class="market-header">
       <h2 class="market-title">Market Conditions (short term) <span class="exp-badge">Experimental</span></h2>
@@ -302,9 +311,9 @@ Candle and Vol work for TAO only, not in compare mode.">i</span>
       </div>
     </div>
   </div>
-</div>
-
-  <div class="stats-grid">
+  <section class="dashboard-card cx-vitals" id="vitalsCard" aria-labelledby="vitals-title">
+    <div class="card-header"><h2 id="vitals-title">Network vitals</h2></div>
+    <div class="stats-grid">
     <!-- 1. Subnets -->
     <div class="stat-card" id="subnetsCard">
       <span class="info-badge" translate="no" aria-hidden="true" data-tooltip="Active subnets in the Bittensor network (the root network SN0 is not counted)">i</span>
@@ -516,7 +525,7 @@ Candle and Vol work for TAO only, not in compare mode.">i</span>
       </div>
     </div>
   </div>
-
+  </section>
   <section class="dashboard-card top-subnets-card" id="topSubnetsCard" aria-labelledby="top-subnets-card-heading">
       <div class="card-header">
         <h2 id="top-subnets-card-heading">Subnet Champions League <span class="exp-badge">Experimental</span></h2>
@@ -558,6 +567,7 @@ Gold or red row: strong move (2+ ranks in 7 days).">i</span>
         <span class="leaderboard-update" id="subnetsUpdate">Updated: —</span>
       </div>
     </section>
+  </div>
 
   <h2 class="cx-section-title" id="more">Network data</h2>
   <div class="dashboard-grid">
@@ -1156,9 +1166,9 @@ EDS (economic): who owns the tokens. Higher = broader ownership.">i</span>
 </section>
 
   <!-- Disclaimer Card -->
-    <section class="dashboard-card disclaimer-card">
-      <div class="disclaimer-header">
-        <h3>Disclaimer & Data Sources</h3>
+    <section class="dashboard-card disclaimer-card" id="disclaimerCard">
+      <div class="card-header disclaimer-header">
+        <h2>Disclaimer & Data Sources</h2>
       </div>
       <div class="data-sources-grid">
         <div class="source-item" style="grid-column: 1; grid-row: 1;">
