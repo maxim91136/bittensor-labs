@@ -112,3 +112,11 @@ export function setCachedPrice(range, data) {
     console.warn('⚠️  Could not cache price data:', error);
   }
 }
+
+// Remove emoji and pictographs from display text (the UI uses icons and colour, not emoji)
+export function stripEmoji(text) {
+  return String(text ?? '')
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{2B55}\u{2B06}\u{2B07}\u{FE0F}\u{200D}]/gu, '')
+    .replace(/^[ \t]+/gm, '')
+    .replace(/ {2,}/g, ' ');
+}

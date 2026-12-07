@@ -689,3 +689,37 @@ html body .whitepaper-btn svg { width: 15px !important; height: 15px !important;
   html .logo-section { margin-right: auto !important; min-width: 0; }
   html .cx-nav { display: none !important; }
 }
+
+/* ==========================================================================
+   Icons instead of emoji
+   ========================================================================== */
+.cx-ico { width: 14px; height: 14px; flex: none; vertical-align: -2px; }
+html .filter-btn, html .history-btn { display: inline-flex !important; align-items: center; gap: 6px; }
+.cx-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--r-muted); vertical-align: 1px; flex: none; }
+.cx-dot.up, .cx-dot.healthy { background: var(--r-green); }
+.cx-dot.down, .cx-dot.critical { background: var(--r-red); }
+.cx-dot.rising { background: #facc15; }
+.cx-dot.struggling { background: var(--r-brand); }
+html .search-icon { color: var(--r-muted); display: inline-flex; }
+html .emission-warning, html .dump-warning {
+  display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%;
+  font: 700 11px/1 var(--r-sans) !important; color: #0b1020 !important; background: #facc15; margin-left: 4px; vertical-align: 1px;
+}
+html .giant-badge {
+  font: 500 10px/1 var(--r-sans) !important; color: var(--r-brand) !important; border: 1px solid var(--r-brand-border);
+  border-radius: 999px; padding: 2px 6px; margin-left: 6px; vertical-align: 1px; white-space: nowrap;
+}
+html .favorite-btn, html .fav-btn { color: #facc15 !important; }
+#soundMusicNote .cx-ico { width: 16px; height: 16px; }
+
+/* Back to top: quiet round button */
+html .back-to-top {
+  width: 44px !important; height: 44px !important; border-radius: 50% !important;
+  background: var(--r-surface) !important; color: var(--r-text) !important;
+  border: 1px solid var(--r-border-strong) !important; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
+  right: 16px !important; bottom: calc(16px + env(safe-area-inset-bottom)) !important;
+}
+html .back-to-top svg { width: 18px; height: 18px; stroke-width: 2 !important; }
+html .back-to-top:hover { border-color: var(--r-sky-soft) !important; transform: none !important; }
+.cx-trend { font: 600 14px/1 var(--r-sans); }
+.cx-trend.up { color: var(--r-green); } .cx-trend.down { color: var(--r-red); } .cx-trend.warn { color: #facc15; }

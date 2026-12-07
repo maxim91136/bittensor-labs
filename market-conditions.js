@@ -150,7 +150,7 @@ async function updateMarketConditionsCard(currentVolume, priceChange24h) {
     // Build HTML content with plain text lines
     let htmlContent = phaseLines.map(line => {
       // Escape HTML entities
-      return line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return line.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{2B55}\u{FE0F}\u{200D}]/gu, '').trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }).join('<br>');
 
     // Add ATH/ATL distance line with colored values
@@ -161,7 +161,7 @@ async function updateMarketConditionsCard(currentVolume, priceChange24h) {
       if (ath && atl && currentPrice) {
         const distFromAtl = ((currentPrice - atl) / atl) * 100;
         const distFromAth = ((ath - currentPrice) / ath) * 100;
-        htmlContent += `<br>📍 ATL: <span class="positive">+${distFromAtl.toFixed(2)}%</span> | ATH: <span class="negative">-${distFromAth.toFixed(2)}%</span>`;
+        htmlContent += `<br>ATL: <span class="positive">+${distFromAtl.toFixed(2)}%</span> | ATH: <span class="negative">-${distFromAth.toFixed(2)}%</span>`;
       }
     }
 

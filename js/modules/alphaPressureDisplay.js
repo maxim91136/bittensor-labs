@@ -183,7 +183,7 @@ function renderTable(subnets, filter = 'all', expanded = false, timestamp = null
     let emptyMsg = 'No data available';
     if (searchQuery) emptyMsg = `No subnets matching "${searchQuery}"`;
     else if (filter === 'favorites') emptyMsg = 'No favorites yet. Click ★ to add.';
-    else if (filter === 'dumpers') emptyMsg = '✅ No aggressive dumpers detected!';
+    else if (filter === 'dumpers') emptyMsg = 'No aggressive dumpers detected.';
     displayList.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:20px;">${emptyMsg}</td></tr>`;
     return;
   }
@@ -225,13 +225,13 @@ function renderTable(subnets, filter = 'all', expanded = false, timestamp = null
 
       if (ownerDumpScore > 30) {
         // Notable: show emoji + both scores
-        ownerDumpDisplay = `${ownerDumpEmoji} ${score90}%<span class="owner-30d">/${score30}%</span>`;
+        ownerDumpDisplay = `${score90}%<span class="owner-30d">/${score30}%</span>`;
         if (ownerDumpStatus === 'moderate') ownerDumpClass = 'owner-moderate';
         else if (ownerDumpStatus === 'high') ownerDumpClass = 'owner-high';
         else if (ownerDumpStatus === 'aggressive') ownerDumpClass = 'owner-aggressive';
       } else {
         // Healthy: show checkmark + scores
-        ownerDumpDisplay = `✅ ${score90}%<span class="owner-30d">/${score30}%</span>`;
+        ownerDumpDisplay = `${score90}%<span class="owner-30d">/${score30}%</span>`;
         ownerDumpClass = 'owner-healthy';
       }
     }
@@ -258,9 +258,9 @@ function renderTable(subnets, filter = 'all', expanded = false, timestamp = null
       </td>
       <td class="flow-col ${flow7dClass}">${flow7dFormatted}</td>
       <td class="flow-col ${flow30dClass}">${flow30dFormatted}</td>
-      <td class="pressure-col ${pressureClass}">${s.emoji} ${pressureFormatted}</td>
+      <td class="pressure-col ${pressureClass}"><span class="cx-dot ${pressure >= 0 ? 'up' : 'down'}" aria-hidden="true"></span> ${pressureFormatted}</td>
       <td class="owner-col ${ownerDumpClass}" title="${ownerTooltip}">${ownerDumpDisplay}</td>
-      <td class="trend-col">${s.trend_emoji}</td>
+      <td class="trend-col">${({ improving: '<span class="cx-trend up" title="Improving">↗</span>', declining: '<span class="cx-trend down" title="Declining">↘</span>', reversing: '<span class="cx-trend warn" title="Reversing">⟲</span>' })[s.trend] || ''}</td>
     </tr>`;
   }).join('');
 
@@ -297,8 +297,8 @@ function renderTable(subnets, filter = 'all', expanded = false, timestamp = null
     const buying = subnets.filter(s => s.alpha_pressure_30d >= 0).length;
     const selling = subnets.filter(s => s.alpha_pressure_30d < 0).length;
     summaryEl.innerHTML = `
-      <span class="summary-item summary-good" title="Buying (≥0% - market absorbs emissions)">🟢 ${buying}</span>
-      <span class="summary-item summary-bad" title="Selling (<0% - net selling beyond emissions)">🔴 ${selling}</span>
+      <span class="summary-item summary-good" title="Buying (≥0% - market absorbs emissions)"><span class="cx-dot up" aria-hidden="true"></span> ${buying}</span>
+      <span class="summary-item summary-bad" title="Selling (<0% - net selling beyond emissions)"><span class="cx-dot down" aria-hidden="true"></span> ${selling}</span>
     `;
   }
 
