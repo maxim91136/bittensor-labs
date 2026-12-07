@@ -521,7 +521,7 @@ html .fold-card > .card-header::after {
 }
 html .fold-card.is-open > .card-header { margin-bottom: 14px !important; }
 html .fold-card.is-open > .card-header::after { transform: rotate(-135deg); margin-right: 30px; }
-html .fold-card:not(.is-open) > :not(.card-header) { display: none !important; }
+html .fold-card:not(.is-open) > :not(.fold-head) { display: none !important; }
 html .fold-card:not(.is-open) .info-badge { display: none !important; }
 html .fold-card:not(.is-open) { min-height: 0 !important; height: auto !important; padding-top: 16px !important; padding-bottom: 16px !important; }
 html .fold-card:not(.is-open):hover { border-color: var(--r-border-strong) !important; }
