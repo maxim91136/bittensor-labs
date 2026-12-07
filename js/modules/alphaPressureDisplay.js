@@ -258,9 +258,9 @@ function renderTable(subnets, filter = 'all', expanded = false, timestamp = null
       </td>
       <td class="flow-col ${flow7dClass}">${flow7dFormatted}</td>
       <td class="flow-col ${flow30dClass}">${flow30dFormatted}</td>
-      <td class="pressure-col ${pressureClass}">${s.emoji} ${pressureFormatted}</td>
+      <td class="pressure-col ${pressureClass}"><span class="cx-dot ${pressure >= 0 ? 'up' : 'down'}" aria-hidden="true"></span> ${pressureFormatted}</td>
       <td class="owner-col ${ownerDumpClass}" title="${ownerTooltip}">${ownerDumpDisplay}</td>
-      <td class="trend-col">${s.trend_emoji}</td>
+      <td class="trend-col">${({ improving: '<span class="cx-trend up" title="Improving">↗</span>', declining: '<span class="cx-trend down" title="Declining">↘</span>', reversing: '<span class="cx-trend warn" title="Reversing">⟲</span>' })[s.trend] || ''}</td>
     </tr>`;
   }).join('');
 

@@ -721,3 +721,5 @@ html .back-to-top {
 }
 html .back-to-top svg { width: 18px; height: 18px; stroke-width: 2 !important; }
 html .back-to-top:hover { border-color: var(--r-sky-soft) !important; transform: none !important; }
+.cx-trend { font: 600 14px/1 var(--r-sans); }
+.cx-trend.up { color: var(--r-green); } .cx-trend.down { color: var(--r-red); } .cx-trend.warn { color: #facc15; }
