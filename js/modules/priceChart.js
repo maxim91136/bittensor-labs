@@ -362,7 +362,7 @@ export function createPriceChart(priceHistoryData, range, comparisonData = {}) {
       ticks: {
         color: '#888',
         callback: function(value) {
-          return `${currencySymbol}${value.toLocaleString()}`;
+          return `${currencySymbol}${value.toLocaleString('en-US')}`;
         }
       }
     }
@@ -384,7 +384,7 @@ export function createPriceChart(priceHistoryData, range, comparisonData = {}) {
         color: '#888',
         callback: function(value) {
           if (showLegend) return `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`;
-          return `${currencySymbol}${value.toLocaleString()}`;
+          return `${currencySymbol}${value.toLocaleString('en-US')}`;
         }
       }
     }
@@ -418,7 +418,7 @@ export function createPriceChart(priceHistoryData, range, comparisonData = {}) {
             label: function(context) {
               // Volume tooltip
               if (context.dataset.label === 'Volume') {
-                return `Vol: ${context.parsed.y?.toLocaleString() || 'N/A'}`;
+                return `Vol: ${context.parsed.y?.toLocaleString('en-US') || 'N/A'}`;
               }
               // Candlestick tooltip
               if (useCandlestick && context.raw?.o !== undefined) {
@@ -435,7 +435,7 @@ export function createPriceChart(priceHistoryData, range, comparisonData = {}) {
               if (showLegend) {
                 return `${context.dataset.label}: ${val >= 0 ? '+' : ''}${val.toFixed(2)}%`;
               }
-              return `${currencySymbol}${val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+              return `${currencySymbol}${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
             }
           }
         }

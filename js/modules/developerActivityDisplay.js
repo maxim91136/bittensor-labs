@@ -71,7 +71,7 @@ function updateDeveloperActivityCard(data) {
   const contributors = document.getElementById('devContributors');
 
   if (activeDevs30d) {
-    activeDevs30d.textContent = totals.active_devs_30d?.toLocaleString() || '—';
+    activeDevs30d.textContent = totals.active_devs_30d?.toLocaleString('en-US') || '—';
   }
 
   if (activeDevs7d && totals.active_devs_7d !== undefined) {
@@ -79,7 +79,7 @@ function updateDeveloperActivityCard(data) {
   }
 
   if (commits30d) {
-    commits30d.textContent = totals.commits_30d?.toLocaleString() || '—';
+    commits30d.textContent = totals.commits_30d?.toLocaleString('en-US') || '—';
   }
 
   if (commits7d && totals.commits_7d !== undefined) {
@@ -87,7 +87,7 @@ function updateDeveloperActivityCard(data) {
   }
 
   if (contributors) {
-    contributors.textContent = totals.total_contributors?.toLocaleString() || '—';
+    contributors.textContent = totals.total_contributors?.toLocaleString('en-US') || '—';
   }
 
   // Update repository breakdown

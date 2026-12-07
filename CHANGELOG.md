@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.9.3 (2026-12-07)
+### Changed
+- **English only**: the German half of "What is this page?" is gone; all text is English.
+- **One date and number format**: dates read "Dec 7, 2026, 1:05 PM", numbers use English separators everywhere, whatever the visitor's browser language.
+- **Copy**: info texts rewritten in plain English with clear line breaks (price chart, subnet league, talent scouting, alpha pressure, validators, wallets, developer activity, distribution, decentralization, emission); market condition lines start with a capital letter; tooltips in the new card style.
+
 ## v0.9.2 (2026-12-07)
 ### Changed
 - **No emoji in the interface**: filters, search, sound, warnings and status markers use line icons and colour dots; texts in Market Conditions, tooltips and the halving model are plain text; quiet back-to-top button.

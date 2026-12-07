@@ -723,3 +723,16 @@ html .back-to-top svg { width: 18px; height: 18px; stroke-width: 2 !important; }
 html .back-to-top:hover { border-color: var(--r-sky-soft) !important; transform: none !important; }
 .cx-trend { font: 600 14px/1 var(--r-sans); }
 .cx-trend.up { color: var(--r-green); } .cx-trend.down { color: var(--r-red); } .cx-trend.warn { color: #facc15; }
+html .cx-about p { max-width: 70ch; margin: 0 0 10px !important; line-height: 1.6 !important; }
+html .cx-about .cx-small { font-size: 13px !important; color: var(--r-muted) !important; }
+html .laien-cols { display: block !important; }
+/* tooltips: readable blocks with real line breaks */
+html .custom-tooltip, html .tooltip-box, html [class*="tooltip"][role="tooltip"] { white-space: pre-line; line-height: 1.5; max-width: min(360px, 90vw); font-family: var(--r-sans) !important; font-size: 13px !important; }
+html .modern-tooltip {
+  background: var(--r-surface) !important; color: var(--r-text) !important;
+  border: 1px solid var(--r-border-strong) !important; border-radius: 12px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+  max-width: min(380px, 92vw) !important; padding: 12px 14px !important;
+}
+html .modern-tooltip, html .modern-tooltip * { font-family: var(--r-sans) !important; font-size: 13px !important; line-height: 1.55 !important; text-shadow: none !important; }
+html .modern-tooltip .tooltip-body { white-space: pre-line; }

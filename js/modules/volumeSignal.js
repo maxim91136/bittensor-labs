@@ -529,7 +529,7 @@ function formatMADollar(num) {
   if (Math.abs(num) >= 1e9) return '$' + (num / 1e9).toFixed(2) + 'B';
   if (Math.abs(num) >= 1e6) return '$' + (num / 1e6).toFixed(2) + 'M';
   if (Math.abs(num) >= 1e3) return '$' + (num / 1e3).toFixed(2) + 'k';
-  return '$' + Number(num).toLocaleString();
+  return '$' + Number(num).toLocaleString('en-US');
 }
 
 /**
@@ -558,9 +558,9 @@ export async function updateVolumeSignal(currentVolume, priceChange24h, lastPric
   // Add last updated if available
   let lastUpdatedStr = null;
   if (aggregates && aggregates.last_updated) {
-    lastUpdatedStr = new Date(aggregates.last_updated).toLocaleString();
+    lastUpdatedStr = new Date(aggregates.last_updated).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
   } else if (volumeData && volumeData.last_updated) {
-    lastUpdatedStr = new Date(volumeData.last_updated).toLocaleString();
+    lastUpdatedStr = new Date(volumeData.last_updated).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
   }
 
   // Fetch MA data and append to tooltip (we already fetched `aggregates` above)

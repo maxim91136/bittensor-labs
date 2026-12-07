@@ -168,12 +168,12 @@ export async function updateFearAndGreed() {
   let tooltipText;
   if (data._source === 'coinmarketcap') {
     // Hybrid mode: CMC current + Alternative.me historical
-    const cmcUpdated = cmcTs ? new Date(cmcTs).toLocaleString() : '—';
-    const altUpdated = altTs ? new Date(altTs).toLocaleString() : '—';
+    const cmcUpdated = cmcTs ? new Date(cmcTs).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+    const altUpdated = altTs ? new Date(altTs).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
     tooltipText = `Current: CoinMarketCap\nUpdated: ${cmcUpdated}\n\nHistorical: Alternative.me\nUpdated: ${altUpdated}`;
   } else {
     // Pure Alternative.me mode
-    const updatedText = altTs ? new Date(altTs).toLocaleString() : '—';
+    const updatedText = altTs ? new Date(altTs).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
     tooltipText = `Source: Alternative.me\n\nLast updated: ${updatedText}`;
   }
   try { if (infoBadge) infoBadge.setAttribute('data-tooltip', tooltipText); } catch (e) {}

@@ -443,7 +443,7 @@ export async function loadTopSubnetsDisplay(displayList) {
     const updateEl = document.getElementById('subnetsUpdate');
     if (updateEl && cachedData.lastUpdated) {
       const date = new Date(cachedData.lastUpdated);
-      updateEl.textContent = `Updated: ${date.toLocaleString()}`;
+      updateEl.textContent = `Updated: ${date.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`;
     }
   } catch (err) {
     console.error('Error loading top subnets for display:', err);

@@ -52,7 +52,7 @@ export async function loadTopWalletsDisplay(displayList) {
       const address = w.address;
       const identity = w.identity || null;
       const addressShort = w.address_short || 'Unknown';
-      const balance = w.balance_total != null ? `${w.balance_total.toLocaleString(undefined, {maximumFractionDigits: 0})} τ` : '—';
+      const balance = w.balance_total != null ? `${w.balance_total.toLocaleString('en-US', {maximumFractionDigits: 0})} τ` : '—';
       const dominance = w.dominance != null ? `${w.dominance.toFixed(2)}%` : '—';
       const stakedPercent = w.staked_percent != null ? `${w.staked_percent.toFixed(2)}%` : '—';
 
@@ -90,7 +90,7 @@ export async function loadTopWalletsDisplay(displayList) {
     const updateEl = document.getElementById('walletsUpdate');
     if (updateEl && data.last_updated) {
       const date = new Date(data.last_updated);
-      updateEl.textContent = `Updated: ${date.toLocaleString()}`;
+      updateEl.textContent = `Updated: ${date.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`;
     }
   } catch (err) {
     console.error('Error loading top wallets:', err);
@@ -115,19 +115,19 @@ export async function loadDistribution() {
     const percentiles = data.percentiles;
     if (percentiles['1']) {
       const el = document.getElementById('percentile1');
-      if (el) el.textContent = `≥ ${percentiles['1'].threshold.toLocaleString(undefined, { maximumFractionDigits: 0 })} τ`;
+      if (el) el.textContent = `≥ ${percentiles['1'].threshold.toLocaleString('en-US', { maximumFractionDigits: 0 })} τ`;
     }
     if (percentiles['3']) {
       const el = document.getElementById('percentile3');
-      if (el) el.textContent = `≥ ${percentiles['3'].threshold.toLocaleString(undefined, { maximumFractionDigits: 0 })} τ`;
+      if (el) el.textContent = `≥ ${percentiles['3'].threshold.toLocaleString('en-US', { maximumFractionDigits: 0 })} τ`;
     }
     if (percentiles['5']) {
       const el = document.getElementById('percentile5');
-      if (el) el.textContent = `≥ ${percentiles['5'].threshold.toLocaleString(undefined, { maximumFractionDigits: 0 })} τ`;
+      if (el) el.textContent = `≥ ${percentiles['5'].threshold.toLocaleString('en-US', { maximumFractionDigits: 0 })} τ`;
     }
     if (percentiles['10']) {
       const el = document.getElementById('percentile10');
-      if (el) el.textContent = `≥ ${percentiles['10'].threshold.toLocaleString(undefined, { maximumFractionDigits: 0 })} τ`;
+      if (el) el.textContent = `≥ ${percentiles['10'].threshold.toLocaleString('en-US', { maximumFractionDigits: 0 })} τ`;
     }
 
     // Update bracket counts
@@ -135,31 +135,31 @@ export async function loadDistribution() {
     if (brackets) {
       const bracket10000 = document.getElementById('bracket10000');
       if (bracket10000 && brackets['10000']) {
-        bracket10000.textContent = `${brackets['10000'].count.toLocaleString()} (${brackets['10000'].percentage}%)`;
+        bracket10000.textContent = `${brackets['10000'].count.toLocaleString('en-US')} (${brackets['10000'].percentage}%)`;
       }
       const bracket1000 = document.getElementById('bracket1000');
       if (bracket1000 && brackets['1000']) {
-        bracket1000.textContent = `${brackets['1000'].count.toLocaleString()} (${brackets['1000'].percentage}%)`;
+        bracket1000.textContent = `${brackets['1000'].count.toLocaleString('en-US')} (${brackets['1000'].percentage}%)`;
       }
       const bracket100 = document.getElementById('bracket100');
       if (bracket100 && brackets['100']) {
-        bracket100.textContent = `${brackets['100'].count.toLocaleString()} (${brackets['100'].percentage}%)`;
+        bracket100.textContent = `${brackets['100'].count.toLocaleString('en-US')} (${brackets['100'].percentage}%)`;
       }
       const bracket10 = document.getElementById('bracket10');
       if (bracket10 && brackets['10']) {
-        bracket10.textContent = `${brackets['10'].count.toLocaleString()} (${brackets['10'].percentage}%)`;
+        bracket10.textContent = `${brackets['10'].count.toLocaleString('en-US')} (${brackets['10'].percentage}%)`;
       }
     }
 
     // Update meta info
     const metaEl = document.getElementById('distributionMeta');
     if (metaEl && data.sample_size) {
-      metaEl.textContent = `Sample: ${data.sample_size.toLocaleString()} wallets`;
+      metaEl.textContent = `Sample: ${data.sample_size.toLocaleString('en-US')} wallets`;
     }
     const updateEl = document.getElementById('distributionUpdate');
     if (updateEl && data.last_updated) {
       const date = new Date(data.last_updated);
-      updateEl.textContent = `Updated: ${date.toLocaleString()}`;
+      updateEl.textContent = `Updated: ${date.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`;
     }
   } catch (err) {
     console.warn('Failed to load distribution:', err);
@@ -179,7 +179,7 @@ export async function loadDecentralization() {
     // Helper to format numbers with K suffix
     const formatK = (n) => {
       if (n >= 1000) return (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'k';
-      return n.toLocaleString();
+      return n.toLocaleString('en-US');
     };
 
     // Helper to set element text
@@ -266,7 +266,7 @@ export async function loadDecentralization() {
     const updateEl = document.getElementById('decentralizationUpdate');
     if (updateEl && data.last_updated) {
       const date = new Date(data.last_updated);
-      updateEl.textContent = `Updated: ${date.toLocaleString()}`;
+      updateEl.textContent = `Updated: ${date.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`;
     }
   } catch (err) {
     console.warn('Failed to load decentralization:', err);
@@ -449,7 +449,7 @@ export async function loadExperimentalDecentralization() {
     const updateEl = document.getElementById('expDecentralizationUpdate');
     if (updateEl && decData.last_updated) {
       const date = new Date(decData.last_updated);
-      updateEl.textContent = `Updated: ${date.toLocaleString()}`;
+      updateEl.textContent = `Updated: ${date.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`;
     }
 
   } catch (err) {
