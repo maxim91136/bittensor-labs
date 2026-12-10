@@ -151,3 +151,5 @@ taostats_history-*.json
 tao_ath_atl.json
 tao_ath_atl-*.json
 __pycache__/
+
+.coverage
