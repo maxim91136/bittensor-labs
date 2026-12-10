@@ -839,3 +839,4 @@ html #marketConditionsCard .ma-grid > * { white-space: nowrap; }
 .whatsnew time { opacity: .7; margin-right: 6px; font-variant-numeric: tabular-nums; }
 .whatsnew a { color: inherit; text-decoration: underline; }
 html:not([lang="de"]) .whatsnew [lang="de"], html[lang="de"] .whatsnew [lang="en"] { display: none; }
+.cx-lede-2 { font-size: 14px; color: var(--r-text-3, var(--r-text-2)); }

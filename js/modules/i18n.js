@@ -16,6 +16,7 @@ const DICT = {
   'Network data': 'Netzwerkdaten',
   'Whitepaper': 'Whitepaper',
   'The incentive layer, live': 'Der Incentive-Layer, live',
+  'Independent project, not affiliated with Opentensor. Price, halving countdown, subnet rankings, validators and supply in one view. Data may be delayed (free-tier APIs). Not financial advice.': 'Unabhängiges Projekt, nicht mit Opentensor verbunden. Kurs, Halving-Countdown, Subnet-Rangliste, Validatoren und Angebot in einer Ansicht. Daten können verzögert sein (kostenlose Schnittstellen). Keine Anlageberatung.',
   'TAO price': 'TAO-Kurs',
   'Next halving': 'Nächstes Halving',
   'Market cap': 'Marktkapitalisierung',
