@@ -55,3 +55,23 @@ for (const [file, [key, emptyStatus]] of Object.entries(SIMPLE)) {
     assert.ok(store.calls.includes(key), `expected a read of ${key}, got ${store.calls}`);
   });
 }
+
+// ---------- dex (query types) ----------
+test('dex: preflight, missing KV, empty, the three views, the full document and bad JSON', async () => {
+  const { onRequest } = await import('../functions/api/dex.js');
+  const data = { pairs: [{ a: 1 }], pair_count: 1, total_volume_24h: 12, recent_trades: [{ t: 1 }], _timestamp: 'T' };
+  const store = kv({ dex_data: JSON.stringify(data) });
+  const get = type => onRequest(ctx({ url: `https://site.test/api/dex${type ? `?type=${type}` : ''}`, store }));
+  assert.equal((await onRequest(ctx({ method: 'OPTIONS' }))).status, 204);
+  assert.equal((await onRequest(ctx())).status, 500);
+  assert.equal((await onRequest(ctx({ store: kv() }))).status, 404);
+  assert.deepEqual(await json(await get('pairs')), { pairs: [{ a: 1 }], pair_count: 1, _timestamp: 'T' });
+  assert.deepEqual(await json(await get('volume')), { total_volume_24h: 12, pair_count: 1, _timestamp: 'T' });
+  assert.deepEqual(await json(await get('trades')), [{ t: 1 }]);
+  assert.deepEqual(await json(await get()), data);
+  const noTrades = await onRequest(ctx({ url: 'https://site.test/api/dex?type=trades', store: kv({ dex_data: JSON.stringify({}) }) }));
+  assert.equal(noTrades.status, 404);
+  const empty = await onRequest(ctx({ url: 'https://site.test/api/dex?type=pairs', store: kv({ dex_data: JSON.stringify({}) }) }));
+  assert.deepEqual(await json(empty), { pairs: [], pair_count: 0 });
+  assert.equal((await onRequest(ctx({ store: kv({ dex_data: '{bad' }) }))).status, 500);
+});
