@@ -76,7 +76,7 @@ test('market conditions: without aggregates or ATH data, with a falling volume a
   assert.equal(parts.marketVolumeTurnover.textContent, '');
   assert.ok(!/ATL:/.test(parts.marketPhaseSection.innerHTML));
   assert.equal(parts.marketMAGrid.innerHTML, '');
-  assert.match(parts.marketLastUpdated.textContent, /Dec 8, 2026|Dec 9, 2026/);   // from the volume history
+  assert.equal(parts.marketLastUpdated.textContent, '—');   // neither source carries a time
   assert.equal(parts.marketPrice.found['.metric-value'].textContent, '');
 }));
 
