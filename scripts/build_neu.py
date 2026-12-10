@@ -47,13 +47,27 @@ def hash_(s):  # stabil über Läufe (anders als hash())
     return h
 
 
+def zweisprachig(en, de):
+    """Englisch und (falls vorhanden) Deutsch; der Sprachumschalter setzt html[lang], das CSS blendet aus."""
+    if not de:
+        return escape(en)
+    return f'<span lang="en">{escape(en)}</span><span lang="de">{escape(de)}</span>'
+
+
+def titel(d, e):
+    t = zweisprachig(e["title"], e.get("title_de"))
+    if e["link"].startswith(d["site"]) and not e["link"].endswith("#whatsnew"):
+        return f'<a href="{escape(e["link"][len(d["site"]):])}">{t}</a>'
+    return t
+
+
 def block(d):
     li = "\n".join(
-        f'      <li><time datetime="{e["date"]}">{e["date"]}</time> <strong>{escape(e["title"])}</strong> <span>{escape(e["text"])}</span></li>'
+        f'      <li><time datetime="{e["date"]}">{e["date"]}</time> <strong>{titel(d, e)}</strong> <span>{zweisprachig(e["text"], e.get("text_de"))}</span></li>'
         for e in d["entries"][:MAX_BLOCK])
     return (f'{START}\n<section id="whatsnew" class="whatsnew" aria-labelledby="whatsnewH">\n'
             f'  <h2 id="whatsnewH">What\'s new</h2>\n  <ul>\n{li}\n  </ul>\n'
-            f'  <p><a href="feed.xml" type="application/atom+xml">Feed (Atom)</a> · no account, no tracking</p>\n'
+            f'  <p><a href="feed.xml" type="application/atom+xml">Feed (Atom)</a> · <span>no account, no tracking</span></p>\n'
             f'</section>\n{END}')
 
 
