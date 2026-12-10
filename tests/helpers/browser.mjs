@@ -37,6 +37,7 @@ export class FakeElement {
   click() { this.dispatch('click'); }
   querySelector(sel) { const f = this.found[sel]; return Array.isArray(f) ? f[0] || null : f || null; }
   querySelectorAll(sel) { const f = this.found[sel]; return Array.isArray(f) ? f : f ? [f] : []; }
+  contains(other) { return other === this || this.children.includes(other); }
   getBoundingClientRect() { return { top: 0, left: 0, width: 100, height: 20, right: 100, bottom: 20 }; }
   closest(sel) { return (this.closestMap || {})[sel] || null; }
   focus() {}
@@ -54,7 +55,7 @@ export function memoryStorage(initial = {}) {
   };
 }
 
-const KEYS = ['window', 'document', 'localStorage', 'sessionStorage', 'navigator', 'location', 'requestAnimationFrame', 'setInterval', 'clearInterval', 'matchMedia', 'getComputedStyle'];
+const KEYS = ['addEventListener', 'removeEventListener', 'scrollTo', 'scrollY', 'innerWidth', 'innerHeight', 'window', 'document', 'localStorage', 'sessionStorage', 'navigator', 'location', 'requestAnimationFrame', 'setInterval', 'clearInterval', 'matchMedia', 'getComputedStyle'];
 
 /** Installs fake browser globals and returns helpers; call restore() in a finally block. */
 export function installBrowser({ ids = [], storage = {}, selectors = {}, fetchImpl } = {}) {
@@ -86,12 +87,22 @@ export function installBrowser({ ids = [], storage = {}, selectors = {}, fetchIm
   def('location', { href: 'https://site.test/', hostname: 'site.test', search: '', pathname: '/', hash: '' });
   def('matchMedia', () => ({ matches: false, addEventListener() {}, addListener() {} }));
   def('getComputedStyle', () => ({ getPropertyValue: () => '' }));
+  const winListeners = {};
+  def('addEventListener', (t, fn) => { (winListeners[t] ||= []).push(fn); });
+  def('removeEventListener', (t, fn) => { winListeners[t] = (winListeners[t] || []).filter(f => f !== fn); });
+  const scrolls = [];
+  def('scrollTo', arg => { scrolls.push(arg); });
+  def('scrollY', 0);
+  def('innerWidth', 1280);
+  def('innerHeight', 800);
   const frames = [];
   def('requestAnimationFrame', fn => { frames.push(fn); return frames.length; });
   if (fetchImpl) globalThis.fetch = fetchImpl;
   const stateKeys = Object.keys(globalThis).filter(k => k.startsWith('_') || k.startsWith('halving') || k === 'circulatingSupply');
   return {
-    document, els, frames, listeners,
+    document, els, frames, listeners, winListeners, scrolls,
+    flushFrames() { let n = 0; while (frames.length && n++ < 100) frames.shift()(performance.now()); },
+    fireWindow(type, ev = {}) { (winListeners[type] || []).forEach(fn => fn({ type, ...ev })); },
     el(id) { return els[id] || (els[id] = new FakeElement(id)); },
     restore() {
       for (const k of KEYS) { if (saved[k]) Object.defineProperty(globalThis, k, saved[k]); else delete globalThis[k]; }
