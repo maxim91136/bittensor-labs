@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 ## Unreleased
 ### Added
 - **Short page per subnet** `/subnet/<number>` and list `/subnet/`, rendered on the server from the stored data (rank, estimated daily emission, share, neurons, validators, rank a week ago, real data time; gaps read "no data"); `sitemap-subnets.xml`.
-- **Weekly "Subnet moves" entry** in the What's new feed (workflow `weekly-review.yml`, Sundays, opens a PR; built from the history snapshots, skipped when there is no snapshot close to seven days).
+- **Weekly "Subnet moves" entry** in the What's new feed (workflow `weekly-review.yml`, Sundays; built from the history snapshots, skipped when there is no snapshot close to seven days).
 - **What's new in EN / DE**: the block follows the language switch.
 - **llms.txt and JSON-LD** (WebSite, WebApplication, Organization) so assistants and search engines can name the site correctly.
 - **"What's new" block and Atom feed** `/feed.xml`, built from `neu.json` by `scripts/build_neu.py`; no tracking, nothing external.
