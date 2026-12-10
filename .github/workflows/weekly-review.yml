@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: weekly-review
@@ -15,7 +16,7 @@ concurrency:
 jobs:
   weekly-review:
     runs-on: ubuntu-latest
-    name: Add the weekly "Subnet moves" entry to the What's new feed
+    name: Open a PR with the weekly "Subnet moves" entry (never pushes to main)
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -33,12 +34,16 @@ jobs:
           python3 scripts/build_neu.py
           python3 -m unittest discover -s tests
 
-      - name: Commit if something changed
+      - name: Open a pull request if something changed
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if git diff --quiet -- neu.json feed.xml index.html; then echo "nothing to commit"; exit 0; fi
+          branch="weekly-review-$(date -u +%Y-%m-%d)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
           git add neu.json feed.xml index.html
           git commit -m "What's new: Subnet moves of the week"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          git push origin "$branch"
+          gh api repos/${{ github.repository }}/pulls -f title="What's new: Subnet moves of the week" -f head="$branch" -f base=main -f body="Automatic weekly entry from the history snapshots (weekly_review.py). Visible change: needs a human merge."
