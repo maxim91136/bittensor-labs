@@ -39,7 +39,7 @@ export class FakeElement {
   hasAttribute(k) { return k in this.attrs; }
   appendChild(c) { if (c && typeof c === 'object') c.parentNode = this; this.children.push(c); return c; }
   append(...c) { c.forEach(x => this.appendChild(x)); }
-  remove() { this.removed = true; if (this.parentNode) this.parentNode.children = this.parentNode.children.filter(x => x !== this); }
+  remove() { this.removed = true; if (this.parentNode) this.parentNode.children = this.parentNode.children.filter(x => x !== this); this.parentNode = null; }
   get lastChild() { return this.children[this.children.length - 1] || null; }
   getContext() { return this._ctx ||= canvasContext(); }
   addEventListener(t, fn) { (this.listeners[t] ||= []).push(fn); }
@@ -92,7 +92,7 @@ export function installBrowser({ ids = [], storage = {}, selectors = {}, fetchIm
     querySelectorAll: s => { const f = selectors[s]; return Array.isArray(f) ? f : f ? [f] : []; },
     createElement: tag => new FakeElement(tag),
     addEventListener: (t, fn) => { (listeners[t] ||= []).push(fn); },
-    removeEventListener() {},
+    removeEventListener: (t, fn) => { listeners[t] = (listeners[t] || []).filter(f => f !== fn); },
     dispatchEvent: ev => { (listeners[ev.type] || []).forEach(fn => fn(ev)); return true; },
     listeners
   };
