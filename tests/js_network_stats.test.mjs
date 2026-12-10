@@ -66,6 +66,9 @@ test('emission: halving estimate first, then projection average, then the static
   await updateNetworkStats({ ...base, emission: 7200 });
   assert.equal(text('emission'), '7200.00');
   assert.match(badges.emissionCard.attrs['data-tooltip'], /Reported emission rate \(static\)/);
+  // a formatted string must not turn into NaN
+  await updateNetworkStats({ ...base, emission: '7,200' });
+  assert.equal(text('emission'), '7200.00');
   await updateNetworkStats({ ...base, emission: null });
   assert.equal(text('emission'), '—');
   assert.match(badges.emissionCard.attrs['data-tooltip'], /Emission: unavailable/);

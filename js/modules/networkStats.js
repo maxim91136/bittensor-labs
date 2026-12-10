@@ -96,7 +96,8 @@ export async function updateNetworkStats(data, { tryUpdateMarketCapAndFDV = () =
         elements.emission.textContent = roundedUp.toFixed(2);
         elements.emission.title = `Avg emission used for projection (${data.projection_method ?? 'unknown'}) — exact: ${formatExact(avgVal)} TAO/day`;
       } else if (data && (data.emission !== undefined && data.emission !== null)) {
-        const emissionVal = Number(data.emission);
+        // /api/network may deliver a formatted string such as '7,200'
+        const emissionVal = Number(String(data.emission).replace(/,/g, ''));
         const roundedUp2 = roundUpTo2(emissionVal);
         elements.emission.textContent = roundedUp2.toFixed(2);
         elements.emission.title = `Reported emission (static) from /api/network — exact: ${formatExact(emissionVal)} TAO/day`;
