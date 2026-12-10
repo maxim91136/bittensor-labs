@@ -1,15 +1,24 @@
 // A deliberately small stand-in for the browser, enough to run the dashboard modules under node:test.
 // Elements exist only when a test registers them, so "element missing" paths are real paths.
+/** A canvas 2D context that accepts every call and records the method names. */
+export function canvasContext() {
+  const calls = [];
+  return new Proxy({ calls }, {
+    get(t, k) { if (k in t) return t[k]; if (k === 'measureText') return () => ({ width: 10 }); return (...a) => { calls.push(k); }; },
+    set(t, k, v) { t[k] = v; return true; }
+  });
+}
+
 export class FakeElement {
   constructor(id = '') {
     this.id = id;
     this.textContent = '';
-    this.innerHTML = '';
+    this._html = '';
     this.className = '';
     this.value = '';
     this.title = '';
     this.hidden = false;
-    this.style = {};
+    this.style = { setProperty(k, v) { this[k] = v; }, removeProperty(k) { delete this[k]; }, getPropertyValue(k) { return this[k] || ''; } };
     this.dataset = {};
     this.attrs = {};
     this.children = [];
@@ -24,18 +33,27 @@ export class FakeElement {
       contains: c => classes.has(c)
     };
   }
+  get innerHTML() { return this._html; }
+  set innerHTML(v) { this._html = v; this.children = []; }
   setAttribute(k, v) { this.attrs[k] = String(v); }
   getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
   removeAttribute(k) { delete this.attrs[k]; }
   hasAttribute(k) { return k in this.attrs; }
-  appendChild(c) { this.children.push(c); return c; }
-  append(...c) { this.children.push(...c); }
-  remove() { this.removed = true; }
+  appendChild(c) { if (c && typeof c === 'object') c.parentNode = this; this.children.push(c); return c; }
+  append(...c) { c.forEach(x => this.appendChild(x)); }
+  remove() { this.removed = true; if (this.parentNode) this.parentNode.children = this.parentNode.children.filter(x => x !== this); this.parentNode = null; }
+  get lastChild() { return this.children[this.children.length - 1] || null; }
+  getContext() { return this._ctx ||= canvasContext(); }
   addEventListener(t, fn) { (this.listeners[t] ||= []).push(fn); }
   removeEventListener(t, fn) { this.listeners[t] = (this.listeners[t] || []).filter(f => f !== fn); }
   dispatch(t, ev = {}) { (this.listeners[t] || []).forEach(fn => fn({ target: this, preventDefault() {}, stopPropagation() {}, ...ev })); }
   click() { this.dispatch('click'); }
-  querySelector(sel) { const f = this.found[sel]; return Array.isArray(f) ? f[0] || null : f || null; }
+  querySelector(sel) {
+    const f = this.found[sel];
+    if (f !== undefined) return Array.isArray(f) ? f[0] || null : f || null;
+    if (sel.startsWith('.')) return this.children.find(c => c && String(c.className || '').split(/\s+/).includes(sel.slice(1))) || null;
+    return null;
+  }
   querySelectorAll(sel) { const f = this.found[sel]; return Array.isArray(f) ? f : f ? [f] : []; }
   contains(other) { return other === this || this.children.includes(other); }
   getBoundingClientRect() { return { top: 0, left: 0, width: 100, height: 20, right: 100, bottom: 20 }; }
@@ -69,13 +87,14 @@ export function installBrowser({ ids = [], storage = {}, selectors = {}, fetchIm
   const document = {
     readyState: 'complete',
     body: new FakeElement('body'),
-    documentElement: new FakeElement('html'),
+    head: new FakeElement('head'),
+    documentElement: Object.assign(new FakeElement('html'), { clientWidth: 1280, lang: 'en' }),
     getElementById: id => els[id] || null,
     querySelector: s => { const f = selectors[s]; return Array.isArray(f) ? f[0] || null : f || null; },
     querySelectorAll: s => { const f = selectors[s]; return Array.isArray(f) ? f : f ? [f] : []; },
     createElement: tag => new FakeElement(tag),
     addEventListener: (t, fn) => { (listeners[t] ||= []).push(fn); },
-    removeEventListener() {},
+    removeEventListener: (t, fn) => { listeners[t] = (listeners[t] || []).filter(f => f !== fn); },
     dispatchEvent: ev => { (listeners[ev.type] || []).forEach(fn => fn(ev)); return true; },
     listeners
   };

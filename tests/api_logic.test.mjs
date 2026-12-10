@@ -219,6 +219,13 @@ for (const [file, key, emptyStatus] of [['decentralization', 'decentralization_s
     assert.equal((await onRequest(ctx({ store: kv({ [key]: new Error('x') }) }))).status, 500);
     assert.equal((await onRequest(ctx())).status, 500);
   });
+  test(`${file}: answers the CORS preflight`, async () => {
+    const { onRequest } = await mod(`api/${file}`);
+    const res = await onRequest(ctx({ method: 'OPTIONS', store: kv() }));
+    assert.equal(res.status, 204);
+    assert.equal(res.headers.get('Access-Control-Allow-Origin'), '*');
+    assert.match(res.headers.get('Access-Control-Allow-Methods'), /OPTIONS/);
+  });
 }
 
 // ---------- R2 histories ----------

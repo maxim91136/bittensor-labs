@@ -5,9 +5,14 @@
 export async function onRequest(context) {
   const cors = {
     'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, OPTIONS',
     'Content-Type': 'application/json',
     'Cache-Control': 'public, max-age=3600'  // 1 hour cache
   };
+
+  if (context.request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: cors });
+  }
 
   try {
     const KV = context.env?.METRICS_KV;
