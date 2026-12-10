@@ -103,7 +103,11 @@ def eintragen(neu_json, history):
 
 
 def main():
-    with urllib.request.urlopen(f"{API}/api/top_subnets_history", timeout=30) as r:
+    if not API.startswith("https://"):
+        print("API_BASE_URL muss mit https:// beginnen, nichts geholt")
+        return 1
+    # nosec B310: the address was checked to be https just above, so file: and custom schemes cannot get here
+    with urllib.request.urlopen(f"{API}/api/top_subnets_history", timeout=30) as r:  # nosec B310
         history = json.load(r).get("history")
     if not isinstance(history, list):
         print("keine Historie, nichts geschrieben")
