@@ -13,7 +13,7 @@ export class FakeElement {
   constructor(id = '') {
     this.id = id;
     this.textContent = '';
-    this.innerHTML = '';
+    this._html = '';
     this.className = '';
     this.value = '';
     this.title = '';
@@ -33,6 +33,8 @@ export class FakeElement {
       contains: c => classes.has(c)
     };
   }
+  get innerHTML() { return this._html; }
+  set innerHTML(v) { this._html = v; this.children = []; }
   setAttribute(k, v) { this.attrs[k] = String(v); }
   getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
   removeAttribute(k) { delete this.attrs[k]; }
