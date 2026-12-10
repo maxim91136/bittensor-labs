@@ -1,0 +1,10 @@
+# Ausnahmen für das Code-Audit (zizmor), jede mit Begründung.
+# artipacked: dl360.yml und weekly-review.yml schreiben ihr Ergebnis selbst ins Repo (git push auf main, bewusst ohne Pull Request)
+# und brauchen dafür die Zugangsdaten aus actions/checkout. Der Fund meint: Zugangsdaten könnten in hochgeladenen Artefakten landen.
+# Keiner dieser beiden Workflows lädt Artefakte hoch oder nutzt einen Cache, der Test tests/test_workflows.py hält das fest.
+# Alle übrigen Workflows setzen persist-credentials: false und stehen hier nicht.
+rules:
+  artipacked:
+    ignore:
+      - dl360.yml
+      - weekly-review.yml
