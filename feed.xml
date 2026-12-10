@@ -4,7 +4,14 @@
   <link href="https://bittensor-labs.com/feed.xml" rel="self"/>
   <link href="https://bittensor-labs.com/"/>
   <id>https://bittensor-labs.com/</id>
-  <updated>2026-12-07T00:00:00Z</updated>
+  <updated>2026-12-10T00:00:00Z</updated>
+  <entry>
+    <title>Short pages for every subnet</title>
+    <link href="https://bittensor-labs.com/subnet/"/>
+    <id>https://bittensor-labs.com/subnet/#2026-12-10-332490</id>
+    <updated>2026-12-10T00:00:00Z</updated>
+    <summary>Each subnet now has its own page at /subnet/&lt;number&gt; with rank, emission and the time of the data; the list is at /subnet/.</summary>
+  </entry>
   <entry>
     <title>v0.9.5: one grid, one rhythm</title>
     <link href="https://bittensor-labs.com/#whatsnew"/>
