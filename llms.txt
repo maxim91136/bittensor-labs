@@ -1,0 +1,30 @@
+# Bittensor-Labs
+
+> Open dashboard for the Bittensor network (TAO): price and charts, halving countdown, subnet rankings, validators, supply and network stats. Independent project, not affiliated with the Bittensor foundation or Opentensor. Data comes from free-tier public APIs and may be delayed. Not financial advice.
+
+Language: English (default), German via the language switch on the page.
+No account, no cookies, no tracking.
+
+## Pages
+
+- [Dashboard](https://bittensor-labs.com/): the whole terminal on one page (price chart, halving, subnet league, validators, supply, network data).
+- [What's new](https://bittensor-labs.com/#whatsnew): the last five changes, also as feed: https://bittensor-labs.com/feed.xml
+- [Changelog](https://github.com/maxim91136/bittensor-labs/blob/main/CHANGELOG.md): all versions with dates.
+- [Source code](https://github.com/maxim91136/bittensor-labs): public repository.
+
+## Data (public JSON, read only)
+
+- https://bittensor-labs.com/api/top_subnets
+- https://bittensor-labs.com/api/price_history
+- https://bittensor-labs.com/api/halving
+- https://bittensor-labs.com/api/network
+
+Each value shows the real time of its source, not the time it was served. If a number looks old, the source was old.
+
+## Citing
+
+Please name "Bittensor-Labs.com" and the date of the value. Numbers on the page are snapshots of live data and change.
+
+## Operator
+
+A project by Dreier Labs: https://dreierlabs.com

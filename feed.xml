@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Bittensor-Labs: What&#x27;s new</title>
+  <link href="https://bittensor-labs.com/feed.xml" rel="self"/>
+  <link href="https://bittensor-labs.com/"/>
+  <id>https://bittensor-labs.com/</id>
+  <updated>2026-12-07T00:00:00Z</updated>
+  <entry>
+    <title>v0.9.5: one grid, one rhythm</title>
+    <link href="https://bittensor-labs.com/#whatsnew"/>
+    <id>https://bittensor-labs.com/#whatsnew#2026-12-07-176262</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>Price chart stays open; everything below is a collapsible card, closed by default.</summary>
+  </entry>
+  <entry>
+    <title>v0.9.4: language switch EN / DE</title>
+    <link href="https://bittensor-labs.com/#whatsnew"/>
+    <id>https://bittensor-labs.com/#whatsnew#2026-12-07-390210</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>The header has a switch; German translates all visible texts and uses German date and number formats.</summary>
+  </entry>
+  <entry>
+    <title>v0.9.3: English text and one date format</title>
+    <link href="https://bittensor-labs.com/#whatsnew"/>
+    <id>https://bittensor-labs.com/#whatsnew#2026-12-07-832609</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>Info texts rewritten in plain English, one date and number format everywhere.</summary>
+  </entry>
+  <entry>
+    <title>v0.9.2: interface without emoji</title>
+    <link href="https://bittensor-labs.com/#whatsnew"/>
+    <id>https://bittensor-labs.com/#whatsnew#2026-12-07-647264</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>Filters, status markers and tooltips use line icons and colour dots instead of emoji.</summary>
+  </entry>
+  <entry>
+    <title>v0.9.1: one quiet header</title>
+    <link href="https://bittensor-labs.com/#whatsnew"/>
+    <id>https://bittensor-labs.com/#whatsnew#2026-12-07-374198</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>τ mark and name, section links, price as text; one row on phones, and the hero subnet count includes the root network.</summary>
+  </entry>
+</feed>

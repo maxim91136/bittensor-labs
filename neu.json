@@ -1,0 +1,36 @@
+{
+  "site": "https://bittensor-labs.com/",
+  "title": "Bittensor-Labs: What's new",
+  "entries": [
+    {
+      "date": "2026-12-07",
+      "title": "v0.9.5: one grid, one rhythm",
+      "text": "Price chart stays open; everything below is a collapsible card, closed by default.",
+      "link": "https://bittensor-labs.com/#whatsnew"
+    },
+    {
+      "date": "2026-12-07",
+      "title": "v0.9.4: language switch EN / DE",
+      "text": "The header has a switch; German translates all visible texts and uses German date and number formats.",
+      "link": "https://bittensor-labs.com/#whatsnew"
+    },
+    {
+      "date": "2026-12-07",
+      "title": "v0.9.3: English text and one date format",
+      "text": "Info texts rewritten in plain English, one date and number format everywhere.",
+      "link": "https://bittensor-labs.com/#whatsnew"
+    },
+    {
+      "date": "2026-12-07",
+      "title": "v0.9.2: interface without emoji",
+      "text": "Filters, status markers and tooltips use line icons and colour dots instead of emoji.",
+      "link": "https://bittensor-labs.com/#whatsnew"
+    },
+    {
+      "date": "2026-12-07",
+      "title": "v0.9.1: one quiet header",
+      "text": "τ mark and name, section links, price as text; one row on phones, and the hero subnet count includes the root network.",
+      "link": "https://bittensor-labs.com/#whatsnew"
+    }
+  ]
+}

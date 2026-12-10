@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+### Added
+- **llms.txt and JSON-LD** (WebSite, WebApplication, Organization) so assistants and search engines can name the site correctly.
+- **"What's new" block and Atom feed** `/feed.xml`, built from `neu.json` by `scripts/build_neu.py`; no tracking, nothing external.
+
 ## v0.9.5 (2026-12-07)
 ### Changed
 - **Layout**: one grid with one rhythm (spacing 8 · 13 · 21 · 34, Fibonacci steps close to the golden ratio). The price chart stays open; everything below it is a collapsible card, closed by default: "Overview" (emission, market conditions, network vitals, subnet league) in two columns, "Network data" in three. Collapsed cards share one height and alignment; an open card spans the full row. "Open all" per section.

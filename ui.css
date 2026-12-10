@@ -830,3 +830,11 @@ html main .dashboard-grid .dashboard-card, html main .cx-grid > * { justify-self
 html #marketConditionsCard > .market-header.fold-head { padding: 0 !important; align-items: center !important; }
 html #marketConditionsCard .ma-grid { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important; gap: var(--f1) !important; }
 html #marketConditionsCard .ma-grid > * { white-space: nowrap; }
+
+/* What's new: letzte Einträge aus neu.json (scripts/build_neu.py) */
+.whatsnew { max-width: 960px; margin: 34px auto 21px; padding: 0 16px; color: var(--r-muted); font-size: 14px; }
+.whatsnew h2 { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 8px; color: inherit; }
+.whatsnew ul { list-style: none; margin: 0 0 8px; padding: 0; }
+.whatsnew li { padding: 6px 0; border-top: 1px solid var(--r-border); overflow-wrap: anywhere; }
+.whatsnew time { opacity: .7; margin-right: 6px; font-variant-numeric: tabular-nums; }
+.whatsnew a { color: inherit; text-decoration: underline; }
