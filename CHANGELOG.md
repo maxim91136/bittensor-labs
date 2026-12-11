@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 ### Changed
+- **Card headers aligned**: every collapsed card has its title at the same left edge and vertically centred; long titles wrap to two lines instead of being cut, the Experimental badge is never clipped (Market Conditions, Miner Map, Subnet League, Decentralization).
 - **Halving track record** is a slim line below the hero (seal, headline, date) with the three proofs: Discord, Reddit prediction (41 min before) and Reddit result. The X link is gone because the profile no longer exists.
 ### Added
 - **Short page per subnet** `/subnet/<number>` and list `/subnet/`, rendered on the server from the stored data (rank, estimated daily emission, share, neurons, validators, rank a week ago, real data time; gaps read "no data"); `sitemap-subnets.xml`.
