@@ -213,6 +213,16 @@ const DICT = {
   '> dive deep with the documentary': '> tauch ein mit der Dokumentation',
   '▶ Load video from YouTube': '▶ Video von YouTube laden',
   'Course': 'Kurs',
+  'Network Dec Score': 'Netzwerk-Score',
+  'Wallet Score': 'Wallet-Score',
+  'Validator Score': 'Validator-Score',
+  'Subnet Score': 'Subnet-Score',
+  'Decentralization Score': 'Dezentralisierungs-Score',
+  'Decentralization Score 2.0': 'Dezentralisierungs-Score 2.0',
+  'Hybrid Score': 'Hybrid-Score',
+  'TDS (Technical)': 'TDS (technisch)',
+  'EDS (Economic)': 'EDS (wirtschaftlich)',
+  'Volume': 'Volumen',
   'Documentary': 'Dokumentation',
   'Now': 'Jetzt',
   'Yesterday': 'Gestern',
@@ -475,6 +485,55 @@ export function translate(text) {
   return germanFormats(out);
 }
 
+// ---------- charts (canvas text is not in the DOM) ----------
+const MONTH_DE = { Jan: 'Jan.', Feb: 'Feb.', Mar: 'März', Apr: 'Apr.', May: 'Mai', Jun: 'Juni', Jul: 'Juli', Aug: 'Aug.', Sep: 'Sept.', Oct: 'Okt.', Nov: 'Nov.', Dec: 'Dez.' };
+export function localizeChartLabel(label) {
+  if (typeof label !== 'string' || !label) return label;
+  let m = label.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return `${m[3]}.${m[2]}.`;
+  m = label.match(/^([A-Z][a-z]{2}) (\d{1,2})(?: (\d{2}:\d{2}))?$/);
+  if (m && MONTH_DE[m[1]]) return `${m[2]}. ${MONTH_DE[m[1]]}${m[3] ? ' ' + m[3] : ''}`;
+  return translate(label);
+}
+const chartPlugin = {
+  id: 'blI18n',
+  beforeUpdate(chart) {
+    const de = lang === 'de';
+    (chart.data?.datasets || []).forEach(ds => {
+      if (ds._blEn === undefined) ds._blEn = ds.label;
+      if (typeof ds._blEn === 'string') ds.label = de ? translate(ds._blEn) : ds._blEn;
+    });
+    const scales = chart.config?.options?.scales || {};
+    Object.values(scales).forEach(sc => {
+      if (!sc || typeof sc !== 'object') return;
+      if (sc.title && typeof sc.title.text === 'string') {
+        if (sc.title._blEn === undefined) sc.title._blEn = sc.title.text;
+        sc.title.text = de ? translate(sc.title._blEn) : sc.title._blEn;
+      }
+      if (!sc._blWrapped) {
+        const prev = sc.afterTickToLabelConversion;
+        sc.afterTickToLabelConversion = scale => {
+          if (typeof prev === 'function') prev(scale);
+          if (lang !== 'de') return;
+          scale.ticks.forEach(t => { t.label = Array.isArray(t.label) ? t.label.map(localizeChartLabel) : localizeChartLabel(t.label); });
+        };
+        sc._blWrapped = true;
+      }
+    });
+  }
+};
+function registerChartI18n() {
+  const C = window.Chart;
+  if (!C || C._blI18n) return;
+  try { C.register(chartPlugin); C._blI18n = true; } catch (e) { /* ignore */ }
+}
+function refreshCharts() {
+  registerChartI18n();
+  const C = window.Chart;
+  if (!C || !C.instances) return;
+  Object.values(C.instances).forEach(c => { try { c.update('none'); } catch (e) { /* ignore */ } });
+}
+
 // ---------- DOM application ----------
 let lang = 'en';
 const textOrig = new WeakMap();   // text node -> English original
@@ -562,6 +621,7 @@ export function setLanguage(next) {
     if (lang === 'de') walk(document.body); else restore();
   } finally { busy = false; }
   startObserver();
+  refreshCharts();
 }
 
 function buildSwitch() {
@@ -589,4 +649,6 @@ export function initI18n() {
   let saved = 'en';
   try { saved = localStorage.getItem(LANG_KEY) || 'en'; } catch (e) { /* ignore */ }
   setLanguage(saved);
+  registerChartI18n();
+  window.addEventListener('load', registerChartI18n, { once: true });
 }

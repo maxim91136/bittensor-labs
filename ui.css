@@ -954,7 +954,7 @@ html .film-embed.cx-learn { display: flex !important; flex-direction: column !im
 .cx-learn-note { font-size: 13px; line-height: 1.5; max-width: 520px; text-align: center; }
 
 /* Disclaimer: sources flow in an even grid on every width */
-html .data-sources-grid { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)) !important; gap: var(--f2) var(--f3) !important; }
+html .data-sources-grid { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)) !important; gap: var(--f2) var(--f3) !important; }
 html .data-sources-grid .source-item { grid-column: auto !important; grid-row: auto !important; min-width: 0; }
 html .data-sources-grid .source-item-wide { grid-column: 1 / -1 !important; }
 html .data-sources-grid .source-item a { overflow-wrap: anywhere; }
