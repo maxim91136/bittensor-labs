@@ -223,6 +223,7 @@ const DICT = {
   'TDS (Technical)': 'TDS (technisch)',
   'EDS (Economic)': 'EDS (wirtschaftlich)',
   'Volume': 'Volumen',
+  'TAO Price (USD)': 'TAO-Kurs (USD)',
   'Documentary': 'Dokumentation',
   'Now': 'Jetzt',
   'Yesterday': 'Gestern',

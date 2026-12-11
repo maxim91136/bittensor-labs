@@ -3,6 +3,8 @@
 All notable changes to this project will be documented in this file.
 
 ## Unreleased
+
+## v0.9.6 (2026-12-11)
 ### Fixed
 - **Emission card empty** when `/api/network` has no `emission_daily`: the hero headline and the emission stream now use the 7-day (or 30-day) average.
 - **Validator share** shows two decimals instead of eight.
