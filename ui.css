@@ -840,3 +840,36 @@ html #marketConditionsCard .ma-grid > * { white-space: nowrap; }
 .whatsnew a { color: inherit; text-decoration: underline; }
 html:not([lang="de"]) .whatsnew [lang="de"], html[lang="de"] .whatsnew [lang="en"] { display: none; }
 .cx-lede-2 { font-size: 14px; color: var(--r-text-3, var(--r-text-2)); }
+
+/* Track record banner: the halving prediction, visible but calm */
+.cx-proof { max-width: 1280px; margin: 0 auto; padding: 0 var(--r-gutter); box-sizing: border-box; }
+.cx-proof-inner {
+  display: flex; align-items: center; gap: 21px; flex-wrap: wrap;
+  padding: 21px 34px 21px 21px;
+  border: 1px solid var(--r-brand-border);
+  border-radius: var(--r-radius);
+  background: linear-gradient(100deg, var(--r-brand-dim), transparent 62%), var(--r-surface);
+}
+.cx-proof-seal {
+  flex: none; width: 55px; height: 55px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--r-brand); border: 1.5px solid var(--r-brand-border); background: var(--r-brand-dim);
+}
+.cx-proof-text { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.cx-proof-eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--r-brand); font-weight: 600; }
+.cx-proof-title { margin: 0; font-family: var(--r-head); font-size: clamp(20px, 2.6vw, 26px); font-weight: 500; line-height: 1.25; color: var(--r-text); }
+.cx-proof-sub { margin: 0; font-size: 14px; line-height: 1.5; color: var(--r-text-2); }
+.cx-proof-links { display: flex; gap: 13px; flex-wrap: wrap; }
+.cx-proof-btn {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 21px; box-sizing: border-box;
+  border: 1px solid var(--r-border-strong); border-radius: 999px;
+  font-size: 14px; font-weight: 600; color: var(--r-text); text-decoration: none; background: transparent;
+}
+.cx-proof-btn:hover { border-color: var(--r-brand); color: var(--r-brand); }
+.cx-proof-btn-main { background: var(--r-brand); border-color: var(--r-brand); color: #1a0f05; }
+.cx-proof-btn-main:hover { background: #fdba74; border-color: #fdba74; color: #1a0f05; }
+@media (max-width: 700px) {
+  .cx-proof-inner { padding: 21px; }
+  .cx-proof-links { width: 100%; }
+  .cx-proof-btn { flex: 1 1 auto; justify-content: center; }
+}

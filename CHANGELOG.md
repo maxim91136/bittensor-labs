@@ -3,6 +3,8 @@
 All notable changes to this project will be documented in this file.
 
 ## Unreleased
+### Changed
+- **Halving track record** is a full-width banner below the hero again (check seal, headline, date, buttons to the proof on X and the Reddit thread) instead of a one-line footnote.
 ### Added
 - **Short page per subnet** `/subnet/<number>` and list `/subnet/`, rendered on the server from the stored data (rank, estimated daily emission, share, neurons, validators, rank a week ago, real data time; gaps read "no data"); `sitemap-subnets.xml`.
 - **Weekly "Subnet moves" entry** in the What's new feed (workflow `weekly-review.yml`, Sundays; built from the history snapshots, skipped when there is no snapshot close to seven days).
