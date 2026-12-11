@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 ### Changed
-- **Halving track record** is a slim line below the hero (seal, headline, date, link to the Reddit proof) instead of a footnote; the X link is gone because the profile no longer exists.
+- **Halving track record** is a slim line below the hero (seal, headline, date) with the three proofs: Discord, Reddit prediction (41 min before) and Reddit result. The X link is gone because the profile no longer exists.
 ### Added
 - **Short page per subnet** `/subnet/<number>` and list `/subnet/`, rendered on the server from the stored data (rank, estimated daily emission, share, neurons, validators, rank a week ago, real data time; gaps read "no data"); `sitemap-subnets.xml`.
 - **Weekly "Subnet moves" entry** in the What's new feed (workflow `weekly-review.yml`, Sundays; built from the history snapshots, skipped when there is no snapshot close to seven days).

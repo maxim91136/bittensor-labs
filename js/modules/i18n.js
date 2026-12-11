@@ -21,10 +21,11 @@ const DICT = {
   'Next halving': 'Nächstes Halving',
   'Market cap': 'Marktkapitalisierung',
   'Validators': 'Validatoren',
-  'Proof': 'Beweis',
   'Last halving called to the minute': 'Letztes Halving auf die Minute vorhergesagt',
   'Dec 15, 2025, 13:31 UTC. Published in advance.': '15. Dez. 2025, 13:31 UTC. Vorab veröffentlicht.',
-  'See the proof on Reddit': 'Beweis auf Reddit ansehen',
+  'Proof': 'Beweis',
+  'Reddit: prediction': 'Reddit: Vorhersage',
+  'Reddit: result': 'Reddit: Ergebnis',
   'Node size = share of daily emission, orange = above 5%. The orange ring around τ is the way to the next halving.':
     'Knotengröße = Anteil an der täglichen Emission, orange = über 5 %. Der orange Ring um τ zeigt den Weg zum nächsten Halving.',
   'Follow the emission': 'Folge der Emission',
