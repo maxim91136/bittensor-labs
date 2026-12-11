@@ -3,7 +3,14 @@
 All notable changes to this project will be documented in this file.
 
 ## Unreleased
+
+## v0.9.6 (2026-12-11)
+### Fixed
+- **Emission card empty** when `/api/network` has no `emission_daily`: the hero headline and the emission stream now use the 7-day (or 30-day) average.
+- **Validator share** shows two decimals instead of eight.
 ### Changed
+- **Card interiors**: Fear & Greed as a plain gauge (value, scale, four past values); Tensor Law and the documentary as calm click-to-load panels without an empty 600 px box or overlapping text; Learn card without terminal styling; sources in the disclaimer in an even grid; vitals without icons on phones; newcomers table no longer overlaps.
+- **Charts follow the language switch**: axis dates and numbers, legends and axis titles in German when DE is on.
 - **Card headers aligned**: every collapsed card has its title at the same left edge and vertically centred; long titles wrap to two lines instead of being cut, the Experimental badge is never clipped (Market Conditions, Miner Map, Subnet League, Decentralization).
 - **Halving track record** is a slim line below the hero (seal, headline, date) with the three proofs: Discord, Reddit prediction (41 min before) and Reddit result. The X link is gone because the profile no longer exists.
 ### Added

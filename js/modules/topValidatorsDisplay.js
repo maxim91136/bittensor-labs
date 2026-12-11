@@ -52,7 +52,7 @@ export async function loadTopValidatorsDisplay(displayList) {
       const hotkey = v.hotkey;
       const name = v.name || `Validator ${rank}`;
       const stake = v.stake_formatted || '—';
-      const dominance = v.dominance != null ? `${v.dominance}%` : '—';
+      const dominance = v.dominance != null && isFinite(Number(v.dominance)) ? `${Number(v.dominance).toFixed(2)}%` : '—';
       const nominators = v.nominators != null ? v.nominators.toLocaleString('en-US') : '—';
 
       // Calculate rank change

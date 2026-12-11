@@ -176,7 +176,8 @@ async function updateHero() {
   const subs = subnetList(top);
   // network.subnets counts the root network (SN0) too; it gets no subnet emission
   const total = Number(net?.subnets) > 0 ? Number(net.subnets) - 1 : subs.length;
-  const daily = Number(net?.emission_daily) || 0;
+  // emission_daily can be empty; the 7-day and 30-day averages are the same quantity
+  const daily = [net?.emission_daily, net?.emission_7d, net?.emission_30d].map(Number).find(v => isFinite(v) && v > 0) || 0;
   const halving = net ? halvingProgress(net) : null;
 
   if (net) {

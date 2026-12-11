@@ -212,6 +212,37 @@ export async function updateFearAndGreed() {
     timelineTextEl.textContent = parts.join(' | ');
     timelineTextEl.setAttribute('title', tooltipParts.join(' | '));
   }
+
+  renderCleanFng(value, cur.value_classification, order_entries(entries));
+}
+
+function order_entries(entries) {
+  return ['Now', 'Yesterday', 'Week', 'Month'].filter(k => entries[k]).map(k => [k, entries[k]]);
+}
+
+// Plain gauge for the redesigned card: big value, label, scale bar, four past values
+function renderCleanFng(value, label, rows) {
+  const body = document.querySelector('#fngCard .fng-card-body');
+  if (!body) return;
+  let box = document.getElementById('cxFng');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'cxFng';
+    box.className = 'cx-fng';
+    body.prepend(box);
+  }
+  const ok = typeof value === 'number' && !isNaN(value);
+  const pct = ok ? Math.max(0, Math.min(100, value)) : 0;
+  const tone = v => (v < 25 ? 'xfear' : v < 45 ? 'fear' : v <= 55 ? 'neutral' : v <= 75 ? 'greed' : 'xgreed');
+  const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  box.innerHTML = `
+    <div class="cx-fng-top">
+      <span class="cx-fng-value cx-fng-${ok ? tone(pct) : 'neutral'}">${ok ? Math.round(pct) : '—'}</span>
+      <span class="cx-fng-label">${esc(label || '—')}</span>
+    </div>
+    <div class="cx-fng-scale" aria-hidden="true"><span class="cx-fng-marker" style="left:${pct}%"></span></div>
+    <div class="cx-fng-ticks" aria-hidden="true"><span>0</span><span>50</span><span>100</span></div>
+    <ul class="cx-fng-history">${rows.map(([k, e]) => `<li><span class="cx-fng-h-label">${k}</span><span class="cx-fng-h-val cx-fng-${tone(Number(e.value))}">${esc(e.value)}</span></li>`).join('')}</ul>`;
 }
 
 // Expose test function on window for console debugging
