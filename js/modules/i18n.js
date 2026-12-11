@@ -242,7 +242,6 @@ const DICT = {
   'Price Data': 'Kursdaten',
   'Source Code': 'Quellcode',
   'GitHub Repository': 'GitHub-Repository',
-  'My X Account': 'Mein X-Konto',
   'My Reddit': 'Mein Reddit',
   'My Discord': 'Mein Discord',
   'About': 'Über',
