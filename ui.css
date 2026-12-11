@@ -840,3 +840,33 @@ html #marketConditionsCard .ma-grid > * { white-space: nowrap; }
 .whatsnew a { color: inherit; text-decoration: underline; }
 html:not([lang="de"]) .whatsnew [lang="de"], html[lang="de"] .whatsnew [lang="en"] { display: none; }
 .cx-lede-2 { font-size: 14px; color: var(--r-text-3, var(--r-text-2)); }
+
+/* Track record: one slim line, visible but calm */
+.cx-proof { max-width: 1280px; margin: 0 auto; padding: 0 var(--r-gutter); box-sizing: border-box; }
+.cx-proof-inner {
+  display: flex; align-items: center; gap: 13px; flex-wrap: wrap;
+  padding: 8px 8px 8px 13px;
+  border: 1px solid var(--r-brand-border);
+  border-radius: 999px;
+  background: var(--r-brand-dim);
+}
+.cx-proof-seal {
+  flex: none; width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--r-brand); border: 1px solid var(--r-brand-border);
+}
+.cx-proof-text { flex: 1 1 260px; min-width: 0; margin: 0; font-size: 14px; line-height: 1.4; color: var(--r-text-2); }
+.cx-proof-text strong { color: var(--r-text); font-weight: 600; margin-right: 8px; }
+.cx-proof-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cx-proof-label { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--r-brand); font-weight: 600; margin-right: 2px; }
+.cx-proof-btn {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 13px; box-sizing: border-box;
+  border-radius: 999px; background: var(--r-brand); border: 1px solid var(--r-brand);
+  font-size: 13px; font-weight: 600; color: #1a0f05; text-decoration: none;
+}
+.cx-proof-btn:hover { background: #fdba74; border-color: #fdba74; }
+@media (max-width: 700px) {
+  .cx-proof-inner { border-radius: 16px; padding: 13px; }
+  .cx-proof-links { width: 100%; }
+  .cx-proof-btn { flex: 1 1 auto; justify-content: center; min-height: 40px; }
+}
