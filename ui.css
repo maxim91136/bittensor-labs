@@ -870,3 +870,32 @@ html:not([lang="de"]) .whatsnew [lang="de"], html[lang="de"] .whatsnew [lang="en
   .cx-proof-links { width: 100%; }
   .cx-proof-btn { flex: 1 1 auto; justify-content: center; min-height: 40px; }
 }
+
+/* Fold heads v2: one rule set for every card, phone-safe (long German titles, badges) */
+html body .fold-card:not(.is-open) { flex-direction: row !important; justify-content: flex-start !important; align-items: center !important; }
+html body .fold-card > .fold-head {
+  display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
+  align-items: center !important; justify-content: flex-start !important;
+  height: auto !important; min-height: 0 !important; width: 100% !important;
+  margin: 0 !important; padding: 0 !important; gap: var(--f2) !important;
+}
+html body .fold-card > .fold-head > h2,
+html body .fold-card > .fold-head > h3 {
+  flex: 1 1 auto !important; min-width: 0 !important; width: auto !important;
+  display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  white-space: normal !important; overflow: hidden !important; text-overflow: clip !important;
+  line-height: 1.25 !important; margin: 0 !important; padding: 0 !important; text-indent: 0 !important;
+  text-align: left !important;
+}
+html body .fold-card > .fold-head > h2::before, html body .fold-card > .fold-head > h3::before,
+html body .fold-card > .fold-head > h2::after, html body .fold-card > .fold-head > h3::after { content: none !important; display: none !important; }
+html body .fold-card > .fold-head .exp-badge {
+  display: inline-block !important; vertical-align: 2px; margin: 0 0 0 8px !important;
+  white-space: nowrap; line-height: 1.5 !important;
+}
+html body .fold-card:not(.is-open) > .fold-head > :not(h2):not(h3) { display: none !important; }
+html body .fold-card > .fold-head::after { flex: none !important; margin-left: auto !important; align-self: center !important; }
+@media (max-width: 560px) {
+  html body .fold-card > .fold-head > h2, html body .fold-card > .fold-head > h3 { font-size: 16px !important; }
+  html body .fold-card > .fold-head .exp-badge { font-size: 10px !important; padding: 1px 7px !important; }
+}
