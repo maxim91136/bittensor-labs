@@ -563,6 +563,7 @@ async function initDashboard() {
       function startLoad() {
         if (started) return;
         started = true;
+        embed.classList.add('is-started');
         if (loadBtn) loadBtn.style.display = 'none';
         frame.addEventListener('load', function() { loaded = true; });
         frame.src = frame.dataset.src || 'https://taotensorlaw.com';

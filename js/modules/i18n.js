@@ -212,6 +212,12 @@ const DICT = {
   '> Your journey begins here...': '> Deine Reise beginnt hier …',
   '> dive deep with the documentary': '> tauch ein mit der Dokumentation',
   '▶ Load video from YouTube': '▶ Video von YouTube laden',
+  'Course': 'Kurs',
+  'Documentary': 'Dokumentation',
+  'Now': 'Jetzt',
+  'Yesterday': 'Gestern',
+  'Week': 'Woche',
+  'Month': 'Monat',
   'The Incentive Layer – Bittensor Documentary.': 'The Incentive Layer – Bittensor-Dokumentation.',
   'Only after your click is a connection to YouTube (Google) made and your IP address transmitted.':
     'Erst nach deinem Klick wird eine Verbindung zu YouTube (Google) aufgebaut und deine IP-Adresse übertragen.',

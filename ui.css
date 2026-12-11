@@ -899,3 +899,81 @@ html body .fold-card > .fold-head::after { flex: none !important; margin-left: a
   html body .fold-card > .fold-head > h2, html body .fold-card > .fold-head > h3 { font-size: 16px !important; }
   html body .fold-card > .fold-head .exp-badge { font-size: 10px !important; padding: 1px 7px !important; }
 }
+
+/* ==========================================================================
+   Card interiors v1 (0.9.6): Fear & Greed, Tensor Law, Learn, Disclaimer,
+   vitals on phones, newcomers table, market notes
+   ========================================================================== */
+/* Fear & Greed: plain gauge instead of the spoon/barometer */
+html #fngCard .fng-side-status, html #fngCard .matrix-quote, html #fngCard .fng-spoon-bg,
+html #fngCard .fng-barometer, html #fngCard #fngTimelineText { display: none !important; }
+html #fngCard .fng-card-body { background: none !important; min-height: 0 !important; height: auto !important; padding: 0 !important; margin: 0 !important; display: block !important; border: 0 !important; box-shadow: none !important; }
+html #fngCard, html #fngCard.fng-red, html #fngCard.fng-yellow, html #fngCard.fng-green { box-shadow: none !important; }
+html #fngCard.is-open { border-color: var(--r-border) !important; }
+.cx-fng { display: flex; flex-direction: column; gap: var(--f2); }
+.cx-fng-top { display: flex; align-items: baseline; gap: var(--f2); }
+.cx-fng-value { font-family: var(--r-head); font-size: 55px; line-height: 1; font-weight: 500; font-variant-numeric: tabular-nums; }
+.cx-fng-label { font-size: 17px; color: var(--r-text); }
+.cx-fng-xfear { color: #f87171; } .cx-fng-fear { color: #fb923c; } .cx-fng-neutral { color: #facc15; } .cx-fng-greed { color: #a3e635; } .cx-fng-xgreed { color: #4ade80; }
+.cx-fng-scale { position: relative; height: 8px; margin-top: var(--f1); border-radius: 999px; background: linear-gradient(90deg, #f87171, #fb923c 28%, #facc15 50%, #a3e635 72%, #4ade80); }
+.cx-fng-marker { position: absolute; top: 50%; width: 18px; height: 18px; border-radius: 50%; background: var(--r-text); border: 3px solid var(--r-surface); transform: translate(-50%, -50%); box-sizing: border-box; }
+.cx-fng-ticks { display: flex; justify-content: space-between; font-size: 12px; color: var(--r-muted); font-variant-numeric: tabular-nums; }
+.cx-fng-history { list-style: none; margin: var(--f1) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--f1); }
+.cx-fng-history li { display: flex; flex-direction: column; gap: 2px; padding: var(--f1) var(--f2); border: 1px solid var(--r-border); border-radius: var(--r-radius-sm); background: var(--r-elevated); min-width: 0; }
+.cx-fng-h-label { font-size: 12px; color: var(--r-text-2); }
+.cx-fng-h-val { font-family: var(--r-mono); font-size: 17px; font-variant-numeric: tabular-nums; }
+
+/* Tensor Law: no empty 600px box and no overlay text before the click */
+html .taotensor-embed:not(.is-started) { height: auto !important; min-height: 0 !important; border: 0 !important; background: none !important; }
+html .taotensor-embed:not(.is-started) iframe,
+html .taotensor-embed:not(.is-started) .embed-overlay-mobile,
+html .taotensor-embed:not(.fallback-active) .embed-fallback { display: none !important; }
+html .taotensor-embed .taotensor-consent {
+  position: static !important; inset: auto !important; width: 100%;
+  align-items: flex-start !important; justify-content: center !important; text-align: left !important;
+  gap: var(--f1) !important; padding: var(--f3) !important; box-sizing: border-box;
+  border: 1px solid var(--r-border) !important; border-radius: var(--r-radius-sm) !important;
+  background: var(--r-elevated) !important; color: var(--r-text-2) !important; font-family: var(--r-sans) !important;
+}
+html .taotensor-embed .taotensor-consent:hover { border-color: var(--r-border-strong) !important; }
+html .taotensor-embed .taotensor-consent-title { color: var(--r-brand) !important; font-weight: 600; font-size: 15px !important; }
+html .taotensor-embed .taotensor-consent-note { font-size: 13px !important; color: var(--r-text-2) !important; max-width: 560px !important; }
+
+/* Learn more: two calm blocks instead of terminal text */
+html .film-embed.cx-learn { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: var(--f2); }
+.cx-learn-link { display: flex; flex-direction: column; gap: 3px; padding: var(--f3); border: 1px solid var(--r-border); border-radius: var(--r-radius-sm); background: var(--r-elevated); text-decoration: none !important; }
+.cx-learn-link:hover { border-color: var(--r-sky); }
+.cx-learn-kicker { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--r-brand); font-weight: 600; }
+.cx-learn > .cx-learn-kicker { margin-top: var(--f1); }
+.cx-learn-title { font-family: var(--r-head); font-size: 21px; font-weight: 500; color: var(--r-text); }
+.cx-learn-sub { font-size: 14px; color: var(--r-text-2); }
+.cx-learn-video, .cx-learn iframe { width: 100%; max-width: 720px; aspect-ratio: 16 / 9; box-sizing: border-box; }
+.cx-learn-video { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--f1); padding: var(--f3); border: 1px solid var(--r-border); border-radius: var(--r-radius-sm); background: var(--r-elevated); color: var(--r-text-2); cursor: pointer; font-family: var(--r-sans); }
+.cx-learn-video:hover { border-color: var(--r-border-strong); }
+.cx-learn-play { color: var(--r-brand); font-weight: 600; font-size: 15px; }
+.cx-learn-note { font-size: 13px; line-height: 1.5; max-width: 520px; text-align: center; }
+
+/* Disclaimer: sources flow in an even grid on every width */
+html .data-sources-grid { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)) !important; gap: var(--f2) var(--f3) !important; }
+html .data-sources-grid .source-item { grid-column: auto !important; grid-row: auto !important; min-width: 0; }
+html .data-sources-grid .source-item-wide { grid-column: 1 / -1 !important; }
+html .data-sources-grid .source-item a { overflow-wrap: anywhere; }
+
+/* Market conditions: notes as a calm panel */
+html #marketConditionsCard .market-phase-section { background: var(--r-elevated) !important; border: 1px solid var(--r-border) !important; border-left: 3px solid var(--r-brand) !important; border-radius: var(--r-radius-sm) !important; box-shadow: none !important; }
+
+/* Newcomers: 7d column never overlaps its neighbour */
+html #newcomersCard .newcomers-display-table { min-width: 420px; }
+html #newcomersCard .momentum-col, html #newcomersCard .pool-col, html #newcomersCard .mcap-col { width: auto !important; white-space: nowrap !important; overflow: visible !important; }
+
+/* Vitals on phones: no icons, labels may wrap, status pill in flow */
+@media (max-width: 560px) {
+  html #vitalsCard .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: var(--f1) !important; }
+  html #vitalsCard .stat-icon { display: none !important; }
+  html #vitalsCard .stat-card { padding: var(--f2) !important; min-height: 0 !important; }
+  html #vitalsCard .stat-content { padding: 0 !important; margin: 0 !important; align-items: flex-start !important; text-align: left !important; }
+  html #vitalsCard .stat-label { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; padding-right: 18px; }
+  html #vitalsCard #apiStatus { position: static !important; transform: none !important; margin: 0 !important; }
+  .cx-fng-history { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cx-fng-value { font-size: 44px; }
+}
