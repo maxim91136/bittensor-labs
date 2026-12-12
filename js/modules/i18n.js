@@ -278,7 +278,7 @@ const DICT = {
   "What's new": 'Was ist neu',
   'no account, no tracking': 'kein Konto, kein Tracking',
   'Feed (Atom)': 'Feed (Atom)',
-  'measuring blockchain decentralization': 'misst die Dezentralisierung von Blockchains',
+  'blockchain and network decentralization': 'Dezentralisierung von Blockchains und Netzen',
   'Bitcoin & Tor infrastructure concentration': 'Konzentration der Bitcoin- und Tor-Infrastruktur',
   'live 3D Bitcoin blockchain': 'Bitcoin-Blockchain live in 3D',
   'A project by': 'Ein Projekt von',
