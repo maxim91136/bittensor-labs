@@ -166,7 +166,7 @@ Props to **Doug from Taostats** for pioneering this methodology!
 
 See [docs/HALVING_ESTIMATES.md](docs/HALVING_ESTIMATES.md) for complete technical documentation.
 
-### 🧪 Decentralization Score 2.0 (RC30.37+)
+### 🧪 Dreier TAO Score 2.0 (RC30.37+, experimental)
 Experimental model separating **Technical** vs **Economic** decentralization:
 
 **Three Scores**:
@@ -207,7 +207,7 @@ Institutional-grade wealth distribution metrics:
 - Updated weekly from Taostats API
 - Transparent sample counts and timestamps
 
-### 🎯 Network Decentralization Score (RC30+)
+### 🎯 Dreier TAO Score: network decentralization (RC30+)
 First institutional-grade decentralization analysis for Bittensor:
 
 **Composite Score** (0-100):
@@ -377,7 +377,7 @@ For debugging in the client, set `window._debug = true` in the browser console t
 
 ## License
 
-MIT License
+Code: MIT ([`LICENSE`](LICENSE)). Method, texts and own data, including the Dreier TAO Score: CC BY 4.0, credit "Dreier TAO Score by Steve Dreier (Dreier Labs), bittensor-labs.com, CC BY 4.0". Details and exceptions in [`LIZENZ.md`](LIZENZ.md).
 
 ## Contact
 

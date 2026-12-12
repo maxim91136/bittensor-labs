@@ -26,6 +26,10 @@ Each value shows the real time of its source, not the time it was served. If a n
 
 Please name "Bittensor-Labs.com" and the date of the value. Numbers on the page are snapshots of live data and change.
 
+## Method and licence
+
+The network decentralization model on the page is the Dreier TAO Score (wallets 30 %, validators 30 %, subnets 40 %; version 2.0 experimental). Method, texts and own data are CC BY 4.0, credit "Dreier TAO Score by Steve Dreier (Dreier Labs), bittensor-labs.com, CC BY 4.0"; code is MIT. The names are not part of the licence.
+
 ## Operator
 
 A project by Dreier Labs: https://dreierlabs.com

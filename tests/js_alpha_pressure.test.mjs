@@ -138,7 +138,7 @@ test('alpha pressure: owner dump column wording and tooltip', run(async b => {
   await settle();
   c.btns.find(x => x.dataset.filter === 'dumpers').click();
   const html = c.list.innerHTML;
-  assert.match(html, /owner-aggressive" title="Owner Dump Score:\n• 90d: 95% \(30τ\)\n• 30d: 20% \(10τ\)\nTo CEX: 5τ\nExchanges: MEXC, Gate">95%<span class="owner-30d">\/20%<\/span>/);
+  assert.match(html, /owner-aggressive" title="Owner Sell Ratio:\n• 90d: 95% \(30τ\)\n• 30d: 20% \(10τ\)\nTo CEX: 5τ\nExchanges: MEXC, Gate">95%<span class="owner-30d">\/20%<\/span>/);
   assert.match(html, /owner-moderate/);
   c.btns.find(x => x.dataset.filter === 'selling').click();
   assert.match(c.list.innerHTML, /owner-healthy/);
