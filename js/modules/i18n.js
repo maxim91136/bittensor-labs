@@ -611,10 +611,10 @@ function startObserver() {
   observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
 }
 
-export function setLanguage(next) {
+export function setLanguage(next, remember = true) {
   lang = next === 'de' ? 'de' : 'en';
   document.documentElement.lang = lang;
-  try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* ignore */ }
+  if (remember) { try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* ignore */ } }
   document.querySelectorAll('.cx-lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   busy = true;
   try {
@@ -644,11 +644,21 @@ function buildSwitch() {
   if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(wrap, anchor);
 }
 
+/** 'de' if the browser lists German before English, otherwise 'en' (also for other languages). */
+export function browserLanguage(nav = typeof navigator !== 'undefined' ? navigator : {}) {
+  const list = (nav.languages && nav.languages.length ? nav.languages : [nav.language || '']).map(l => String(l).toLowerCase().slice(0, 2));
+  const first = list.find(l => l === 'de' || l === 'en');
+  return first === 'de' ? 'de' : 'en';
+}
+
 export function initI18n() {
   buildSwitch();
-  let saved = 'en';
-  try { saved = localStorage.getItem(LANG_KEY) || 'en'; } catch (e) { /* ignore */ }
-  setLanguage(saved);
+  // First visit: the browser's language (German if German comes before English, otherwise English).
+  // Only a click on the switch is remembered, so the browser keeps deciding until someone chooses.
+  let saved = null;
+  try { saved = localStorage.getItem(LANG_KEY); } catch (e) { /* ignore */ }
+  if (saved === 'de' || saved === 'en') setLanguage(saved);
+  else setLanguage(browserLanguage(), false);
   registerChartI18n();
   window.addEventListener('load', registerChartI18n, { once: true });
 }

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert';
 import { installBrowser, FakeElement } from './helpers/browser.mjs';
-import { translate, setLanguage, initI18n } from '../js/modules/i18n.js';
+import { translate, setLanguage, initI18n, browserLanguage } from '../js/modules/i18n.js';
 
 test('translate: exact dictionary strings, with surrounding whitespace kept', () => {
   assert.equal(translate('Network data'), 'Netzwerkdaten');
@@ -146,6 +146,35 @@ test('initI18n: without an anchor or with an existing switch nothing is inserted
   try {
     initI18n();
     p.b.document.querySelector = s => (s === '.cx-lang' ? {} : null);
+    initI18n();
+    assert.equal(document.documentElement.lang, 'en');
+  } finally { p.restore(); }
+});
+
+test('browserLanguage: German only if it comes before English', () => {
+  assert.equal(browserLanguage({ languages: ['de-DE', 'de', 'en'] }), 'de');
+  assert.equal(browserLanguage({ languages: ['en-US', 'de'] }), 'en');
+  assert.equal(browserLanguage({ languages: ['fr-FR', 'de-AT', 'en'] }), 'de');
+  assert.equal(browserLanguage({ languages: ['fr-FR'] }), 'en');
+  assert.equal(browserLanguage({ language: 'de-CH' }), 'de');
+  assert.equal(browserLanguage({}), 'en');
+});
+
+test('initI18n: first visit follows a German browser without storing anything', () => {
+  const p = pageWith([]);
+  try {
+    navigator.language = 'de-DE';
+    initI18n();
+    assert.equal(document.documentElement.lang, 'de');
+    assert.equal(localStorage.getItem('bl_lang'), null);
+  } finally { p.restore(); }
+});
+
+test('initI18n: a saved choice beats the browser', () => {
+  const p = pageWith([]);
+  try {
+    navigator.language = 'de-DE';
+    localStorage.setItem('bl_lang', 'en');
     initI18n();
     assert.equal(document.documentElement.lang, 'en');
   } finally { p.restore(); }
