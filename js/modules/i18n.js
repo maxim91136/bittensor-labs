@@ -4,7 +4,9 @@
 // texts by pattern rules, and dates and numbers get German formats.
 // Switching back restores the English originals. Unknown strings stay English.
 
-const LANG_KEY = 'bl_lang';
+// 'bl_lang' was written on every visit (always 'en' before the browser decided), so it says nothing
+// about a real choice; only clicks on the switch are stored, under a new key.
+const LANG_KEY = 'bl_lang_choice';
 const ATTRS = ['data-tooltip', 'title', 'aria-label', 'placeholder'];
 
 // ---------- exact strings (trimmed, whitespace collapsed) ----------

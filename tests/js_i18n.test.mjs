@@ -97,7 +97,7 @@ test('setLanguage: German rewrites text nodes and attributes, English restores t
   try {
     setLanguage('de');
     assert.equal(document.documentElement.lang, 'de');
-    assert.equal(localStorage.getItem('bl_lang'), 'de');
+    assert.equal(localStorage.getItem('bl_lang_choice'), 'de');
     assert.equal(nodes[0].textContent, 'Netzwerkdaten');
     assert.equal(nodes[1].textContent, 'Network data', 'skipped');
     assert.equal(nodes[2].textContent, 'Unknown words');
@@ -126,7 +126,7 @@ test('initI18n: builds the switch once next to the refresh indicator and starts 
     parent.insertBefore = (n, ref) => { parent.inserted = [n, ref]; };
     const anchor = p.b.el('refresh-indicator');
     anchor.parentElement = parent;
-    localStorage.setItem('bl_lang', 'de');
+    localStorage.setItem('bl_lang_choice', 'de');
     const buttons = [];
     p.b.document.querySelectorAll = sel => (sel === '.cx-lang button' ? buttons : []);
     initI18n();
@@ -166,7 +166,7 @@ test('initI18n: first visit follows a German browser without storing anything', 
     navigator.language = 'de-DE';
     initI18n();
     assert.equal(document.documentElement.lang, 'de');
-    assert.equal(localStorage.getItem('bl_lang'), null);
+    assert.equal(localStorage.getItem('bl_lang_choice'), null);
   } finally { p.restore(); }
 });
 
@@ -174,8 +174,18 @@ test('initI18n: a saved choice beats the browser', () => {
   const p = pageWith([]);
   try {
     navigator.language = 'de-DE';
-    localStorage.setItem('bl_lang', 'en');
+    localStorage.setItem('bl_lang_choice', 'en');
     initI18n();
     assert.equal(document.documentElement.lang, 'en');
+  } finally { p.restore(); }
+});
+
+test('initI18n: the old automatic value bl_lang no longer overrides a German browser', () => {
+  const p = pageWith([]);
+  try {
+    navigator.language = 'de-DE';
+    localStorage.setItem('bl_lang', 'en');
+    initI18n();
+    assert.equal(document.documentElement.lang, 'de');
   } finally { p.restore(); }
 });
