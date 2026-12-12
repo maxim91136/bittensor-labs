@@ -173,7 +173,7 @@ export function createDecentralizationExpChart(history, days = 30) {
           },
           title: {
             display: true,
-            text: 'Decentralization Score 2.0',
+            text: 'Dreier TAO Score 2.0',
             color: 'rgba(255, 255, 255, 0.7)',
             font: {
               family: "'JetBrains Mono', monospace",

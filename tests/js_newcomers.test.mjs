@@ -55,7 +55,7 @@ test('newcomers with 7-day data: rising ones scored (deep underdogs weigh 1.5x),
   assert.match(html, /<span class="momentum-badge rising">\+5<\/span>/);
   assert.match(html, /deep-underdog-row/);
   assert.match(html, /has-dump-warning/);
-  assert.match(html, /Owner Dump Score: 80% \(90d\)/);
+  assert.match(html, /Owner Sell Ratio: 80% \(90d\)/);
   assert.match(html, /newcomer-row blurred-row/, 'ranks below the first are hidden until unlocked');
   assert.match(html, /newcomersProOverlayBtn/);
   assert.match(html, /SN15<\/span> N15/);

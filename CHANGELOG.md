@@ -5,6 +5,9 @@ All notable changes to this project will be documented in this file.
 ## Unreleased
 
 ### Changed
+- **Dreier TAO Score**: the own network decentralization model (wallets, validators, subnets) and its experimental 2.0 version now carry the name Dreier TAO Score (German: Dreier-TAO-Score), so it is not confused with other decentralization scores. Formula and numbers unchanged.
+- **Owner Sell Ratio** replaces the label "Owner Dump Score" (same value: owner outflow / owner take); the Talent Scouting warning is now the "Underdog Trust Filter".
+- **Licences**: method, texts and own data under CC BY 4.0 (new `LIZENZ.md`), code stays MIT; copyright Steve Dreier (Dreier Labs).
 - Footer: NoSinglePoint is now the Networks section of NotSoDeFi, so the related-projects row links only to NotSoDeFi and SatoshisGrid.
 
 ## v0.9.6 (2026-12-11)
