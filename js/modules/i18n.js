@@ -282,7 +282,7 @@ const DICT = {
   'live 3D Bitcoin blockchain': 'Bitcoin-Blockchain live in 3D',
   'A project by': 'Ein Projekt von',
   'Built on': 'Gebaut auf',
-  'Dreier Labs 360 Seal ↗': 'Dreier Labs 360 Siegel ↗',
+  'Dreier 360 Seal ↗': 'Dreier Labs 360 Siegel ↗',
   // attributes
   'Toggle sound on/off': 'Ton an/aus',
   'Toggle dark/light mode': 'Hell/Dunkel umschalten',
@@ -319,7 +319,7 @@ const DICT = {
   'Subnet: a sub-network of Bittensor that works on one specific task': 'Subnet: ein Teilnetz von Bittensor, das eine bestimmte Aufgabe erledigt',
   'Halving: the number of new coins paid out per block is cut in half': 'Halving: die Zahl neuer Münzen pro Block wird halbiert',
   'Related projects': 'Verwandte Projekte',
-  'Dreier Labs 360 Seal: current result on dreierlabs.com': 'Dreier Labs 360 Siegel: aktuelles Ergebnis auf dreierlabs.com',
+  'Dreier 360 Seal: current result on dreierlabs.com': 'Dreier Labs 360 Siegel: aktuelles Ergebnis auf dreierlabs.com',
   'Back to top': 'Nach oben',
   'Jump to section': 'Zu Abschnitt springen',
   'Jump to section...': 'Zu Abschnitt springen …',
