@@ -45,6 +45,20 @@ class WeeklyTest(unittest.TestCase):
     def test_ruhige_woche_kein_eintrag(self):
         self.assertFalse(wr.eintragen({"entries": []}, [ALT, snap("2026-12-10T12:00:00+00:00", range(1, 16))]))
 
+    def test_eigener_user_agent(self):
+        # Cloudflare antwortet dem Standard-Kennsatz Python-urllib mit 403 (Lauf vom 14.12.2026)
+        import io, json
+        from unittest import mock
+        gesehen = {}
+
+        def fake(req, timeout):
+            gesehen["ua"] = req.get_header("User-agent")
+            return io.BytesIO(json.dumps({"history": None}).encode())
+
+        with mock.patch.object(wr.urllib.request, "urlopen", fake):
+            self.assertEqual(wr.main(), 0)
+        self.assertTrue(gesehen["ua"].startswith("bittensor-labs"))
+
 
 if __name__ == "__main__":
     unittest.main()
