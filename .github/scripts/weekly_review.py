@@ -17,6 +17,8 @@ SITE = "https://bittensor-labs.com/"
 TOP = 10
 MIN_MOVE = 3          # kleinere Rangsprünge sind Rauschen
 TOLERANCE = timedelta(hours=24)
+# Cloudflare blockt den Standard-Kennsatz "Python-urllib" mit 403, daher ein eigener
+UA = "bittensor-labs-weekly-review/1.0 (+https://bittensor-labs.com)"
 
 
 def _t(s):
@@ -107,7 +109,8 @@ def main():
         print("API_BASE_URL muss mit https:// beginnen, nichts geholt")
         return 1
     # nosec B310: the address was checked to be https just above, so file: and custom schemes cannot get here
-    with urllib.request.urlopen(f"{API}/api/top_subnets_history", timeout=30) as r:  # nosec B310
+    req = urllib.request.Request(f"{API}/api/top_subnets_history", headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=30) as r:  # nosec B310
         history = json.load(r).get("history")
     if not isinstance(history, list):
         print("keine Historie, nichts geschrieben")
