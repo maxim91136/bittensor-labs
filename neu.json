@@ -3,6 +3,14 @@
   "title": "Bittensor-Labs: What's new",
   "entries": [
     {
+      "date": "2026-12-14",
+      "title": "Subnet moves of the week",
+      "title_de": "Subnetz-Bewegungen der Woche",
+      "text": "SN130 Atlas rose 116 places to #18; SN124 Swarm fell 91 places to #134; new in the top 10: SN135; left the top 10: SN84.",
+      "text_de": "SN130 Atlas stieg um 116 Plätze auf #18; SN124 Swarm fiel um 91 Plätze auf #134; neu in den Top 10: SN135; aus den Top 10 gefallen: SN84.",
+      "link": "https://bittensor-labs.com/subnet/130"
+    },
+    {
       "date": "2026-12-10",
       "title": "Short pages for every subnet",
       "text": "Each subnet now has its own page at /subnet/<number> with rank, emission and the time of the data; the list is at /subnet/.",

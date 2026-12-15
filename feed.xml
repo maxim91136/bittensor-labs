@@ -4,7 +4,14 @@
   <link href="https://bittensor-labs.com/feed.xml" rel="self"/>
   <link href="https://bittensor-labs.com/"/>
   <id>https://bittensor-labs.com/</id>
-  <updated>2026-12-10T00:00:00Z</updated>
+  <updated>2026-12-14T00:00:00Z</updated>
+  <entry>
+    <title>Subnet moves of the week</title>
+    <link href="https://bittensor-labs.com/subnet/130"/>
+    <id>https://bittensor-labs.com/subnet/130#2026-12-14-376416</id>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <summary>SN130 Atlas rose 116 places to #18; SN124 Swarm fell 91 places to #134; new in the top 10: SN135; left the top 10: SN84.</summary>
+  </entry>
   <entry>
     <title>Short pages for every subnet</title>
     <link href="https://bittensor-labs.com/subnet/"/>
