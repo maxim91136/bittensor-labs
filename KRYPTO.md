@@ -18,7 +18,6 @@ Bewertung: AES-256 und SHA-256 gelten als quantenfest genug. RSA, ECDSA, Ed25519
 | `.github/workflows/*` (Secrets `CF_API_TOKEN`, `CF_WORKER_WRITE_TOKEN`) | Cloudflare API-Token als Bearer (Shared Secret) über TLS | KV schreiben, Worker-Endpunkt aufrufen | Token selbst ja; Transport (TLS) nein | hängt vom Anbieter ab |
 | `.github/workflows/*` (Secrets `TAOSTATS_API_KEY`, `CMC_API_TOKEN`) | API-Schlüssel (Shared Secret) über TLS | Daten bei taostats.io und CoinMarketCap abrufen | Schlüssel ja; Transport nein | hängt vom Anbieter ab |
 | `.github/workflows/*` (`GITHUB_TOKEN`) | Kurzlebiges GitHub-Token (GitHub Actions) | Repo lesen und schreiben im Lauf | Token ja; GitHub-Anbindung nutzt intern OIDC/TLS (klassisch) | hängt vom Anbieter ab (GitHub) |
-| `.github/scripts/backup-*-r2.py` (boto3, R2-Zugangsdaten) | AWS Signature V4 (HMAC-SHA-256) über TLS zum S3-kompatiblen R2-Endpunkt | Sicherungen in Cloudflare R2 | Signatur ja (HMAC-SHA-256); Transport nein | hängt vom Anbieter ab (Cloudflare) |
 | `.github/scripts/fetch_top_subnets.py`, `fetch_top_validators.py` (`ssl.create_default_context()`) | TLS mit Zertifikatsprüfung (Python `ssl`) | Abrufe von API-Anbietern | nein (TLS) | hängt von Python/OpenSSL und Anbietern ab; Prüfung bleibt an |
 | `.github/scripts/*.py` (`urllib`/`requests` zu `api.cloudflare.com`, `api.taostats.io`, `community-api.coinmetrics.io`, `api.coingecko.com`, `pro-api.coinmarketcap.com`, `api.dexscreener.com`, `api.alternative.me`, `api.github.com`) | TLS | Datenabrufe, KV-Schreiben | nein (TLS) | hängt von den Anbietern ab |
 | Browser: `connect-src` zu `entrypoint-finney.opentensor.ai` | TLS | Live-Daten im Browser | nein (TLS) | hängt von den Anbietern ab |
@@ -29,8 +28,8 @@ Bewertung: AES-256 und SHA-256 gelten als quantenfest genug. RSA, ECDSA, Ed25519
 
 ## Zusammenfassung
 
-- 17 Stellen aufgeführt (inklusive 2 ohne Kryptografie).
-- Nicht quantenfest ist alles, was über TLS läuft (Zertifikate und Schlüsselaustausch klassisch): 9 Stellen rein, dazu 4, bei denen nur der Transport betroffen ist (Secrets/Signatur selbst sind symmetrisch). Das liegt alles beim Anbieter (Cloudflare, GitHub, Datenanbieter); im Repo gibt es dafür nichts zu migrieren.
-- Quantenfest genug: SHA-256 in der CSP, die Shared Secrets und der HMAC-SHA-256 der R2-Signatur, jeweils für sich betrachtet.
+- 16 Stellen aufgeführt (inklusive 2 ohne Kryptografie).
+- Nicht quantenfest ist alles, was über TLS läuft (Zertifikate und Schlüsselaustausch klassisch): 9 Stellen rein, dazu 3, bei denen nur der Transport betroffen ist (die Secrets selbst sind symmetrisch). Das liegt alles beim Anbieter (Cloudflare, GitHub, Datenanbieter); im Repo gibt es dafür nichts zu migrieren.
+- Quantenfest genug: SHA-256 in der CSP und die Shared Secrets, jeweils für sich betrachtet.
 - Sofort zu beheben: nichts. Kein MD5, SHA-1, DES oder RC4 gefunden.
 - Beobachtung am Rand (kein Quantenthema): `WRITE_TOKEN` wird mit `!==` verglichen statt in konstanter Zeit. Das ist eine Änderung an Sicherheitslogik und damit ein Fall für den Projekt-Chat.

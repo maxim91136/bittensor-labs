@@ -10,6 +10,13 @@ All notable changes to this project will be documented in this file.
 - **Licences**: method, texts and own data under CC BY 4.0 (new `LIZENZ.md`), code stays MIT; copyright Steve Dreier (Dreier Labs).
 - Footer: NoSinglePoint is now the Networks section of NotSoDeFi, so the related-projects row links only to NotSoDeFi and SatoshisGrid.
 
+## v0.10.2 (2026-12-23)
+### Removed
+- Unused files: the logo package (the site only uses `assets/bittensor-logo.svg`), two old gauge images, one-off and superseded scripts, outdated operating notes and old screenshots.
+- Styles and functions no page uses any more. Nothing changes on the page.
+### Fixed
+- README and docs described backup jobs that no longer exist.
+
 ## v0.10.1 (2026-12-23)
 ### Changed
 - **Price sources**: Binance is gone from the site and the data jobs. TAO prices, candles and volume come from Taostats, the price between two runs from the wTAO/USDC pool on Uniswap, the euro rate from the ECB. The comparison lines for BTC, ETH and SOL use Coin Metrics Community Data (CC BY-NC 4.0).

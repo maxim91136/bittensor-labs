@@ -150,100 +150,12 @@ Visit the `docs/` directory for more details on using the network API and interp
 
 The site is delivered as a Cloudflare Pages project. Static files come from the repository root, the API endpoints from `functions/`. Data is written to Cloudflare KV by the scheduled GitHub Actions workflows in `.github/workflows/`.
 
-## Automated Backups — `issuance_history`
+## Data collection
 
-Brief: The repository runs a scheduled, opt-in job that collects the `issuance_history` value from Cloudflare Workers KV and stores a timestamped copy. This job runs every 6 hours and can optionally upload the snapshot to an R2 bucket.
+The scheduled workflows in `.github/workflows/` fetch the data and write it to Cloudflare KV; the schedule stands in each file. Required repository secrets: `CF_API_TOKEN`, `CF_ACCOUNT_ID`, `CF_METRICS_NAMESPACE_ID` (KV access) and the API keys of the sources.
 
-- What is backed up: the `issuance_history` KV value, written as `issuance_history-YYYYMMDDTHHMMSSZ.json`.
-- Schedule: every 6 hours (GitHub Actions cron). The workflow also supports manual runs via the Actions UI.
-- Upload: uploads to R2 are strictly opt-in. To enable uploading set `ENABLE_R2=true` and provide the following repository secrets (see below).
-
-Required repository secrets for backups
-- `CF_ACCOUNT_ID` — Cloudflare account id (used to read KV)
-- `CF_API_TOKEN` — Cloudflare API token with KV read rights
-- `CF_METRICS_NAMESPACE_ID` — KV namespace id where `issuance_history` lives
-
-Optional (for R2 uploads; only required if `ENABLE_R2=true`)
-- `ENABLE_R2` = `true` to enable uploads (string `true`)
-- `R2_ENDPOINT` — S3-compatible endpoint URL for your R2 account
-- `R2_BUCKET` — R2 bucket name
-- `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` — R2 access credentials
-- `R2_PREFIX` — optional path prefix for uploaded objects
-
-How to test (manual run)
-
-```bash
-# trigger a manual run
-gh workflow run backup-issuance-history-r2.yml --ref main
-
-# then stream logs
-gh run list --workflow backup-issuance-history-r2.yml --limit 5
-gh run view <run-id> --log
-```
-
-Behavior: If R2 secrets are not provided or `ENABLE_R2` is not `true`, the workflow will still fetch `issuance_history` and write a local timestamped file, but it will skip any upload.
-
-### Taostats (price & volume) history backup
-
-- Price and `volume_24h` snapshots are now collected into a separate `taostats_history` JSON and stored in Cloudflare Workers KV under the key `taostats_history`.
- - The `publish-taostats` workflow appends to `taostats_history.json` and writes it to KV on every run (defaults to every 10 minutes).
- - Note: The workflow now writes `taostats_history` directly to Cloudflare KV (PUT), so a dedicated write-appending Worker is optional; if you prefer server-side appends, you can deploy the `taostats_history` Worker and configure `CF_WORKER_URL` in secrets.
- - Note: The workflow will attempt to append via a deployed `taostats_history` Worker (preferred) if `CF_WORKER_URL` is set, otherwise it will fall back to direct KV PUT/merge. If you deploy the Worker and want server-side appends, set these repo secrets:
-	 - `CF_WORKER_URL` (e.g., https://bittensor-taostats.<xxx>.workers.dev)
-	 - `CF_WORKER_WRITE_TOKEN` (optional): The write token if configured in the Worker `HISTORY_WRITE_TOKEN`. If not provided, the workflow will POST without a token (Worker must allow unauthenticated writes).
-	 - `ALLOW_KV_PUT_FALLBACK` (optional): set to `true` to allow client-side PUT fallback if the Worker POST fails (default: false). If you want strict server-only appends, do not set this or set to `false`.
-- A new scheduled workflow `backup-taostats-r2` runs every 3 hours and will fetch `taostats_history` from KV and upload a timestamped copy to R2. To enable the R2 upload set `ENABLE_R2=true` and the R2 credentials mentioned above.
- - A new per-run archival step in the `publish-taostats` workflow optionally uploads a timestamped entry to R2 for each fetch (if `ENABLE_R2=true`), so as much history as possible is retained in R2 while keeping the recent history compact in KV. This ensures the terminal can display long-term history later even if KV has size limits.
- - (Previously) A daily consolidation job aggregated `taostats_entry-` files into daily files. Consolidation has now been removed.
-- The history file stores a compact array of entries: `{ _timestamp, price, volume_24h }`. The collector keeps a bounded number of entries (default 10,000) which can be adjusted with `HISTORY_MAX_ENTRIES` environment variable.
-
-### Cloudflare Worker & KV setup (if starting from scratch)
-
-If you don't have a Cloudflare Worker or KV namespace set up, follow these steps to create one and enable the `taostats_history` endpoint used by the workflows:
-
-1. Create a KV namespace (via the dashboard or Wrangler):
-
-	 Using Wrangler:
-	 ```bash
-	 wrangler login
-	 wrangler kv:namespace create "metrics_kv" --binding METRICS_KV
-	 ```
-
-	 Or via the API (requires `CF_API_TOKEN` and `CF_ACCOUNT_ID`):
-	 ```bash
-	 curl -s -X POST "https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/storage/kv/namespaces" \
-		 -H "Authorization: Bearer ${CF_API_TOKEN}" \
-		 -H "Content-Type: application/json" \
-		 --data '{"title":"metrics_kv"}'
-	 ```
-
-	 The response will include an `id` — set that as `CF_METRICS_NAMESPACE_ID` (or `CF_KV_NAMESPACE_ID`) in your repository secrets.
-
-2. Deploy or add a Worker to serve the `taostats_history` endpoint. A simple Worker can be implemented using the KV binding from step 1 and exposing this route:
-
-	 - GET `/api/taostats_history` -> return `TAO_STATS_KV.get("taostats_history")`
-	 - PUT `/api/taostats_history` -> `TAO_STATS_KV.put("taostats_history", body)` (if you want writes through a Worker)
-
-	 Bind the KV namespace in `wrangler.toml` or the dashboard for the Worker to use (avoid naming collision).
-
-3. Validate KV access & API setup (manual quick test):
-
-	 - Check account id is correct:
-		 ```bash
-		 curl -s -H "Authorization: Bearer ${CF_API_TOKEN}" "https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}" | jq .
-		 ```
-	 - Check KV namespace exists:
-		 ```bash
-		 curl -s -H "Authorization: Bearer ${CF_API_TOKEN}" "https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/storage/kv/namespaces/${CF_KV_NAMESPACE_ID}" | jq .
-		 ```
-		 If this returns `404` or `No route for that URI`, verify your `CF_ACCOUNT_ID` / `CF_KV_NAMESPACE_ID` are correct and that the `CF_API_TOKEN` was created under the same Cloudflare account.
-
-4. Set these as repository secrets: `CF_API_TOKEN`, `CF_ACCOUNT_ID`, `CF_METRICS_NAMESPACE_ID` (or `CF_KV_NAMESPACE_ID`). The workflows use those to write to KV.
-
-Notes:
- - If historical data is expected to be present in KV already, a merge strategy could be implemented (fetch and merge arrays) before overwriting the `taostats_history` key. Currently the `publish-taostats` workflow POSTs the latest entry to the Worker (worker appends server-side) and then downloads the merged history back. The workflow performs a pre/post GET check when `CF_WORKER_URL` is set, and will fail if the history count does not increase after the POST — this helps detect route/permission issues before any direct PUT would run.
- - If you are starting from scratch (no existing KV entries), the current workflow will create new `taostats_history` payloads and write them to the KV key on the first run.
-
+- `issuance_history`: total issuance over time, appended by `publish-network`, see [`docs/ISSUANCE_HISTORY_README.md`](docs/ISSUANCE_HISTORY_README.md).
+- `taostats_history`: compact entries `{ _timestamp, price, volume_24h }`, appended by `publish-taostats`; `HISTORY_MAX_ENTRIES` limits their number.
 
 ## Tests
 

@@ -326,11 +326,3 @@ function updateFavoritesCount(subnets) {
     }
   }
 }
-
-/**
- * Legacy function for backwards compatibility
- */
-export async function loadAlphaPressureDisplay(displayList, options = {}) {
-  if (!displayList) return;
-  initAlphaPressureCard();
-}

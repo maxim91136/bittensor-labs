@@ -241,13 +241,3 @@ export async function loadDecentralizationHistory(days = 30) {
     console.error('Failed to load decentralization history:', err);
   }
 }
-
-/**
- * Destroy chart instance
- */
-export function destroyDecentralizationChart() {
-  if (_chartInstance) {
-    _chartInstance.destroy();
-    _chartInstance = null;
-  }
-}

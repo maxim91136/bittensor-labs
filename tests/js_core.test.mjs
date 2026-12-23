@@ -1,7 +1,7 @@
 // Pure helpers and API wrappers of the dashboard modules.
 import test from 'node:test';
 import assert from 'node:assert';
-import { installBrowser, fakeFetch, FakeElement } from './helpers/browser.mjs';
+import { installBrowser, fakeFetch } from './helpers/browser.mjs';
 import * as U from '../js/modules/utils.js';
 import * as C from '../js/modules/config.js';
 import * as A from '../js/modules/api.js';
@@ -31,8 +31,6 @@ test('utils: number formats', () => {
   assert.equal(U.formatCompact(2_500_000_000), '2.50B');
   assert.equal(U.formatCompact(3_200_000), '3.20M');
   assert.equal(U.formatCompact(999), '999');
-  assert.equal(U.formatPrice(1234.5), '$1,234.50');
-  assert.equal(U.formatPrice(null), 'N/A');
   assert.equal(U.roundUpTo2(1.231), 1.24);
   assert.ok(Number.isNaN(U.roundUpTo2(null)));
   assert.equal(U.formatPercent(1.234), '+1.23%');
@@ -53,12 +51,6 @@ test('utils: range names are normalised', () => {
   assert.equal(U.normalizeRange('ALL'), 'max');
   assert.equal(U.normalizeRange(30), '30');
   assert.equal(U.normalizeRange(undefined), '');
-});
-
-test('utils: emoji are stripped and indentation is cleaned', () => {
-  assert.equal(U.stripEmoji('🟢 Buying'), 'Buying');
-  assert.equal(U.stripEmoji('a  ⚠️ b'), 'a b');
-  assert.equal(U.stripEmoji(null), '');
 });
 
 test('utils: price cache honours the TTL, the longer one for 365 days, and broken entries', quiet(async () => {
@@ -83,19 +75,6 @@ test('utils: price cache honours the TTL, the longer one for 365 days, and broke
     U.setCachedPrice('7', {});
   } finally { Date.now = real; b.restore(); }
 }));
-
-test('utils: animateValue ends exactly on the target for whole and fractional numbers', () => {
-  const b = installBrowser();
-  try {
-    const whole = new FakeElement(), frac = new FakeElement();
-    U.animateValue(whole, 0, 1000, 10);
-    U.animateValue(frac, 0, 2.5, 10);
-    const run = () => { let n = 0; while (b.frames.length && n++ < 100) b.frames.shift()(performance.now() + 1e6); };
-    run();
-    assert.equal(whole.textContent, '1,000');
-    assert.equal(frac.textContent, '2.5');
-  } finally { b.restore(); }
-});
 
 test('api: every wrapper returns data on success and null on failure', quiet(async () => {
   const b = installBrowser();

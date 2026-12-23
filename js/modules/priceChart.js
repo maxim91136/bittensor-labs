@@ -27,14 +27,6 @@ export function setChartConfig(config) {
 }
 
 /**
- * Get current chart configuration
- * @returns {Object} Current config
- */
-export function getChartConfig() {
-  return { ..._chartConfig };
-}
-
-/**
  * Check if chart refresh is in progress
  * @returns {boolean}
  */
