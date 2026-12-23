@@ -25,32 +25,38 @@ async function load(url, read) {
   try {
     const res = await fetch(url, { headers: { 'User-Agent': 'bittensor-labs' }, signal: globalThis.AbortSignal.timeout(8000) });
     if (!res.ok) console.warn(`live_price: ${new URL(url).hostname} answered ${res.status}`);
-    return res.ok ? await read(res) : { failed: res.status };
-  } catch (e) { return { failed: String(e) }; }
+    return res.ok ? await read(res) : null;
+  } catch { return null; }
 }
 
 export async function onRequestGet(context) {
   const cache = globalThis.caches?.default;
   const key = new Request('https://live-price.cache/v1');
+  const lastKey = new Request('https://live-price.cache/last');
   const hit = await cache?.match(key);
   if (hit) return hit;
 
-  const [dex, eur] = await Promise.all([
+  const [now, eur] = await Promise.all([
     load(DEX, async r => dexPrice(await r.json())),
     load(ECB, async r => ecbRate(await r.text()))
   ]);
+  // DexScreener reports the price at the time of the request. When it stays silent for a moment,
+  // the last answer counts for up to ten minutes, with its own time.
+  const fresh = now && { ...now, last_updated: new Date().toISOString() };
+  const dex = fresh ?? await (await cache?.match(lastKey))?.json() ?? null;
   const body = {
     price: dex?.price ?? null,
     change24h: dex?.change24h ?? null,
-    last_updated: dex ? new Date().toISOString() : null, // DexScreener reports the price at the time of the request
+    last_updated: dex?.last_updated ?? null,
     _source: 'DexScreener (wTAO)',
     usd_per_eur: eur?.rate ?? null,
-    eur_day: eur?.day ?? null, debug: dex
+    eur_day: eur?.day ?? null
   };
   const res = new Response(JSON.stringify(body), {
     status: dex || eur ? 200 : 502,
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60' }
   });
-  if (dex && eur) context.waitUntil(cache?.put(key, res.clone()));
+  if (cache && fresh) context.waitUntil(cache.put(lastKey, new Response(JSON.stringify(fresh), { headers: { 'Cache-Control': 'public, max-age=600' } })));
+  if (cache && fresh && eur) context.waitUntil(cache.put(key, res.clone()));
   return res;
 }

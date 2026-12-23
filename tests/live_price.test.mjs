@@ -20,6 +20,7 @@ test('ecbRate: rate and day, null for anything else', () => {
 
 test('live_price: one source may fail, both failing is an error', async () => {
   const real = globalThis.fetch;
+  delete globalThis.caches;
   const run = async (dex, ecb) => {
     globalThis.fetch = async url => { const v = String(url).includes('dexscreener') ? dex : ecb; if (!v) throw new Error('down'); return new Response(v); };
     const r = await onRequestGet({ waitUntil() {} });
@@ -32,5 +33,12 @@ test('live_price: one source may fail, both failing is an error', async () => {
     const [, only] = await run(null, XML);
     assert.deepEqual([only.price, only.last_updated, only.usd_per_eur], [null, null, 1.069]);
     assert.equal((await run(null, null))[0], 502);
-  } finally { globalThis.fetch = real; }
+    const store = new Map();
+    globalThis.caches = { default: { match: async k => store.get(k.url)?.clone(), put: async (k, v) => { store.set(k.url, v); } } };
+    const [, first] = await run(dex, XML);
+    assert.deepEqual((await run(null, null))[1], first, 'answered from the cache');
+    store.delete('https://live-price.cache/v1');
+    const [, last] = await run(null, XML);
+    assert.deepEqual([last.price, last.last_updated], [163.7, first.last_updated], 'the last price keeps its own time');
+  } finally { globalThis.fetch = real; delete globalThis.caches; }
 });
