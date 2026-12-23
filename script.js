@@ -52,7 +52,7 @@ import {
 import { updateNetworkStats } from './js/modules/networkStats.js';
 import { initBackToTop } from './js/modules/backToTop.js';
 import { initJumpNavigation } from './js/modules/jumpNavigation.js';
-import { initHeroNetwork } from './js/modules/heroNetwork.js';
+import { initHeroNetwork, showHeroPrice } from './js/modules/heroNetwork.js';
 import { initI18n } from './js/modules/i18n.js';
 import {
   initRefreshControls,
@@ -199,6 +199,7 @@ function updateTaoPrice(priceData) {
     onPriceUpdate: (price) => {
       lastPrice = price;
       tryUpdateMarketCapAndFDV();
+      showHeroPrice();
     }
   });
 }

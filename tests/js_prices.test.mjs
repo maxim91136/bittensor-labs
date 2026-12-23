@@ -31,6 +31,23 @@ test('fetchTaoPrice: Taostats next, with the 24h change from the aggregates as a
   assert.equal((await P.fetchTaoPrice()).change24h, 1);
 }));
 
+test('fetchTaoPrice: a stored price older than 15 minutes gives way to the live wTAO price', run(async () => {
+  const stored = at => ({ price: 310, circulating_supply: 9e6, volume_24h: 5, percent_change_24h: 1, last_updated: new Date(at).toISOString() });
+  const live = { price: 163.7, change24h: -2, last_updated: '2026-12-23T12:00:00Z', _source: 'DexScreener (wTAO)', usd_per_eur: 1.07 };
+  const table = { [BIN]: 403, '/api/taostats_aggregates': 404, '/api/live_price': live };
+  globalThis.fetch = fakeFetch({ ...table, '/api/taostats': stored(Date.now() - 60000) });
+  assert.equal((await P.fetchTaoPrice())._source, 'taostats');
+  globalThis.fetch = fakeFetch({ ...table, '/api/taostats': stored(Date.now() - 3600000) });
+  const p = await P.fetchTaoPrice();
+  assert.deepEqual([p._source, p.price, p.change24h, p.volume_24h], ['DexScreener (wTAO)', 163.7, -2, 5]);
+  globalThis.fetch = fakeFetch({ ...table, '/api/live_price': 502, '/api/taostats': stored(Date.now() - 3600000) });
+  assert.equal((await P.fetchTaoPrice()).price, 310, 'the stored price stays, with its own time');
+  globalThis.fetch = fakeFetch(table);
+  P.setEurUsdRate(null);
+  assert.equal(await P.fetchEurUsdRate(), 1.07);
+  P.setEurUsdRate(null);
+}));
+
 test('fetchTaoPrice: CoinGecko last, an error object when everything fails', run(async () => {
   globalThis.fetch = fakeFetch({ [BIN]: 503, '/api/taostats': 500, [`${CG}/simple/price`]: { bittensor: { usd: 290, usd_24h_change: 3 } } });
   const p = await P.fetchTaoPrice();

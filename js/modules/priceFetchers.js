@@ -6,6 +6,7 @@ import { normalizeRange, getCachedPrice, setCachedPrice } from './utils.js';
 import { fetchTaostats, fetchTaostatsAggregates, fetchT } from './api.js';
 
 // Module-level state
+const STORED_PRICE_MAX_AGE = 15 * 60 * 1000;
 let _eurUsdRate = null;
 
 /**
@@ -25,7 +26,8 @@ export function setEurUsdRate(rate) {
 }
 
 /**
- * Fetch current TAO price with fallback chain: Binance → Taostats → CoinGecko
+ * Fetch current TAO price with fallback chain: Binance → Taostats → CoinGecko.
+ * Taostats values are stored; once they are older than a quarter of an hour, the live wTAO price replaces them.
  * @returns {Promise<{price: number|null, change24h: number|null, volume_24h: number|null, last_updated: string|null, _source: string}>}
  */
 export async function fetchTaoPrice() {
@@ -61,6 +63,12 @@ export async function fetchTaoPrice() {
     }
   } catch (e) {
     // ignore
+  }
+
+  const age = Date.now() - Date.parse(taostats?.last_updated);
+  if (!(age < STORED_PRICE_MAX_AGE)) {
+    const live = await fetchLivePrice();
+    if (live?.price) return { ...live, volume_24h: taostats?.volume_24h ?? null };
   }
 
   if (taostats && taostats.price) {
@@ -385,8 +393,16 @@ export async function fetchSolPriceHistory(range = '7') {
   }
 }
 
+/** wTAO price (DexScreener) and the euro reference rate (ECB) from our own API; null if unavailable. */
+async function fetchLivePrice() {
+  try {
+    const res = await fetchT(`${API_BASE}/live_price`);
+    return res.ok ? await res.json() : null;
+  } catch { return null; }
+}
+
 /**
- * Fetch EUR/USD exchange rate from Binance (dollars per euro)
+ * Fetch EUR/USD exchange rate from Binance, else the reference rate of the ECB (dollars per euro)
  * @returns {Promise<number|null>}
  */
 export async function fetchEurUsdRate() {
@@ -402,6 +418,8 @@ export async function fetchEurUsdRate() {
   } catch (e) {
     if (window._debug) console.debug('EUR/USD rate fetch failed:', e);
   }
+  const live = await fetchLivePrice();
+  if (live?.usd_per_eur) return (_eurUsdRate = live.usd_per_eur);
   // No rate: prices stay in dollars and are labelled as such. The next call tries again.
   return null;
 }

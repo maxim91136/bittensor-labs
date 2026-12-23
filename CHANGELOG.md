@@ -19,6 +19,7 @@ All notable changes to this project will be documented in this file.
 - Subnet names in the dashboard tables lead to the profile.
 ### Fixed
 - Price chart, range Max: stayed empty while Binance refused the request; now shows the stored year instead.
+- TAO price while Binance refuses the request: a stored price older than 15 minutes is replaced by the live wTAO price of the deepest pool (DexScreener), marked as such. Euro prices use the ECB reference rate. The price tile and the header show the same number.
 
 ## v0.9.7 (2026-12-23)
 ### Fixed

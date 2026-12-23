@@ -237,7 +237,7 @@
 Line chart: Taostats (15-minute points for 1D and 3D, daily points from 7D).
 Candles and volume: Binance, with Taostats as backup.
 
-EUR: show prices in euros.
+EUR: show prices in euros (Binance, else the reference rate of the ECB).
 BTC / ETH / SOL: compare TAO with another coin, in % change.
 Candle and Vol work for TAO only, not in compare mode.">i</span>
     <div class="card-header">
@@ -1200,7 +1200,7 @@ EDS (economic): who owns the tokens. Higher = broader ownership.">i</span>
             <br><br>
             Primary data sources are on-chain values read from the protocol's API (via our `/api/network`). For price and supplementary supply metrics we use third-party providers (e.g., Taostats, Binance, CoinGecko) as fallbacks where necessary. Data may be delayed or limited by third-party rate limits or network conditions and should not be relied on for real-time trading.
               <br><br>
-              Fear & Greed Index and global market metrics are sourced from CoinMarketCap. wTAO DEX trading data (Uniswap, etc.) is provided by DexScreener.
+              Fear & Greed Index and global market metrics are sourced from CoinMarketCap. wTAO DEX trading data (Uniswap, etc.) is provided by DexScreener; its wTAO price stands in while Binance is unavailable and the stored price is older than 15 minutes.
             <br><br>
             This site is not financial, legal, or investment advice. Always verify critical information using authoritative sources and consult a professional before acting on any information found here.
             <br><br>
@@ -1213,7 +1213,7 @@ EDS (economic): who owns the tokens. Higher = broader ownership.">i</span>
         </div>
       </div>
       <p class="disclaimer-text coingecko-attribution">
-        This product uses the Bittensor SDK, Taostats, Binance, CoinGecko, CoinMarketCap and DexScreener APIs and is not endorsed, certified, or affiliated with those providers.
+        This product uses the Bittensor SDK, Taostats, Binance, CoinGecko, CoinMarketCap and DexScreener APIs and the euro reference rates of the European Central Bank and is not endorsed, certified, or affiliated with those providers.
       </p>
     </section>
   </div>

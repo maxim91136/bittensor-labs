@@ -105,7 +105,7 @@ For questions or feedback, please open an [Issue](https://github.com/maxim91136/
 
 This terminal is an independent, community-run project provided for informational purposes only and is not affiliated with, endorsed by, or certified by the Opentensor Foundation.
 
-### Data Sources (7 APIs)
+### Data Sources (8)
 
 | Source | Data Provided | Update Frequency |
 |--------|---------------|------------------|
@@ -115,7 +115,8 @@ This terminal is an independent, community-run project provided for informationa
 | **CoinGecko** | Fallback price data | On-demand |
 | **CoinMarketCap** | Fear & Greed Index (current), global metrics, BTC dominance | Hourly |
 | **Alternative.me** | Fear & Greed historical (yesterday, week, month) | Daily |
-| **DexScreener** | wTAO DEX pairs, liquidity, trading volume | Every 15 min |
+| **DexScreener** | wTAO DEX pairs, liquidity, trading volume; live wTAO price while Binance is unavailable | Every 15 min; price every minute |
+| **European Central Bank** | Euro reference rate while Binance is unavailable | Every working day |
 
 ### Legal
 
