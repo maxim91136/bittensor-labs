@@ -1,6 +1,7 @@
 """Second copy of the measured series, outside Cloudflare.
 
-The site keeps only the latest 670 or so readings per series (about four weeks); older ones drop out of the KV store.
+The site keeps only a limited number of readings in several series (rankings: the latest 672, about four months);
+older ones drop out of the KV store.
 Each run reads the public series and writes only the new readings into one new file:
     <folder>/YYYY-MM-DDTHHMM.json.gz    {"series": [reading, ...]}
 Existing files are never changed. The workflow keeps them as assets of a draft release per year.
