@@ -393,7 +393,7 @@ export async function fetchSolPriceHistory(range = '7') {
   }
 }
 
-/** wTAO price (DexScreener) and the euro reference rate (ECB) from our own API; null if unavailable. */
+/** wTAO price (Uniswap pool, from the chain) and the euro reference rate (ECB) from our own API; null if unavailable. */
 async function fetchLivePrice() {
   try {
     const res = await fetchT(`${API_BASE}/live_price`);

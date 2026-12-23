@@ -1,16 +1,24 @@
-// Stand-in price: deepest wTAO pool and the ECB rate, each allowed to fail on its own.
+// Stand-in price: the wTAO/USDC pool on Ethereum and the ECB rate, each allowed to fail on its own.
 import test from 'node:test';
 import assert from 'node:assert';
-import { onRequestGet, dexPrice, ecbRate } from '../functions/api/live_price.js';
+import { onRequestGet, poolPrice, dayChange, ecbRate } from '../functions/api/live_price.js';
 
-const WTAO = { address: '0x77e06c9eccf2e797fd462a92b6d7642ef85b0a44' };
-const pool = (priceUsd, usd, baseToken = WTAO) => ({ baseToken, priceUsd, liquidity: { usd }, priceChange: { h24: -2.1 } });
+const NOW = Date.parse('2026-12-23T12:00:00Z');
+const slot = price => '0x' + BigInt(Math.round(Math.sqrt(price / 1000) * 2 ** 96)).toString(16).padStart(64, '0') + '0'.repeat(384);
+const chain = price => [{ id: 2, result: { timestamp: '0x' + (NOW / 1000).toString(16) } }, { id: 1, result: slot(price) }];
 const XML = `<Cube time='2026-12-22'><Cube currency='USD' rate='1.0690'/><Cube currency='JPY' rate='160.1'/></Cube>`;
 
-test('dexPrice: deepest pool of wTAO; thin pools and other tokens do not count', () => {
-  assert.deepEqual(dexPrice({ pairs: [pool('150', 3e5), pool('163.7', 2e6), pool('1', 9e9, { address: '0x1' })] }), { price: 163.7, change24h: -2.1 });
-  assert.equal(dexPrice({ pairs: [pool('150', 1000)] }), null);
-  assert.equal(dexPrice(null), null);
+test('poolPrice: price and block time, null for errors', () => {
+  assert.deepEqual(poolPrice(chain(163.67)), { price: 163.67, time: NOW });
+  assert.equal(poolPrice([{ id: 1, error: {} }, chain(1)[0]]), null);
+  assert.equal(poolPrice([chain(1)[0], { id: 1, result: slot(0) }]), null);
+  assert.equal(poolPrice({ error: 'rate limit' }), null);
+});
+
+test('dayChange: against the value a day before, a gap stays a gap', () => {
+  assert.equal(dayChange(110, NOW, [[NOW - 86400000 + 60000, 100], [NOW - 1000, 5]]).toFixed(1), '10.0');
+  assert.equal(dayChange(110, NOW, [[NOW - 80000000, 100]]), null);
+  assert.equal(dayChange(110, NOW, undefined), null);
 });
 
 test('ecbRate: rate and day, null for anything else', () => {
@@ -18,27 +26,26 @@ test('ecbRate: rate and day, null for anything else', () => {
   assert.equal(ecbRate('<html>'), null);
 });
 
-test('live_price: one source may fail, both failing is an error', async () => {
+test('live_price: one source may fail, both failing is an error, a full answer is cached', async () => {
   const real = globalThis.fetch;
+  const warn = console.warn;
+  console.warn = () => {};
   delete globalThis.caches;
-  const run = async (dex, ecb) => {
-    globalThis.fetch = async url => { const v = String(url).includes('dexscreener') ? dex : ecb; if (!v) throw new Error('down'); return new Response(v); };
-    const r = await onRequestGet({ waitUntil() {} });
+  const run = async (node, ecb) => {
+    globalThis.fetch = async url => { const v = String(url).includes('publicnode') ? node : ecb; if (!v) throw new Error('down'); return v === 429 ? new Response('', { status: 429 }) : new Response(v); };
+    const r = await onRequestGet({ env: { METRICS_KV: { get: async () => ({ data: { 3: [[NOW - 86400000, 100]] } }) } }, waitUntil() {} });
     return [r.status, await r.json()];
   };
   try {
-    const dex = JSON.stringify({ pairs: [pool('163.7', 2e6)] });
-    const [ok, both] = await run(dex, XML);
-    assert.deepEqual([ok, both.price, both.usd_per_eur, both.eur_day], [200, 163.7, 1.069, '2026-12-22']);
-    const [, only] = await run(null, XML);
+    const node = JSON.stringify(chain(150));
+    const [ok, both] = await run(node, XML);
+    assert.deepEqual([ok, both.price, both.change24h, both.last_updated, both.usd_per_eur], [200, 150, 50, '2026-12-23T12:00:00.000Z', 1.069]);
+    const [, only] = await run(429, XML);
     assert.deepEqual([only.price, only.last_updated, only.usd_per_eur], [null, null, 1.069]);
     assert.equal((await run(null, null))[0], 502);
     const store = new Map();
     globalThis.caches = { default: { match: async k => store.get(k.url)?.clone(), put: async (k, v) => { store.set(k.url, v); } } };
-    const [, first] = await run(dex, XML);
-    assert.deepEqual((await run(null, null))[1], first, 'answered from the cache');
-    store.delete('https://live-price.cache/v1');
-    const [, last] = await run(null, XML);
-    assert.deepEqual([last.price, last.last_updated], [163.7, first.last_updated], 'the last price keeps its own time');
-  } finally { globalThis.fetch = real; delete globalThis.caches; }
+    await run(node, XML);
+    assert.deepEqual((await run(null, null))[1], both, 'answered from the cache');
+  } finally { globalThis.fetch = real; console.warn = warn; delete globalThis.caches; }
 });

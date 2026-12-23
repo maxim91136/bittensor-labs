@@ -1,7 +1,7 @@
 // The TAO price while the exchange feed is refused: read from the wTAO/USDC pool on Ethereum (Uniswap v3),
 // with the time of the block, and the euro reference rate of the ECB. Both free and without a key.
 const POOL = '0xf763Bb342eB3d23C02ccB86312422fe0c1c17E94'; // token0 wTAO (9 decimals), token1 USDC (6 decimals)
-const NODES = ['https://ethereum-rpc.publicnode.com', 'https://eth.drpc.org', 'https://1rpc.io/eth'];
+const NODE = 'https://ethereum-rpc.publicnode.com'; // free, no key; its terms allow showing the data to visitors
 const ECB = 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml';
 const SLOT0 = '0x3850c7bd';
 const DAY = 86400000;
@@ -30,29 +30,27 @@ export function ecbRate(xml) {
   return day && rate > 0 ? { rate, day } : null;
 }
 
+const dbg = [];
 async function load(url, read, init = {}) {
   try {
     const res = await fetch(url, { ...init, signal: globalThis.AbortSignal.timeout(5000) });
+    dbg.push(new URL(url).hostname + ' ' + res.status + ' ' + (res.ok ? '' : (await res.clone().text()).slice(0, 120)));
     if (!res.ok) console.warn(`live_price: ${new URL(url).hostname} answered ${res.status}`);
     return res.ok ? await read(res) : null;
-  } catch { return null; }
+  } catch (e) { dbg.push(String(e)); return null; }
 }
 
-async function fromChain() {
+function fromChain() {
   const body = JSON.stringify([
     { jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: POOL, data: SLOT0 }, 'latest'] },
     { jsonrpc: '2.0', id: 2, method: 'eth_getBlockByNumber', params: ['latest', false] }
   ]);
-  for (const node of NODES) {
-    const found = await load(node, async r => poolPrice(await r.json()), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
-    if (found) return { ...found, node };
-  }
-  return null;
+  return load(NODE, async r => { const t = await r.text(); dbg.push(t.length > 3000 ? 'long' : t.slice(0, 200)); return poolPrice(JSON.parse(t)); }, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
 }
 
 export async function onRequestGet(context) {
   const cache = globalThis.caches?.default;
-  const key = new Request('https://live-price.cache/v2');
+  const key = new Request('https://live-price.cache/dbg');
   const hit = await cache?.match(key);
   if (hit) return hit;
 
@@ -67,11 +65,11 @@ export async function onRequestGet(context) {
     last_updated: chain ? new Date(chain.time).toISOString() : null,
     _source: 'Uniswap (wTAO)',
     usd_per_eur: eur?.rate ?? null,
-    eur_day: eur?.day ?? null, debug: chain?.node
+    eur_day: eur?.day ?? null, dbg: dbg.splice(0)
   };
   const res = new Response(JSON.stringify(body), {
     status: chain || eur ? 200 : 502,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60' }
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=5' }
   });
   if (cache && chain && eur) context.waitUntil(cache.put(key, res.clone()));
   return res;
