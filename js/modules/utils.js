@@ -1,28 +1,6 @@
 // ===== Utility Functions (ES6 Module) =====
 import { PRICE_CACHE_TTL, PRICE_CACHE_TTL_MAX } from './config.js';
 
-export function animateValue(element, start, end, duration = 1000) {
-  const startTime = performance.now();
-  const isFloat = end % 1 !== 0;
-  function update(currentTime) {
-    const elapsed = currentTime - startTime;
-    const progress = Math.min(elapsed / duration, 1);
-    const easeProgress = 1 - Math.pow(1 - progress, 3);
-    const current = start + (end - start) * easeProgress;
-    if (isFloat) {
-      element.textContent = formatNumber(current);
-    } else {
-      element.textContent = formatFull(Math.round(current));
-    }
-    if (progress < 1) {
-      requestAnimationFrame(update);
-    } else {
-      element.textContent = isFloat ? formatNumber(end) : formatFull(end);
-    }
-  }
-  requestAnimationFrame(update);
-}
-
 export function formatNumber(num) {
   if (num >= 1000000) return (num / 1000000).toFixed(2) + 'M';
   if (num >= 1000) return (num / 1000).toFixed(2) + 'K';
@@ -46,11 +24,6 @@ export function formatCompact(num) {
   if (num >= 1_000_000_000) return (num / 1_000_000_000).toFixed(2) + 'B';
   if (num >= 1_000_000) return (num / 1_000_000).toFixed(2) + 'M';
   return num.toLocaleString('en-US');
-}
-
-export function formatPrice(price) {
-  if (price === null || price === undefined || Number.isNaN(Number(price))) return 'N/A';
-  return `$${Number(price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 // Round up to 2 decimal places (ceiling)
@@ -111,12 +84,4 @@ export function setCachedPrice(range, data) {
   } catch (error) {
     console.warn('⚠️  Could not cache price data:', error);
   }
-}
-
-// Remove emoji and pictographs from display text (the UI uses icons and colour, not emoji)
-export function stripEmoji(text) {
-  return String(text ?? '')
-    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{2B55}\u{2B06}\u{2B07}\u{FE0F}\u{200D}]/gu, '')
-    .replace(/^[ \t]+/gm, '')
-    .replace(/ {2,}/g, ' ');
 }

@@ -188,20 +188,17 @@ html .exp-badge {
 html .metric-value,
 html .metric-value-main,
 html .stat-value,
-html .hero-stat-value,
 html .percentile-value,
 html td {
   font-variant-numeric: tabular-nums;
 }
 html .metric-value,
 html .metric-value-main,
-html .stat-value,
-html .hero-stat-value {
+html .stat-value {
   font-family: var(--r-mono);
 }
 html .metric-label,
-html .stat-label,
-html .hero-stat-label {
+html .stat-label {
   color: var(--r-text-2) !important;
   letter-spacing: 0.02em;
 }
@@ -295,15 +292,13 @@ html .jump-nav-menu {
   border-radius: var(--r-radius) !important;
 }
 
-
 /* ==========================================================================
    Base
    ========================================================================== */
 html body { font-family: var(--r-sans); font-size: 15px; line-height: 1.55; }
 html .card-header h2,
 html .market-title,
-html .cx-section-title,
-html .cx-card-head h2 {
+html .cx-section-title {
   font-family: var(--r-head) !important;
   font-size: 19px !important;
   font-weight: 600 !important;
@@ -317,7 +312,7 @@ html a { color: var(--r-sky-soft); }
 
 /* Retired decoration from the old terminal look */
 #terminalBoot, #maxSupplyTerminal, #matrixGlitch, #snowfall, #nye-sparkles, #confetti, #rockets,
-.halving-pill, .pill-tap-hint, .jump-nav, .halving-hero-banner { display: none !important; }
+.halving-pill, .pill-tap-hint, .jump-nav { display: none !important; }
 
 /* ==========================================================================
    Header: logo · section links · price · controls
@@ -420,7 +415,6 @@ html .pill-currency-toggle { width: 26px !important; height: 26px !important; bo
 .cx-orange { color: var(--r-brand); }
 .cx-up { color: var(--r-green); }
 .cx-down { color: var(--r-red); }
-.cx-note { margin: 0; font-size: 13px; color: var(--r-muted); }
 .cx-hero-figure { flex: 1.3 1 420px; margin: 0; min-width: 0; }
 .cx-hero-figure figcaption { font-size: 12px; color: var(--r-muted); margin-top: 8px; }
 .cx-constellation { aspect-ratio: 640 / 520; width: 100%; }
@@ -453,13 +447,6 @@ html main.dashboard {
   flex-direction: column !important;
   gap: 20px !important;
 }
-.cx-card {
-  background: var(--r-surface);
-  border: 1px solid var(--r-border);
-  border-radius: var(--r-radius);
-  padding: var(--r-pad);
-}
-.cx-card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 12px; }
 .cx-card-meta { font-size: 13px; color: var(--r-text-2); }
 
 /* Emission flow */
@@ -486,9 +473,6 @@ html main.dashboard {
 }
 
 /* Price chart + market conditions side by side */
-.cx-row { display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch; }
-.cx-row > #priceChartCard { flex: 1.5 1 480px; min-width: 0; margin: 0 !important; }
-.cx-row > #marketConditionsCard { flex: 1 1 320px; min-width: 0; margin: 0 !important; }
 html #marketConditionsCard .market-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
 
 /* Network vitals (old stats grid) */
@@ -551,7 +535,6 @@ html main.dashboard *:not(svg):not(svg *),
 html .site-header *:not(svg):not(svg *) { font-family: var(--r-sans) !important; text-shadow: none !important; }
 html main.dashboard .card-header h2,
 html main.dashboard .market-title,
-html main.dashboard .cx-card-head h2,
 html main.dashboard .cx-section-title,
 html .site-header .logo-title { font-family: var(--r-head) !important; }
 html main.dashboard .metric-value,
@@ -707,7 +690,7 @@ html .giant-badge {
   font: 500 10px/1 var(--r-sans) !important; color: var(--r-brand) !important; border: 1px solid var(--r-brand-border);
   border-radius: 999px; padding: 2px 6px; margin-left: 6px; vertical-align: 1px; white-space: nowrap;
 }
-html .favorite-btn, html .fav-btn { color: #facc15 !important; }
+html .fav-btn { color: #facc15 !important; }
 #soundMusicNote .cx-ico { width: 16px; height: 16px; }
 
 /* Back to top: quiet round button */
@@ -725,7 +708,7 @@ html .cx-about p { max-width: 70ch; margin: 0 0 10px !important; line-height: 1.
 html .cx-about .cx-small { font-size: 13px !important; color: var(--r-muted) !important; }
 html .laien-cols { display: block !important; }
 /* tooltips: readable blocks with real line breaks */
-html .custom-tooltip, html .tooltip-box, html [class*="tooltip"][role="tooltip"] { white-space: pre-line; line-height: 1.5; max-width: min(360px, 90vw); font-family: var(--r-sans) !important; font-size: 13px !important; }
+html [class*="tooltip"][role="tooltip"] { white-space: pre-line; line-height: 1.5; max-width: min(360px, 90vw); font-family: var(--r-sans) !important; font-size: 13px !important; }
 html .modern-tooltip {
   background: var(--r-surface) !important; color: var(--r-text) !important;
   border: 1px solid var(--r-border-strong) !important; border-radius: 12px !important;
@@ -1040,7 +1023,6 @@ html body.light-bg .dashboard-card .mcap-col .mcap-usd { color: var(--r-text-2) 
 html body.light-bg #newcomersCard :is(.sn-id, td.rank-col, .pro-text), html body.light-bg #hybridScore { color: var(--lg-violet) !important; }
 html body.light-bg #newcomersCard :is(.momentum-badge.rising) { color: #14532d !important; }
 html body.light-bg #newcomersCard :is(.momentum-badge.falling) { color: #7f1d1d !important; }
-html body.light-bg #newcomersCard .prospect-row td[colspan] { color: var(--lg-orange) !important; }
 html body.light-bg .score-rating.good { color: #3f6212 !important; }
 html body.light-bg :is(.cx-fng-value, .cx-fng-h-val):is(.cx-fng-xfear, .cx-fng-fear) { color: var(--r-red) !important; }
 html body.light-bg :is(.cx-proof-label, .taotensor-consent-title, .cx-learn-kicker, .cx-learn-play, .site-footer strong, #dl360-marke span) { color: var(--lg-orange) !important; -webkit-text-fill-color: currentColor !important; }
