@@ -46,16 +46,16 @@ export async function fetchAgo(endpoint, ages, { peaks = false } = {}) {
   }
 }
 
-/** {id: rank} of one snapshot; null if there is no snapshot. */
+/** {id: rank} of one snapshot; null if there is no snapshot. Entries with the value 0 are only listed, not ranked. */
 export function rankMap(snapshot) {
   const list = snapshot?.entries;
   if (!Array.isArray(list) || !list.length) return null;
   const map = {};
-  list.forEach((e, i) => { map[String(e.id ?? e.netuid)] = Number(e.rank) || i + 1; });
+  list.forEach((e, i) => { if (e.value === undefined || Number(e.value) > 0) map[String(e.id ?? e.netuid)] = Number(e.rank) || i + 1; });
   return map;
 }
 
-/** Places gained since the snapshot (positive = up). undefined: no snapshot. null: was not in it (new). */
+/** Places gained since the snapshot (positive = up). undefined: no snapshot. null: had no rank in it (new). */
 export function rankDelta(map, id, rank) {
   if (!map) return undefined;
   const old = map[String(id)];

@@ -245,7 +245,7 @@ function renderTable(subnets, filter = 'all', expanded = false, timestamp = null
     const outflow30d = s.owner_outflow_30d_tao || 0;
     const outflow90d = s.owner_outflow_90d_tao || 0;
     const ownerTooltip = ownerDumpScore !== null
-      ? `Owner Sell Ratio:\n• 90d: ${Math.round(score90d)}% (${Math.round(outflow90d)}τ)\n• 30d: ${Math.round(score30d || 0)}% (${Math.round(outflow30d)}τ)\nTo CEX: ${s.owner_to_exchange_90d_tao || s.owner_to_exchange_tao || 0}τ${exchangesUsed.length ? '\nExchanges: ' + exchangesUsed.join(', ') : ''}`
+      ? `Owner Sell Ratio:\nEstimated at today's emission\n• 90d: ${Math.round(score90d)}% (${Math.round(outflow90d)}τ)\n• 30d: ${Math.round(score30d || 0)}% (${Math.round(outflow30d)}τ)\nTo CEX: ${s.owner_to_exchange_90d_tao || s.owner_to_exchange_tao || 0}τ${exchangesUsed.length ? '\nExchanges: ' + exchangesUsed.join(', ') : ''}`
       : 'Owner data not available';
 
     return `<tr data-netuid="${s.netuid}">

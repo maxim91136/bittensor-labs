@@ -91,8 +91,10 @@ export function identifyNewcomers({ subnets, alphaPrices, weekAgo, peaks, sales 
 
     const share = ((subnet.taostats_emission_share || 0) * 100).toFixed(2);
     const peakRank = peaks?.[netuid];
+    const ranked = Number(subnet.taostats_emission_share) > 0; // without emission the place is only the order of the list
     const entry = {
       rank,
+      ranked,
       netuid,
       name: subnet.subnet_name || subnet.taostats_name || `SN${netuid}`,
       share,
@@ -108,9 +110,9 @@ export function identifyNewcomers({ subnets, alphaPrices, weekAgo, peaks, sales 
       hasWarningDump: sold !== null && sold > DUMP_SCORE_THRESHOLDS.warning
     };
 
-    if (!oldRanks) prospects.push(entry);                       // no comparison yet: show as a watch list
+    if (!oldRanks) { if (ranked) prospects.push(entry); }       // no comparison yet: show as a watch list
     else if (entry.isFallenGiant) fallenAngels.push(entry);     // regardless of the last week
-    else if (entry.rank7dDelta >= NEWCOMER_CRITERIA.minRankImprovement) prospects.push(entry);
+    else if (ranked && entry.rank7dDelta >= NEWCOMER_CRITERIA.minRankImprovement) prospects.push(entry);
     else if (entry.rank7dDelta <= -NEWCOMER_CRITERIA.minRankImprovement) fallenAngels.push(entry);
   });
 
@@ -196,7 +198,7 @@ function renderNewcomers(displayList, prospects, fallenAngels, taoPrice, isColle
 
     // Owner sold between 70 and 100 % of the emission share: marked (above 100 % is left out)
     const dumpWarning = item.hasWarningDump
-      ? ` <span class="dump-warning" title="Owner sold ${Math.round(item.ownerDumpScore)}% of the 18% emission share (90 days)">!</span>`
+      ? ` <span class="dump-warning" title="Owner sold ${Math.round(item.ownerDumpScore)}% of the 18% emission share (90 days, estimated at today's emission)">!</span>`
       : '';
 
     html += `<tr class="${rowClass}${item.isDeepUnderdog ? ' deep-underdog-row' : ''}${item.hasWarningDump ? ' has-dump-warning' : ''}">
@@ -229,7 +231,9 @@ function renderNewcomers(displayList, prospects, fallenAngels, taoPrice, isColle
 
       // Fallen giants show total fall from peak, regular fallen angels show 7d momentum
       let momentumDisplay;
-      if (item.isFallenGiant && item.peakRank) {
+      if (!item.ranked) {
+        momentumDisplay = `<span class="momentum-badge falling"${item.peakRank ? ` title="Was rank #${item.peakRank}"` : ''}>no emission</span>`;
+      } else if (item.isFallenGiant && item.peakRank) {
         const totalFall = item.rank - item.peakRank;
         momentumDisplay = `<span class="momentum-badge fallen-giant" title="Was rank #${item.peakRank}">↓${totalFall}</span>`;
       } else {
@@ -247,7 +251,7 @@ function renderNewcomers(displayList, prospects, fallenAngels, taoPrice, isColle
       const trendTooltip = trend ? `${item.emissionHealth?.label || ''} (${trendDelta} points vs 7d ago)` : (item.emissionHealth?.label || '');
 
       html += `<tr class="${rowClass}${giantClass}">
-        <td class="rank-col">${item.rank}</td>
+        <td class="rank-col">${item.ranked ? item.rank : '–'}</td>
         <td class="subnet-col"><span class="sn-id">SN${item.netuid}</span> ${esc(item.name)}${item.isFallenGiant ? ' <span class="giant-badge" title="Former Top 10">ex-top 10</span>' : ''}</td>
         <td class="share-col ${healthClass}"><span class="health-icon" title="${trendTooltip}">${healthIcon}${trendArrow}</span>${item.share}%</td>
         <td class="momentum-col">${momentumDisplay}</td>

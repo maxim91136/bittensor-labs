@@ -1066,3 +1066,4 @@ html body.light-bg .site-header .price-pill.light-bg:is(.price-up, .price-down, 
 html body.light-bg .site-header .price-pill::before, html body.light-bg .site-header .price-pill::after { display: none !important; }
 html body.light-bg .site-header .whitepaper-btn.light-bg { border: 0 !important; color: var(--r-text-2) !important; }
 html body.light-bg .site-header .whitepaper-btn svg, html body.light-bg .site-header .whitepaper-btn svg * { fill: currentColor !important; }
+.history-note { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--r-text-2); }
