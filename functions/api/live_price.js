@@ -1,4 +1,4 @@
-// The TAO price while the exchange feed is refused: read from the wTAO/USDC pool on Ethereum (Uniswap v3),
+// The TAO price between two runs of the stored Taostats data: read from the wTAO/USDC pool on Ethereum (Uniswap v3),
 // with the time of the block, and the euro reference rate of the ECB. Both free and without a key.
 const POOL = '0xf763Bb342eB3d23C02ccB86312422fe0c1c17E94'; // token0 wTAO (9 decimals), token1 USDC (6 decimals)
 const NODE = 'https://ethereum-rpc.publicnode.com'; // free, no key; its terms allow showing the data to visitors

@@ -17,7 +17,7 @@ export async function onRequest(context) {
   }
 
   try {
-    // Get range parameter (7, 30, 60, 90, 365)
+    // Get range parameter (1, 3, 7, 30, 60, 90, 365, max)
     const url = new URL(context.request.url);
     const range = url.searchParams.get('range') || '7';
     
@@ -47,7 +47,7 @@ export async function onRequest(context) {
       if (!series?.length) {
         return new Response(JSON.stringify({ error: `No ${coin} data for range ${range}` }), { status: 404, headers: cors });
       }
-      return new Response(JSON.stringify({ prices: series, _source: 'binance', _timestamp: data._timestamp, range, coin }), { status: 200, headers: cors });
+      return new Response(JSON.stringify({ prices: series, _source: 'coinmetrics', _timestamp: data._timestamp, range, coin }), { status: 200, headers: cors });
     }
 
     // Return specific timeframe
@@ -67,7 +67,7 @@ export async function onRequest(context) {
     const candles = url.searchParams.get('ohlcv') === '1' ? data.ohlcv?.[range] : null;
     if (candles?.length) {
       return new Response(JSON.stringify({
-        prices: rangeData,
+        prices: candles.map(c => [c.x, c.c]), // same points as the candles, so that volume bars sit under their price
         ohlcv: candles.map(c => ({ x: c.x, o: c.o, h: c.h, l: c.l, c: c.c })),
         volume: candles.map(c => ({ x: c.x, y: c.v })),
         _source: data._source || 'taostats',

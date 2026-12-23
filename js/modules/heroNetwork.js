@@ -172,7 +172,8 @@ export function showHeroPrice() {
   const ts = heroStats, live = window._lastPriceData?.price ? window._lastPriceData : null;
   const price = Number(live?.price ?? ts?.price);
   if (!(price > 0)) return;
-  setText('cx-price', '$' + fmt(price, 2));
+  // Dollars or euros, as chosen in the chart: the header has already written it
+  setText('cx-price', live && document.getElementById('taoPrice')?.textContent || '$' + fmt(price, 2));
   const ch = document.getElementById('cx-change');
   if (ch) {
     const c24 = Number(live?.change24h ?? ts?.percent_change_24h ?? ts?.price_change_24h ?? NaN), c7 = Number(ts?.percent_change_7d ?? ts?.price_change_7d ?? NaN);

@@ -156,6 +156,8 @@ function loadInitialPriceChart() {
     } catch (e) {
       console.error('loadInitialPriceChart failed:', e);
       _initialChartPromise = null;
+    } finally {
+      document.getElementById('priceChartCard')?.classList.remove('loading');
     }
   })();
   return _initialChartPromise;
@@ -312,7 +314,7 @@ async function updateApiStatus(networkData, taostats, taoPrice) {
     }
 
     // Update badge based on overallStatus
-    // Critical APIs (SDK, Taostats, Binance, CMC) → error = red
+    // Critical APIs (SDK, Taostats, TAO price, CMC) → error = red
     // Non-critical (DexScreener, Alternative.me) → error = yellow warning
     // All OK (CoinGecko PARTIAL is fine) → green
     const colorMap = { ok: '#22c55e', warning: '#eab308', error: '#ef4444' };
@@ -393,7 +395,7 @@ async function refreshDashboard() {
   }
 
   // Update Volume Signal (Ampelsystem)
-  // Prefer Binance (taoPrice) for real-time 24h change, fallback to Taostats
+  // 24h change of the shown price, else Taostats
   const priceChange24h = taoPrice?.change24h ?? taostats?.percent_change_24h ?? null;
   if (taostats?.volume_24h) {
     updateVolumeSignal(taostats.volume_24h, priceChange24h, lastPrice);
@@ -599,7 +601,7 @@ async function initDashboard() {
   }
 
   // Initial Volume Signal (Ampelsystem) update
-  // Prefer Binance (taoPrice) for real-time 24h change, fallback to Taostats
+  // 24h change of the shown price, else Taostats
   const initPriceChange24h = taoPrice?.change24h ?? taostats?.percent_change_24h ?? null;
   if (taostats?.volume_24h) {
     updateVolumeSignal(taostats.volume_24h, initPriceChange24h, lastPrice);

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Fetch TAO price history from Taostats API for chart display.
-Stores multiple timeframes: 7d, 30d, 60d, 90d, 365d
+Stores 1 day to the whole stored history (max), and BTC, ETH and SOL from Coin Metrics for comparison.
 """
 
 import os
@@ -16,45 +16,41 @@ TAOSTATS_API_KEY = os.getenv("TAOSTATS_API_KEY")
 TAOSTATS_OHLC_URL = "https://api.taostats.io/v1/price/ohlc"
 # History endpoint for detailed data
 TAOSTATS_HISTORY_URL = "https://api.taostats.io/v1/price/history"
-# Fallback when Taostats refuses (e.g. 410 Gone): public market-data mirror of Binance, no key needed
-BINANCE_KLINES_URL = "https://data-api.binance.vision/api/v3/klines"
+# BTC, ETH and SOL for the comparison lines: Coin Metrics Community Data (CC BY-NC 4.0), no key needed
+COINMETRICS_URL = "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics"
+HISTORY_DAYS = 1000
+DAY_MS = 86_400_000
 
 
-def fetch_price_history_binance(days: int):
-    """Fallback: TAOUSDT klines from Binance. Hourly for <= 3 days, daily otherwise.
-    Returns [[timestamp_ms, close_price], ...] ascending, same shape as the Taostats functions."""
-    interval = "1h" if days <= 3 else "1d"
-    limit = days * 24 if days <= 3 else days
+def fetch_coinmetrics(coin: str, metric: str, frequency: str):
+    """[[timestamp_ms, price], ...] ascending; empty when the source does not answer."""
     try:
-        resp = requests.get(BINANCE_KLINES_URL, params={"symbol": "TAOUSDT", "interval": interval, "limit": min(limit, 1000)}, timeout=30)
+        resp = requests.get(COINMETRICS_URL, params={"assets": coin, "metrics": metric, "frequency": frequency,
+                                                     "page_size": HISTORY_DAYS, "paging_from": "end"}, timeout=30)
         resp.raise_for_status()
-        klines = resp.json()
-        chart_data = [[int(k[0]), float(k[4])] for k in klines]
-        chart_data.sort(key=lambda x: x[0])
-        print(f"✅ Binance fallback: {len(chart_data)} points for {days}d", file=sys.stderr)
-        return chart_data or None
+        rows = [(r["time"][:19], r.get(metric)) for r in resp.json().get("data") or []]
+        return sorted([int(datetime.fromisoformat(t + "+00:00").timestamp() * 1000), float(v)] for t, v in rows if v)
     except Exception as e:
-        print(f"❌ Binance fallback failed for {days}d: {e}", file=sys.stderr)
-        return None
+        print(f"⚠️ compare {coin} {metric}: {e}", file=sys.stderr)
+        return []
 
 
-CANDLES = {}
+def fetch_compare(coin: str, timeframes: dict):
+    """All ranges of a comparison coin: hourly up to 7 days, daily closes beyond.
+    A daily value carries the start of its day, like the daily candles of TAO; the running day gets the latest hourly value."""
+    hourly = fetch_coinmetrics(coin, "ReferenceRateUSD", "1h")
+    daily = fetch_coinmetrics(coin, "PriceUSD", "1d")
+    if hourly and daily:
+        today = hourly[-1][0] - hourly[-1][0] % DAY_MS
+        if today - daily[-1][0] == DAY_MS:
+            daily.append([today, hourly[-1][1]])
+    out = {key: last_days(hourly if days <= 7 else daily, days) for key, days in timeframes.items()}
+    return {key: series for key, series in out.items() if series}
 
 
-def fetch_compare_series(symbol: str, days: int):
-    """Close prices of a comparison coin (BTC/ETH/SOL vs USDT) from Binance public klines."""
-    interval = "1h" if days <= 7 else "1d"
-    limit = days * 24 if days <= 7 else days
-    for base in ("https://data-api.binance.vision/api/v3/klines", "https://api.binance.com/api/v3/klines"):
-        try:
-            resp = requests.get(base, params={"symbol": symbol, "interval": interval, "limit": min(limit, 1000)}, timeout=30)
-            resp.raise_for_status()
-            rows = resp.json()
-            if rows:
-                return [[int(k[0]), float(k[4])] for k in rows]
-        except Exception as e:
-            print(f"⚠️ compare {symbol} {days}d via {base}: {e}", file=sys.stderr)
-    return None
+def last_days(series, days: int):
+    """The part of a series that reaches back `days` days from its last point."""
+    return [p for p in series if p[0] >= series[-1][0] - days * DAY_MS]
 
 
 def _candle(item):
@@ -91,75 +87,6 @@ def fetch_candles(days: int, period: str):
     out = sorted((c for c in map(_candle, rows) if c), key=lambda c: c["x"])
     print(f"✅ Fetched {len(out)} {period} candles for {days}d", file=sys.stderr)
     return out or None
-
-
-def fetch_price_history_ohlc(days: int):
-    """Fetch price history using OHLC endpoint (daily candles)."""
-    if not TAOSTATS_API_KEY:
-        print("❌ TAOSTATS_API_KEY not set", file=sys.stderr)
-        return None
-    
-    headers = {
-        "accept": "application/json",
-        "Authorization": TAOSTATS_API_KEY
-    }
-    
-    # Calculate timestamp range
-    now = datetime.now(timezone.utc)
-    start_ts = int((now - timedelta(days=days)).timestamp())
-    end_ts = int(now.timestamp())
-    
-    all_data = []
-    page = 1
-    
-    try:
-        while True:
-            url = f"{TAOSTATS_OHLC_URL}?asset=tao&period=1d&timestamp_start={start_ts}&timestamp_end={end_ts}&limit=200&page={page}"
-            resp = requests.get(url, headers=headers, timeout=30)
-            resp.raise_for_status()
-            data = resp.json()
-            
-            if not data.get("data"):
-                break
-                
-            all_data.extend(data["data"])
-            
-            # Check for next page
-            pagination = data.get("pagination", {})
-            if pagination.get("next_page"):
-                page = pagination["next_page"]
-            else:
-                break
-        
-        if not all_data:
-            print(f"❌ No OHLC data for {days}d", file=sys.stderr)
-            return None
-        
-        # Convert to chart format: [[timestamp_ms, close_price], ...]
-        # Sort by timestamp ascending (oldest first)
-        chart_data = []
-        for item in all_data:
-            ts = item.get("timestamp")
-            close = item.get("close")
-            if ts and close:
-                # Parse timestamp and convert to milliseconds
-                try:
-                    dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
-                    ts_ms = int(dt.timestamp() * 1000)
-                    chart_data.append([ts_ms, float(close)])
-                except Exception as e:
-                    print(f"⚠️ Failed to parse timestamp {ts}: {e}", file=sys.stderr)
-        
-        # Sort ascending by timestamp
-        chart_data.sort(key=lambda x: x[0])
-        CANDLES[str(days)] = sorted((c for c in map(_candle, all_data) if c), key=lambda c: c["x"])
-        
-        print(f"✅ Fetched {len(chart_data)} OHLC points for {days}d", file=sys.stderr)
-        return chart_data
-        
-    except Exception as e:
-        print(f"❌ OHLC fetch failed for {days}d: {e}", file=sys.stderr)
-        return None
 
 
 def fetch_price_history_detailed(days: int, limit: int = 200):
@@ -222,87 +149,42 @@ def fetch_price_history_detailed(days: int, limit: int = 200):
         return None
 
 
+def closes(candles):
+    return [[c["x"], c["c"]] for c in candles]
+
+
 def main():
     """Fetch all timeframes and save to JSON."""
-    
-    # Define timeframes to fetch
-    timeframes = {
-        "1": 1,
-        "3": 3,
-        "7": 7,
-        "30": 30,
-        "60": 60,
-        "90": 90,
-        "365": 365
-    }
-    
+    timeframes = {"1": 1, "3": 3, "7": 7, "30": 30, "60": 60, "90": 90, "365": 365, "max": HISTORY_DAYS}
+
+    # Without the daily candles nothing is written: the stored history stays as it is
+    daily = fetch_candles(HISTORY_DAYS, "1d") or fetch_candles(365, "1d")
+    if not daily:
+        print("❌ No daily candles, stored history stays", file=sys.stderr)
+        sys.exit(1)
+    time.sleep(5)  # stay below the Taostats rate limit
+    hourly = fetch_candles(7, "1h")
+
+    data, ohlcv = {}, {}
+    for key, days in timeframes.items():
+        source = (hourly or daily) if days <= 7 else daily
+        ohlcv[key] = [c for c in source if c["x"] >= source[-1]["x"] - days * DAY_MS]
+        data[key] = closes(ohlcv[key])
+        if days <= 3:
+            time.sleep(5)
+            data[key] = fetch_price_history_detailed(days) or data[key]
+
+    compare = {coin: fetch_compare(coin, timeframes) for coin in ("btc", "eth", "sol")}
     result = {
         "_source": "taostats",
         "_timestamp": datetime.now(timezone.utc).isoformat(),
-        "data": {}
+        "data": data,
+        "compare": {coin: series for coin, series in compare.items() if series},
+        "ohlcv": ohlcv,
     }
-    sources = set()
-    
-    for key, days in timeframes.items():
-        print(f"📊 Fetching {days}d price history...", file=sys.stderr)
-        time.sleep(5)  # stay below the Taostats rate limit (a burst caused HTTP 429 on the 365d call)
-        
-        # Use detailed history for short timeframes, OHLC for longer ones
-        if days <= 3:
-            # For 1-3 days, use hourly data from detailed endpoint
-            data = fetch_price_history_detailed(days)
-        else:
-            # For longer timeframes, daily OHLC is sufficient
-            data = fetch_price_history_ohlc(days)
-        
-        if data:
-            sources.add("taostats")
-        else:
-            data = fetch_price_history_binance(days)
-            if data:
-                sources.add("binance")
-
-        if days <= 7 and TAOSTATS_API_KEY:
-            time.sleep(3)
-            candles = fetch_candles(days, "1h")
-            if candles:
-                CANDLES[key] = candles
-
-        if data:
-            result["data"][key] = data
-        else:
-            print(f"⚠️ No data for {key}d timeframe", file=sys.stderr)
-    
-    if not result["data"]:
-        print("❌ No price history data fetched", file=sys.stderr)
-        sys.exit(1)
-    
-    result["_source"] = "+".join(sorted(sources)) or "taostats"
-    # Comparison coins for the TAO-vs-BTC/ETH/SOL chart (served from our own API, no live upstream calls)
-    compare = {}
-    for coin, symbol in (("btc", "BTCUSDT"), ("eth", "ETHUSDT"), ("sol", "SOLUSDT")):
-        for key, days in timeframes.items():
-            series = fetch_compare_series(symbol, days)
-            if series:
-                compare.setdefault(coin, {})[key] = series
-    result["compare"] = compare
-    print(f"✅ Compare series: { {c: len(v) for c, v in compare.items()} }", file=sys.stderr)
-
-    # Candles (open/high/low/close + volume) for the candle/volume chart modes
-    result["ohlcv"] = {k: v for k, v in CANDLES.items() if v}
-
-    # Save to file
-    output_file = "price_history.json"
-    with open(output_file, "w") as f:
-        json.dump(result, f, indent=2)
-    
-    print(f"✅ Price history written to {output_file}", file=sys.stderr)
-    
-    # Print summary
-    for key, data in result["data"].items():
-        print(f"  {key}d: {len(data)} points", file=sys.stderr)
-    
-    # Output JSON to stdout for workflow
+    for key, series in data.items():
+        print(f"  {key}: {len(series)} points", file=sys.stderr)
+    print(f"✅ Compare series: { {c: len(v) for c, v in result['compare'].items()} }", file=sys.stderr)
     print(json.dumps(result))
 
 

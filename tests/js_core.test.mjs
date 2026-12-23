@@ -14,7 +14,7 @@ const quiet = fn => async () => {
 
 test('config: endpoints are same-origin and TTLs are ordered', () => {
   assert.equal(C.API_BASE, '/api');
-  assert.ok(C.BINANCE_API.startsWith('/api/px/') && C.COINGECKO_API.startsWith('/api/px/'));
+  assert.ok(C.COINGECKO_API.startsWith('/api/px/'));
   assert.ok(C.PRICE_CACHE_TTL < C.PRICE_CACHE_TTL_MAX);
   assert.ok(C.REFRESH_INTERVAL > 0);
 });

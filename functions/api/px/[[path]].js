@@ -1,11 +1,8 @@
 // Cloudflare Pages Function: Same-origin proxy for public price data (GDPR: the visitor's browser
-// no longer connects to Binance or CoinGecko directly, only this site's server does).
+// does not connect to CoinGecko directly, only this site's server does).
 // Strict allowlist: fixed hosts, fixed paths, only whitelisted query parameters with validated values.
 
 const UPSTREAM = {
-  // data-api.binance.vision serves public market data without the geo-block of api.binance.com
-  binance: { base: 'https://data-api.binance.vision/api/v3', ttl: 20,
-    paths: { 'ticker/24hr': ['symbol'], 'ticker/price': ['symbol'], 'klines': ['symbol', 'interval', 'limit'] } },
   coingecko: { base: 'https://api.coingecko.com/api/v3', ttl: 120,
     paths: {
       'simple/price': ['ids', 'vs_currencies', 'include_24hr_change'],

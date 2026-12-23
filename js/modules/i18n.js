@@ -268,10 +268,10 @@ const DICT = {
   'About': 'Über',
   'This dashboard is an unofficial, community-run project for informational purposes only and is not affiliated with, endorsed by, or certified by the Opentensor Foundation.':
     'Dieses Dashboard ist ein inoffizielles Community-Projekt, nur zur Information. Es steht in keiner Verbindung zur Opentensor Foundation und wird von ihr weder unterstützt noch zertifiziert.',
-  "Primary data sources are on-chain values read from the protocol's API (via our `/api/network`). For price and supplementary supply metrics we use third-party providers (e.g., Taostats, Binance, CoinGecko) as fallbacks where necessary. Data may be delayed or limited by third-party rate limits or network conditions and should not be relied on for real-time trading.":
-    'Hauptquelle sind On-Chain-Werte aus der API des Protokolls (über unsere `/api/network`). Für Kurs und ergänzende Mengenangaben nutzen wir bei Bedarf Drittanbieter (z. B. Taostats, Binance, CoinGecko) als Ersatz. Daten können verzögert oder durch Limits der Anbieter eingeschränkt sein und taugen nicht für Echtzeit-Handel.',
-  'Fear & Greed Index and global market metrics are sourced from CoinMarketCap. wTAO DEX trading data (Uniswap, etc.) is provided by DexScreener. While Binance is unavailable and the stored price is older than 15 minutes, the price comes from the wTAO/USDC pool on Uniswap, read from the Ethereum blockchain.':
-    'Angst-&-Gier-Index und globale Marktdaten stammen von CoinMarketCap. wTAO-Handelsdaten von DEXen (Uniswap u. a.) liefert DexScreener. Fällt Binance aus und ist der gespeicherte Kurs älter als 15 Minuten, kommt der Kurs aus dem wTAO/USDC-Pool auf Uniswap, gelesen von der Ethereum-Blockchain.',
+  "Primary data sources are on-chain values read from the protocol's API (via our `/api/network`). For price and supplementary supply metrics we use third-party providers (e.g., Taostats, CoinGecko) as fallbacks where necessary. Data may be delayed or limited by third-party rate limits or network conditions and should not be relied on for real-time trading.":
+    'Hauptquelle sind On-Chain-Werte aus der API des Protokolls (über unsere `/api/network`). Für Kurs und ergänzende Mengenangaben nutzen wir bei Bedarf Drittanbieter (z. B. Taostats, CoinGecko) als Ersatz. Daten können verzögert oder durch Limits der Anbieter eingeschränkt sein und taugen nicht für Echtzeit-Handel.',
+  'Fear & Greed Index and global market metrics are sourced from CoinMarketCap. wTAO DEX trading data (Uniswap, etc.) is provided by DexScreener. When the stored price is older than 15 minutes, the price comes from the wTAO/USDC pool on Uniswap, read from the Ethereum blockchain.':
+    'Angst-&-Gier-Index und globale Marktdaten stammen von CoinMarketCap. wTAO-Handelsdaten von DEXen (Uniswap u. a.) liefert DexScreener. Ist der gespeicherte Kurs älter als 15 Minuten, kommt der Kurs aus dem wTAO/USDC-Pool auf Uniswap, gelesen von der Ethereum-Blockchain.',
   'This site is not financial, legal, or investment advice. Always verify critical information using authoritative sources and consult a professional before acting on any information found here.':
     'Diese Seite ist keine Finanz-, Rechts- oder Anlageberatung. Prüfe wichtige Angaben immer bei verlässlichen Quellen und frag eine Fachperson, bevor du danach handelst.',
   'All data is provided "as-is" without warranty of any kind; the authors disclaim any liability for losses arising from use of this site.':
@@ -280,8 +280,8 @@ const DICT = {
     'Wir nutzen Cloudflare für Sicherheit und Geschwindigkeit. Persönliche Daten erheben oder speichern wir nicht, außer du gibst sie ausdrücklich an.',
   '“Bittensor”, “TAO” and other asset names are trademarks of their respective owners and are used here for identification only.':
     '„Bittensor“, „TAO“ und andere Namen sind Marken ihrer Inhaber und dienen hier nur der Kennzeichnung.',
-  'This product uses the Bittensor SDK, Taostats, Binance, CoinGecko, CoinMarketCap and DexScreener APIs and the euro reference rates of the European Central Bank and is not endorsed, certified, or affiliated with those providers.':
-    'Dieses Angebot nutzt die APIs von Bittensor SDK, Taostats, Binance, CoinGecko, CoinMarketCap und DexScreener sowie die Euro-Referenzkurse der Europäischen Zentralbank und steht in keiner Verbindung zu diesen Anbietern.',
+  'This product uses the Bittensor SDK, Taostats, CoinGecko, CoinMarketCap and DexScreener APIs and the euro reference rates of the European Central Bank and is not endorsed, certified, or affiliated with those providers.':
+    'Dieses Angebot nutzt die APIs von Bittensor SDK, Taostats, CoinGecko, CoinMarketCap und DexScreener sowie die Euro-Referenzkurse der Europäischen Zentralbank und steht in keiner Verbindung zu diesen Anbietern.',
   // about
   'What is this page?': 'Was ist diese Seite?',
   'bittensor-labs.com is a free, live dashboard for': 'bittensor-labs.com ist ein kostenloses Live-Dashboard für',
@@ -344,10 +344,10 @@ const DICT = {
   'Jump to section...': 'Zu Abschnitt springen …',
   // tooltips (whole lines)
   'TAO price history.': 'TAO-Kursverlauf.',
-  'Line chart: Taostats (15-minute points for 1D and 3D, daily points from 7D).': 'Linie: Taostats (15-Minuten-Werte für 1T und 3T, Tageswerte ab 7T).',
-  'Candles and volume: Binance, with Taostats as backup.': 'Kerzen und Volumen: Binance, Taostats als Ersatz.',
-  'EUR: show prices in euros (Binance, else the reference rate of the ECB).': 'EUR: Kurse in Euro zeigen (Binance, sonst Referenzkurs der EZB).',
-  'BTC / ETH / SOL: compare TAO with another coin, in % change.': 'BTC / ETH / SOL: TAO mit einer anderen Münze vergleichen, in % Veränderung.',
+  'Line chart: Taostats (15-minute points for 1D and 3D, hourly for 7D, daily beyond).': 'Linie: Taostats (15-Minuten-Werte für 1T und 3T, Stundenwerte für 7T, darüber Tageswerte).',
+  'Candles and volume: Taostats. Volume is the trading volume of the last 24 hours in dollars.': 'Kerzen und Volumen: Taostats. Volumen ist das Handelsvolumen der letzten 24 Stunden in Dollar.',
+  'EUR: show prices in euros (reference rate of the ECB).': 'EUR: Kurse in Euro zeigen (Referenzkurs der EZB).',
+  'BTC / ETH / SOL: compare TAO with another coin, in % change (Coin Metrics).': 'BTC / ETH / SOL: TAO mit einer anderen Münze vergleichen, in % Veränderung (Coin Metrics).',
   'Candle and Vol work for TAO only, not in compare mode.': 'Kerzen und Volumen gibt es nur für TAO, nicht im Vergleich.',
   'Rankings, three views:': 'Rangliste, drei Ansichten:',
   '• Emissions: daily τ emission per subnet': '• Emission: tägliche τ-Emission je Subnet',
@@ -522,6 +522,10 @@ export function localizeChartLabel(label) {
   if (m) return `${m[3]}.${m[2]}.`;
   m = label.match(/^([A-Z][a-z]{2}) (\d{1,2})(?: (\d{2}:\d{2}))?$/);
   if (m && MONTH_DE[m[1]]) return `${m[2]}. ${MONTH_DE[m[1]]}${m[3] ? ' ' + m[3] : ''}`;
+  m = label.match(/^(\d{1,2})\/(\d{1,2})$/);
+  if (m) return `${m[2]}.${m[1]}.`;
+  m = label.match(/^([A-Z][a-z]{2}) '(\d{2})$/);
+  if (m && MONTH_DE[m[1]]) return `${MONTH_DE[m[1]]} ${m[2]}`;
   return translate(label);
 }
 const chartPlugin = {

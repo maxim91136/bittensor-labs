@@ -422,7 +422,7 @@ export function createPriceChart(priceHistoryData, range, comparisonData = {}) {
             label: function(context) {
               // Volume tooltip
               if (context.dataset.label === 'Volume') {
-                return `Vol: ${context.parsed.y?.toLocaleString('en-US') || 'N/A'}`;
+                return `Volume 24h: $${context.parsed.y?.toLocaleString('en-US', { maximumFractionDigits: 0 }) || 'N/A'}`;
               }
               // Candlestick tooltip
               if (useCandlestick && context.raw?.o !== undefined) {

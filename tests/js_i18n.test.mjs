@@ -21,7 +21,7 @@ test('translate: strings without letters or digits, null and unknown text pass t
 test('translate: pattern rules for dynamic sentences', () => {
   assert.equal(translate('128 subnets compete for 3,600 τ a day.'), '128 Subnets konkurrieren um 3.600 τ pro Tag.');
   assert.equal(translate('Source: Bittensor SDK (on-chain)'), 'Quelle: Bittensor SDK (on-chain)');
-  assert.equal(translate('Sources: Binance (price), taostats (supply)'), 'Quellen: Binance (price), taostats (supply)');
+  assert.equal(translate('Sources: Uniswap (price), taostats (supply)'), 'Quellen: Uniswap (price), taostats (supply)');
   assert.equal(translate('Exact: 9,123,456.00 TAO'), 'Exakt: 9.123.456,00 TAO');
   assert.equal(translate('Updated: 5h ago'), 'Aktualisiert: vor 5 Std.');
   assert.equal(translate('Updated: 12m ago'), 'Aktualisiert: vor 12 Min.');

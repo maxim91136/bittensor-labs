@@ -1,7 +1,7 @@
 // ===== Price Fetchers Module (ES6) =====
 // All price-related API fetch functions
 
-import { API_BASE, BINANCE_API, COINGECKO_API } from './config.js';
+import { API_BASE, COINGECKO_API } from './config.js';
 import { normalizeRange, getCachedPrice, setCachedPrice } from './utils.js';
 import { fetchTaostats, fetchTaostatsAggregates, fetchT } from './api.js';
 
@@ -26,32 +26,11 @@ export function setEurUsdRate(rate) {
 }
 
 /**
- * Fetch current TAO price with fallback chain: Binance → Taostats → CoinGecko.
+ * Fetch current TAO price: Taostats → live wTAO price → CoinGecko.
  * Taostats values are stored; once they are older than a quarter of an hour, the live wTAO price replaces them.
  * @returns {Promise<{price: number|null, change24h: number|null, volume_24h: number|null, last_updated: string|null, _source: string}>}
  */
 export async function fetchTaoPrice() {
-  // Try Binance first (real-time, <1s delay)
-  try {
-    const binanceRes = await fetchT(`${BINANCE_API}/ticker/24hr?symbol=TAOUSDT`, { cache: 'no-store' });
-    if (binanceRes.ok) {
-      const ticker = await binanceRes.json();
-      if (ticker?.lastPrice) {
-        if (window._debug) console.debug('TAO price from Binance:', ticker.lastPrice);
-        return {
-          price: parseFloat(ticker.lastPrice),
-          change24h: parseFloat(ticker.priceChangePercent),
-          volume_24h: parseFloat(ticker.quoteVolume), // USDT volume
-          last_updated: new Date(ticker.closeTime || Date.now()).toISOString(),
-          _source: 'binance'
-        };
-      }
-    }
-  } catch (e) {
-    if (window._debug) console.debug('Binance ticker failed, trying Taostats:', e);
-  }
-
-  // Fallback to Taostats
   const taostats = await fetchTaostats();
 
   // Try to get price_24h_pct from our aggregates as fallback
@@ -114,86 +93,10 @@ export async function fetchPriceHistory(range = '7', options = {}) {
   const cached = getCachedPrice?.(cacheKey);
   if (cached) return cached;
 
-  const isMax = key === 'max';
-  const days = isMax ? 1000 : parseInt(key, 10);
-
-  // Try Taostats first (preferred source, skip for max)
-  // Skip Taostats if we need OHLCV data (candle/volume mode)
-  if (!isMax && !needsOHLCV) {
+  // Our own stored history (Taostats). Max: everything stored, at least the last year.
+  for (const stored of key === 'max' ? ['max', '365'] : [key]) {
     try {
-      const taostatsEndpoint = `${API_BASE}/price_history?range=${key}`;
-      const res = await fetchT(taostatsEndpoint, { cache: 'no-store' });
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.prices?.length) {
-          if (window._debug) console.debug(`Price history from Taostats (${key}d):`, data.prices.length, 'points');
-          const result = { prices: data.prices, ohlcv: null, volume: null, source: 'taostats' };
-          setCachedPrice?.(cacheKey, result);
-          return result;
-        }
-      }
-    } catch (e) {
-      if (window._debug) console.debug('Taostats price history failed, trying Binance:', e);
-    }
-  }
-
-  // Try Binance (free, 600+ days history since TAO listing April 2024)
-  if (days && days > 0) {
-    try {
-      // Binance intervals: 1h for short ranges, 1d for longer (max 1000 candles)
-      const interval = (!isMax && days <= 7) ? '1h' : '1d';
-      const limit = (!isMax && days <= 7) ? days * 24 : Math.min(days, 1000);
-      const endpoint = `${BINANCE_API}/klines?symbol=TAOUSDT&interval=${interval}&limit=${limit}`;
-      const res = await fetchT(endpoint, { cache: 'no-store' });
-      if (res.ok) {
-        const klines = await res.json();
-        if (klines?.length) {
-          // Kline format: [open_time, open, high, low, close, volume, ...]
-          // Return both formats: prices array for line chart, ohlcv for candle chart
-          const prices = klines.map(k => [k[0], parseFloat(k[4])]); // [timestamp_ms, close_price]
-          const ohlcv = klines.map(k => ({
-            x: k[0],
-            o: parseFloat(k[1]),
-            h: parseFloat(k[2]),
-            l: parseFloat(k[3]),
-            c: parseFloat(k[4])
-          }));
-          const volume = klines.map(k => ({
-            x: k[0],
-            y: parseFloat(k[5])
-          }));
-          if (window._debug) console.debug(`Price history from Binance (${key}):`, prices.length, 'points');
-          const result = { prices, ohlcv, volume, source: 'binance' };
-          setCachedPrice?.(cacheKey, result);
-          return result;
-        }
-      }
-    } catch (e) {
-      if (window._debug) console.debug('Binance price history failed, trying CoinGecko:', e);
-    }
-  }
-
-  // Candle/volume mode: Taostats candles as fallback when Binance (real per-candle volume) is unavailable
-  if (!isMax && needsOHLCV) {
-    try {
-      const res = await fetchT(`${API_BASE}/price_history?range=${key}&ohlcv=1`, { cache: 'no-store' });
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.ohlcv?.length) {
-          const result = { prices: data.prices, ohlcv: data.ohlcv, volume: data.volume || null, source: 'taostats' };
-          setCachedPrice?.(cacheKey, result);
-          return result;
-        }
-      }
-    } catch (e) {
-      if (window._debug) console.debug('Taostats candles failed, trying Binance:', e);
-    }
-  }
-
-  // Max without Binance: our own stored year, as long as what CoinGecko's free tier would give
-  if (isMax) {
-    try {
-      const res = await fetchT(`${API_BASE}/price_history?range=365${needsOHLCV ? '&ohlcv=1' : ''}`, { cache: 'no-store' });
+      const res = await fetchT(`${API_BASE}/price_history?range=${stored}${needsOHLCV ? '&ohlcv=1' : ''}`, { cache: 'no-store' });
       const data = res.ok ? await res.json() : null;
       if (data?.prices?.length) {
         const result = { prices: data.prices, ohlcv: data.ohlcv || null, volume: data.volume || null, source: 'taostats' };
@@ -201,10 +104,11 @@ export async function fetchPriceHistory(range = '7', options = {}) {
         return result;
       }
     } catch (e) {
-      if (window._debug) console.debug('Stored year failed, trying CoinGecko:', e);
+      if (window._debug) console.debug('Stored price history failed:', e);
     }
   }
 
+  const days = key === 'max' ? 365 : parseInt(key, 10);
   // Fallback to CoinGecko (limited to 365 days on free tier)
   if (days && days > 0) {
     const cgDays = Math.min(days, 365); // CoinGecko free tier limit
@@ -225,173 +129,37 @@ export async function fetchPriceHistory(range = '7', options = {}) {
   return null;
 }
 
-/** Comparison series from our own API (precomputed, fast); null if unavailable. */
-async function fetchOwnCompare(coin, key, cacheKey) {
-  if (key === 'max') return null;
-  try {
-    const res = await fetchT(`${API_BASE}/price_history?range=${key}&coin=${coin}`, { cache: 'no-store' }, 6000);
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (!data?.prices?.length) return null;
-    setCachedPrice?.(cacheKey, data.prices);
-    return data.prices;
-  } catch (e) {
-    return null;
-  }
-}
-
 /**
- * Fetch BTC price history for TAO vs BTC comparison
- * @param {string} range - Time range
- * @returns {Promise<Array|null>}
+ * Comparison coin for the chart: our own stored series (Coin Metrics), else CoinGecko; null if unavailable.
+ * @param {string} coin - btc, eth or sol
+ * @param {string} slug - name of the coin at CoinGecko
  */
-export async function fetchBtcPriceHistory(range = '7') {
+async function fetchCompare(coin, slug, range) {
   const key = normalizeRange(range);
-  const isMax = key === 'max';
-  const days = isMax ? 1000 : (parseInt(key, 10) || 7);
-  const cacheKey = `btc_${key}`;
+  const cacheKey = `${coin}_${key}`;
   const cached = getCachedPrice?.(cacheKey);
   if (cached) return cached;
-
-  const own = await fetchOwnCompare('btc', key, cacheKey);
-  if (own) return own;
-
-  // Try Binance first (free, extensive history)
-  try {
-    const interval = (!isMax && days <= 7) ? '1h' : '1d';
-    const limit = (!isMax && days <= 7) ? days * 24 : Math.min(days, 1000);
-    const endpoint = `${BINANCE_API}/klines?symbol=BTCUSDT&interval=${interval}&limit=${limit}`;
-    const res = await fetchT(endpoint, { cache: 'no-store' });
-    if (res.ok) {
-      const klines = await res.json();
-      if (klines?.length) {
-        const prices = klines.map(k => [k[0], parseFloat(k[4])]);
-        if (window._debug) console.debug(`BTC price history from Binance (${key}):`, prices.length, 'points');
-        setCachedPrice?.(cacheKey, prices);
-        return prices;
+  const days = key === 'max' ? 365 : (parseInt(key, 10) || 7);
+  const urls = (key === 'max' ? ['max', '365'] : [key]).map(k => `${API_BASE}/price_history?range=${k}&coin=${coin}`);
+  urls.push(`${COINGECKO_API}/coins/${slug}/market_chart?vs_currency=usd&days=${Math.min(days, 365)}${days <= 7 ? '' : '&interval=daily'}`);
+  for (const url of urls) {
+    try {
+      const res = await fetchT(url, { cache: 'no-store' }, 6000);
+      const data = res.ok ? await res.json() : null;
+      if (data?.prices?.length) {
+        setCachedPrice?.(cacheKey, data.prices);
+        return data.prices;
       }
+    } catch (e) {
+      if (window._debug) console.debug(`${coin} history failed:`, e);
     }
-  } catch (e) {
-    if (window._debug) console.debug('Binance BTC failed, trying CoinGecko:', e);
   }
-
-  // Fallback to CoinGecko
-  const cgDays = Math.min(days, 365);
-  const cgInterval = cgDays <= 7 ? '' : '&interval=daily';
-  const endpoint = `${COINGECKO_API}/coins/bitcoin/market_chart?vs_currency=usd&days=${cgDays}${cgInterval}`;
-  try {
-    const res = await fetchT(endpoint, { cache: 'no-store' });
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (!data?.prices?.length) return null;
-    if (window._debug) console.debug(`BTC price history from CoinGecko (${key}):`, data.prices.length, 'points');
-    setCachedPrice?.(cacheKey, data.prices);
-    return data.prices;
-  } catch (e) {
-    if (window._debug) console.debug('BTC price history fetch failed:', e);
-    return null;
-  }
+  return null;
 }
 
-/**
- * Fetch ETH price history for TAO vs ETH comparison
- * @param {string} range - Time range
- * @returns {Promise<Array|null>}
- */
-export async function fetchEthPriceHistory(range = '7') {
-  const key = normalizeRange(range);
-  const isMax = key === 'max';
-  const days = isMax ? 1000 : (parseInt(key, 10) || 7);
-  const cacheKey = `eth_${key}`;
-  const cached = getCachedPrice?.(cacheKey);
-  if (cached) return cached;
-
-  const own = await fetchOwnCompare('eth', key, cacheKey);
-  if (own) return own;
-
-  // Binance (free, extensive history)
-  try {
-    const interval = (!isMax && days <= 7) ? '1h' : '1d';
-    const limit = (!isMax && days <= 7) ? days * 24 : Math.min(days, 1000);
-    const endpoint = `${BINANCE_API}/klines?symbol=ETHUSDT&interval=${interval}&limit=${limit}`;
-    const res = await fetchT(endpoint, { cache: 'no-store' });
-    if (res.ok) {
-      const klines = await res.json();
-      if (klines?.length) {
-        const prices = klines.map(k => [k[0], parseFloat(k[4])]);
-        if (window._debug) console.debug(`ETH price history from Binance (${key}):`, prices.length, 'points');
-        setCachedPrice?.(cacheKey, prices);
-        return prices;
-      }
-    }
-  } catch (e) {
-    if (window._debug) console.debug('ETH price history fetch failed:', e);
-  }
-
-  // Fallback to CoinGecko (same as BTC) when Binance is unavailable
-  const cgDays = Math.min(days, 365);
-  const cgInterval = cgDays <= 7 ? '' : '&interval=daily';
-  try {
-    const res = await fetchT(`${COINGECKO_API}/coins/ethereum/market_chart?vs_currency=usd&days=${cgDays}${cgInterval}`, { cache: 'no-store' });
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (!data?.prices?.length) return null;
-    setCachedPrice?.(cacheKey, data.prices);
-    return data.prices;
-  } catch (e) {
-    return null;
-  }
-}
-
-/**
- * Fetch SOL price history for TAO vs SOL comparison
- * @param {string} range - Time range
- * @returns {Promise<Array|null>}
- */
-export async function fetchSolPriceHistory(range = '7') {
-  const key = normalizeRange(range);
-  const isMax = key === 'max';
-  const days = isMax ? 1000 : (parseInt(key, 10) || 7);
-  const cacheKey = `sol_${key}`;
-  const cached = getCachedPrice?.(cacheKey);
-  if (cached) return cached;
-
-  const own = await fetchOwnCompare('sol', key, cacheKey);
-  if (own) return own;
-
-  // Binance (free, extensive history)
-  try {
-    const interval = (!isMax && days <= 7) ? '1h' : '1d';
-    const limit = (!isMax && days <= 7) ? days * 24 : Math.min(days, 1000);
-    const endpoint = `${BINANCE_API}/klines?symbol=SOLUSDT&interval=${interval}&limit=${limit}`;
-    const res = await fetchT(endpoint, { cache: 'no-store' });
-    if (res.ok) {
-      const klines = await res.json();
-      if (klines?.length) {
-        const prices = klines.map(k => [k[0], parseFloat(k[4])]);
-        if (window._debug) console.debug(`SOL price history from Binance (${key}):`, prices.length, 'points');
-        setCachedPrice?.(cacheKey, prices);
-        return prices;
-      }
-    }
-  } catch (e) {
-    if (window._debug) console.debug('SOL price history fetch failed:', e);
-  }
-
-  // Fallback to CoinGecko (same as BTC) when Binance is unavailable
-  const cgDays = Math.min(days, 365);
-  const cgInterval = cgDays <= 7 ? '' : '&interval=daily';
-  try {
-    const res = await fetchT(`${COINGECKO_API}/coins/solana/market_chart?vs_currency=usd&days=${cgDays}${cgInterval}`, { cache: 'no-store' });
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (!data?.prices?.length) return null;
-    setCachedPrice?.(cacheKey, data.prices);
-    return data.prices;
-  } catch (e) {
-    return null;
-  }
-}
+export const fetchBtcPriceHistory = (range = '7') => fetchCompare('btc', 'bitcoin', range);
+export const fetchEthPriceHistory = (range = '7') => fetchCompare('eth', 'ethereum', range);
+export const fetchSolPriceHistory = (range = '7') => fetchCompare('sol', 'solana', range);
 
 /** wTAO price (Uniswap pool, from the chain) and the euro reference rate (ECB) from our own API; null if unavailable. */
 async function fetchLivePrice() {
@@ -402,22 +170,11 @@ async function fetchLivePrice() {
 }
 
 /**
- * Fetch EUR/USD exchange rate from Binance, else the reference rate of the ECB (dollars per euro)
+ * Euro reference rate of the ECB (dollars per euro)
  * @returns {Promise<number|null>}
  */
 export async function fetchEurUsdRate() {
   if (_eurUsdRate) return _eurUsdRate;
-  try {
-    const res = await fetchT(`${BINANCE_API}/ticker/price?symbol=EURUSDT`, { cache: 'no-store' });
-    if (res.ok) {
-      const data = await res.json();
-      _eurUsdRate = parseFloat(data.price);
-      if (window._debug) console.debug('EUR/USD rate from Binance:', _eurUsdRate);
-      return _eurUsdRate;
-    }
-  } catch (e) {
-    if (window._debug) console.debug('EUR/USD rate fetch failed:', e);
-  }
   const live = await fetchLivePrice();
   if (live?.usd_per_eur) return (_eurUsdRate = live.usd_per_eur);
   // No rate: prices stay in dollars and are labelled as such. The next call tries again.

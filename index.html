@@ -45,7 +45,7 @@
   <script src="frisch.js" defer></script>
   <script src="youtube.js" defer></script>
   <script src="dl360.js" data-domain="bittensor-labs.com" defer></script>
-  <script type="module" src="script.js?v=0.10.0"></script>
+  <script type="module" src="script.js?v=0.10.1"></script>
 </head>
 <body>
 
@@ -234,11 +234,11 @@
   <section class="dashboard-card loading" id="priceChartCard" data-anchor="market" aria-labelledby="price-heading" style="position: relative;">
     <span class="info-badge" translate="no" aria-hidden="true" data-tooltip="TAO price history.
 
-Line chart: Taostats (15-minute points for 1D and 3D, daily points from 7D).
-Candles and volume: Binance, with Taostats as backup.
+Line chart: Taostats (15-minute points for 1D and 3D, hourly for 7D, daily beyond).
+Candles and volume: Taostats. Volume is the trading volume of the last 24 hours in dollars.
 
-EUR: show prices in euros (Binance, else the reference rate of the ECB).
-BTC / ETH / SOL: compare TAO with another coin, in % change.
+EUR: show prices in euros (reference rate of the ECB).
+BTC / ETH / SOL: compare TAO with another coin, in % change (Coin Metrics).
 Candle and Vol work for TAO only, not in compare mode.">i</span>
     <div class="card-header">
       <h2 id="price-heading">TAO Price History</h2>
@@ -536,7 +536,7 @@ Candle and Vol work for TAO only, not in compare mode.">i</span>
     <div class="stat-card" id="apiStatusCard">
       <span
         class="info-badge" translate="no" aria-hidden="true"
-        data-tooltip="<div>Status of all data sources powering the dashboard</div><br/><div><span class='tooltip-chip ok'>OK</span> Bittensor SDK</div><div><span class='tooltip-chip ok'>OK</span> Taostats</div><div><span class='tooltip-chip ok'>OK</span> Binance</div><div><span class='tooltip-chip ok'>OK</span> CoinGecko</div><div><span class='tooltip-chip ok'>OK</span> Alternative.me (F&G)</div>"
+        data-tooltip="<div>Status of all data sources powering the dashboard</div><br/><div><span class='tooltip-chip ok'>OK</span> Bittensor SDK</div><div><span class='tooltip-chip ok'>OK</span> Taostats</div><div><span class='tooltip-chip ok'>OK</span> Uniswap (wTAO)</div><div><span class='tooltip-chip ok'>OK</span> CoinGecko</div><div><span class='tooltip-chip ok'>OK</span> Alternative.me (F&G)</div>"
         data-tooltip-html="true">
         i
       </span>
@@ -1167,7 +1167,7 @@ EDS (economic): who owns the tokens. Higher = broader ownership.">i</span>
         </div>
         <div class="source-item" style="grid-column: 4; grid-row: 1;">
           <span class="source-label">Price & Supply</span>
-          <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a>
+          <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Powered by CoinGecko</a>
         </div>
         <div class="source-item" style="grid-column: 1; grid-row: 2;">
           <span class="source-label">F&G & Market Data</span>
@@ -1178,8 +1178,8 @@ EDS (economic): who owns the tokens. Higher = broader ownership.">i</span>
           <a href="https://dexscreener.com/ethereum/0x77e06c9eccf2e797fd462a92b6d7642ef85b0a44" target="_blank" rel="noopener">DexScreener</a>
         </div>
         <div class="source-item" style="grid-column: 3; grid-row: 2;">
-          <span class="source-label">Price Data</span>
-          <a href="https://www.binance.com/en/trade/TAO_USDT" target="_blank" rel="noopener">Binance API</a>
+          <span class="source-label">BTC, ETH, SOL</span>
+          <a href="https://coinmetrics.io/community-network-data/" target="_blank" rel="noopener">Coin Metrics</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>)
         </div>
         <div class="source-item" style="grid-column: 4; grid-row: 2;">
           <span class="source-label">Source Code</span>
@@ -1198,9 +1198,9 @@ EDS (economic): who owns the tokens. Higher = broader ownership.">i</span>
           <span class="disclaimer-text">
             This dashboard is an unofficial, community-run project for informational purposes only and is not affiliated with, endorsed by, or certified by the Opentensor Foundation.
             <br><br>
-            Primary data sources are on-chain values read from the protocol's API (via our `/api/network`). For price and supplementary supply metrics we use third-party providers (e.g., Taostats, Binance, CoinGecko) as fallbacks where necessary. Data may be delayed or limited by third-party rate limits or network conditions and should not be relied on for real-time trading.
+            Primary data sources are on-chain values read from the protocol's API (via our `/api/network`). For price and supplementary supply metrics we use third-party providers (e.g., Taostats, CoinGecko) as fallbacks where necessary. Data may be delayed or limited by third-party rate limits or network conditions and should not be relied on for real-time trading.
               <br><br>
-              Fear & Greed Index and global market metrics are sourced from CoinMarketCap. wTAO DEX trading data (Uniswap, etc.) is provided by DexScreener. While Binance is unavailable and the stored price is older than 15 minutes, the price comes from the wTAO/USDC pool on Uniswap, read from the Ethereum blockchain.
+              Fear & Greed Index and global market metrics are sourced from CoinMarketCap. wTAO DEX trading data (Uniswap, etc.) is provided by DexScreener. When the stored price is older than 15 minutes, the price comes from the wTAO/USDC pool on Uniswap, read from the Ethereum blockchain.
             <br><br>
             This site is not financial, legal, or investment advice. Always verify critical information using authoritative sources and consult a professional before acting on any information found here.
             <br><br>
@@ -1213,7 +1213,7 @@ EDS (economic): who owns the tokens. Higher = broader ownership.">i</span>
         </div>
       </div>
       <p class="disclaimer-text coingecko-attribution">
-        This product uses the Bittensor SDK, Taostats, Binance, CoinGecko, CoinMarketCap and DexScreener APIs and the euro reference rates of the European Central Bank and is not endorsed, certified, or affiliated with those providers.
+        This product uses the Bittensor SDK, Taostats, CoinGecko, CoinMarketCap and DexScreener APIs and the euro reference rates of the European Central Bank and is not endorsed, certified, or affiliated with those providers.
       </p>
     </section>
   </div>

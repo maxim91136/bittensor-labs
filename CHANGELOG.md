@@ -10,6 +10,16 @@ All notable changes to this project will be documented in this file.
 - **Licences**: method, texts and own data under CC BY 4.0 (new `LIZENZ.md`), code stays MIT; copyright Steve Dreier (Dreier Labs).
 - Footer: NoSinglePoint is now the Networks section of NotSoDeFi, so the related-projects row links only to NotSoDeFi and SatoshisGrid.
 
+## v0.10.1 (2026-12-23)
+### Changed
+- **Price sources**: Binance is gone from the site and the data jobs. TAO prices, candles and volume come from Taostats, the price between two runs from the wTAO/USDC pool on Uniswap, the euro rate from the ECB. The comparison lines for BTC, ETH and SOL use Coin Metrics Community Data (CC BY-NC 4.0).
+- Price chart: 7D shows hourly points, Max shows the whole stored history, volume bars are the trading volume of the last 24 hours in dollars.
+### Fixed
+- With volume switched on, 1D and 3D put hourly bars under 15-minute points; both now share the same points.
+- The price tile at the top follows the choice of dollars or euros, like the header.
+- German chart labels: days and months in German order and names.
+- API status: a source that is only standing by is called "Backup", not "Partial".
+
 ## v0.10.0 (2026-12-23)
 ### Added
 - **The race of the subnets** (`/race/`): the top 10 by daily emission as a moving race over the stored history, with a strip and a table of who led when. Play, speed and a slider; without scripts and with reduced motion the page shows the last day.

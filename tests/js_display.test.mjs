@@ -16,7 +16,7 @@ const run = (fn, opts) => async () => {
 // ---------- buildApiStatusHtml ----------
 test('buildApiStatusHtml: all sources fine is ok', () => {
   const r = D.buildApiStatusHtml({
-    networkData: {}, taostats: { price: 1, volume_24h: 2 }, taoPrice: { _source: 'binance', price: 1 },
+    networkData: {}, taostats: { price: 1, volume_24h: 2 }, taoPrice: { _source: 'taostats', price: 1 },
     fearAndGreed: { yesterday: {} }, dexData: { pairs: [1], total_volume_24h: 5 },
     cmcData: { fear_and_greed: { value: 1 }, global_metrics: { btc_dominance: 50 } }
   });
@@ -26,16 +26,16 @@ test('buildApiStatusHtml: all sources fine is ok', () => {
 });
 
 test('buildApiStatusHtml: a critical failure is an error, a non-critical one only a warning', () => {
-  const base = { networkData: {}, taostats: { price: 1, volume_24h: 2 }, taoPrice: { _source: 'binance', price: 1 }, fearAndGreed: { last_week: {} }, dexData: { pairs: [1], total_volume_24h: 5 }, cmcData: { fear_and_greed: { value: 1 }, global_metrics: { btc_dominance: 50 } } };
+  const base = { networkData: {}, taostats: { price: 1, volume_24h: 2 }, taoPrice: { _source: 'taostats', price: 1 }, fearAndGreed: { last_week: {} }, dexData: { pairs: [1], total_volume_24h: 5 }, cmcData: { fear_and_greed: { value: 1 }, global_metrics: { btc_dominance: 50 } } };
   assert.equal(D.buildApiStatusHtml({ ...base, networkData: null }).overallStatus, 'error');
   assert.equal(D.buildApiStatusHtml({ ...base, cmcData: null }).statuses.cmcStatus, 'error');
   assert.equal(D.buildApiStatusHtml({ ...base, dexData: null }).overallStatus, 'warning');
   assert.equal(D.buildApiStatusHtml({ ...base, fearAndGreed: null }).overallStatus, 'warning');
   const partial = D.buildApiStatusHtml({ ...base, taostats: { price: 1 }, dexData: { pairs: [1] }, cmcData: { fear_and_greed: { value: 1 } }, fearAndGreed: {}, taoPrice: { _source: 'coingecko', price: 2 } });
-  assert.deepEqual([partial.statuses.taostatsStatus, partial.statuses.dexStatus, partial.statuses.cmcStatus, partial.statuses.altMeStatus, partial.statuses.coingeckoStatus, partial.statuses.binanceStatus], ['partial', 'partial', 'partial', 'partial', 'ok', 'partial']);
+  assert.deepEqual([partial.statuses.taostatsStatus, partial.statuses.dexStatus, partial.statuses.cmcStatus, partial.statuses.altMeStatus, partial.statuses.coingeckoStatus, partial.statuses.uniswapStatus], ['partial', 'partial', 'partial', 'partial', 'ok', 'partial']);
   const none = D.buildApiStatusHtml({});
   assert.equal(none.overallStatus, 'error');
-  assert.equal(D.buildApiStatusHtml({ taoPrice: { _source: 'binance', price: 0 } }).statuses.binanceStatus, 'error');
+  assert.equal(D.buildApiStatusHtml({ taoPrice: { _source: 'taostats', price: 0 } }).statuses.uniswapStatus, 'error');
 });
 
 // ---------- price display ----------
@@ -59,7 +59,7 @@ test('updateTaoPrice: formats USD and EUR, colours the 7d change, writes the too
   const price = b.el('taoPrice'), pill = b.el('taoPricePill'), c7 = b.el('priceChange7d');
   price.classList.add('skeleton-text');
   window._taostats = { percent_change_7d: 3.456, percent_change_1h: -0.1, percent_change_30d: 12 };
-  window._priceSource = 'binance';
+  window._priceSource = 'taostats';
   let called = null;
   D.updateTaoPrice({ price: 300, change24h: 1.5 }, { onPriceUpdate: p => { called = p; } });
   assert.equal(price.textContent, '$300.00');
@@ -67,7 +67,7 @@ test('updateTaoPrice: formats USD and EUR, colours the 7d change, writes the too
   assert.equal(c7.textContent, '7d +3.46%');
   assert.ok(c7.classList.contains('positive'));
   assert.ok(pill.classList.contains('price-up'));
-  assert.match(pill.attrs['data-tooltip'], /^Price changes:\n1h: -0\.10%\n24h: \+1\.50%\n7d: \+3\.46%\n30d: \+12\.00%\n60d: —\n90d: —\nSource: binance/);
+  assert.match(pill.attrs['data-tooltip'], /^Price changes:\n1h: -0\.10%\n24h: \+1\.50%\n7d: \+3\.46%\n30d: \+12\.00%\n60d: —\n90d: —\nSource: taostats/);
   assert.equal(called, 300);
   assert.equal(window._lastPriceData.price, 300);
 
@@ -107,7 +107,7 @@ test('updateMarketCapAndFDV: market cap from the circulating supply, FDV from 21
   assert.equal(mc.textContent, '$2.70B');
   assert.equal(fdv.textContent, '$6.30B');
   assert.match(mcBadge.attrs['data-tooltip'], /Exact: \$2,700,000,000/);
-  assert.match(mcBadge.attrs['data-tooltip'], /Sources: Binance \(price\), taostats \(supply\)/);
+  assert.match(mcBadge.attrs['data-tooltip'], /Sources: Taostats \(price\), taostats \(supply\)/);
   assert.match(fdvBadge.attrs['data-tooltip'], /Exact: \$6,300,000,000/);
   mc.textContent = 'keep';
   D.updateMarketCapAndFDV(null, 9e6);
