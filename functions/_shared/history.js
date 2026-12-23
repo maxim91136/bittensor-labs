@@ -27,10 +27,10 @@ const time = snap => Date.parse(snap?._timestamp);
 export const tolerance = days => Math.max(6 * HOUR, Math.min(DAY, days * DAY / 7));
 
 /**
- * The subnet emissions stored before this day are no measurements: from August to 12 November 2026
- * the source repeated the same 20 shares day after day, from 13 to 27 November it delivered only zeros.
+ * The subnet emissions stored before this day are no measurements: from August to 13 November 2026
+ * the source repeated the same 20 shares day after day, then until 27 November it delivered only zeros.
  */
-const SINCE = { top_subnets_history: Date.parse('2026-11-13T00:00:00Z') };
+const SINCE = { top_subnets_history: Date.parse('2026-11-14T00:00:00Z') };
 
 /** Snapshots that hold a real reading: not from a frozen period, and with at least one value above zero. */
 export const measured = (history, key) => (Array.isArray(history) ? history : [])

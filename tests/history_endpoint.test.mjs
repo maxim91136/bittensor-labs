@@ -27,7 +27,7 @@ test('ages are matched by time, not by position, and a gap stays a gap', async (
 
 test('snapshots without a real reading are neither an age nor a peak', async () => {
   const at = (day, ...values) => ({ _timestamp: `2026-${day}T12:00:00Z`, entries: values.map((value, i) => ({ id: String(i), rank: i + 1, value })) });
-  const history = [at('11-12', 1196, 985), at('11-20', 0, 0), at('11-28', 0, 331), at('12-05', 300, 200)];
+  const history = [at('11-13', 1196, 985), at('11-20', 0, 0), at('11-28', 0, 331), at('12-05', 300, 200)];
   assert.deepEqual(measured(history, 'top_subnets_history'), history.slice(2));
   assert.deepEqual(measured(history, 'mcap_history'), [history[0], ...history.slice(2)], 'only the emissions were frozen');
   assert.deepEqual(measured(null), []);
