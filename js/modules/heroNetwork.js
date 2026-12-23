@@ -172,11 +172,12 @@ export function showHeroPrice() {
   const ts = heroStats, live = window._lastPriceData?.price ? window._lastPriceData : null;
   const price = Number(live?.price ?? ts?.price);
   if (!(price > 0)) return;
-  setText('cx-price', '$' + fmt(price, 2));
+  // Dollars or euros, as chosen in the chart: the header has already written it
+  setText('cx-price', live && document.getElementById('taoPrice')?.textContent || '$' + fmt(price, 2));
   const ch = document.getElementById('cx-change');
   if (ch) {
     const c24 = Number(live?.change24h ?? ts?.percent_change_24h ?? ts?.price_change_24h ?? NaN), c7 = Number(ts?.percent_change_7d ?? ts?.price_change_7d ?? NaN);
-    const part = (v, l) => isFinite(v) ? `<span class="${v >= 0 ? 'cx-up' : 'cx-down'}">${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}% ${l}</span>` : '';
+    const part = (v, l) => isFinite(v) ? `<span class="${v >= 0 ? 'cx-up' : 'cx-down'}">${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}%\u00a0${l}</span>` : '';
     ch.innerHTML = [part(c24, '24h'), part(c7, '7d')].filter(Boolean).join(' · ');
   }
   const cap = ts?.circulating_supply ? price * Number(ts.circulating_supply) : Number(ts?.market_cap);

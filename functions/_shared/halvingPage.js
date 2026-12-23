@@ -67,7 +67,7 @@ export function renderHalving(metrics, lang = 'en') {
     { name: de ? 'Bei vollem Tempo' : 'At full pace', rate: plan.full },
     { name: de ? 'Wie in den letzten 30 Tagen' : 'As in the last 30 days', rate: plan.rate }
   ].map(w => ({ ...w, days: missing / w.rate, at: plan.at + missing / w.rate * DAY }));
-  const rows = steps.map(s => `<tr><td>${s.n}</td><td>${s.done ? `${s.at ? f.day(s.at) : f.none} · ${de ? 'geschehen' : 'done'}` : `${de ? 'etwa ' : 'about '}${f.month(s.at)}`}</td><td>${f.n(s.threshold)} τ</td><td class="opt">${s.done ? '–' : `${f.n(s.before)} → ${f.n(s.after)} τ`}</td></tr>`).join('');
+  const rows = steps.map(s => `<tr><td>${s.n}</td><td class="wrap">${s.done ? `${s.at ? f.day(s.at) : f.none} · ${de ? 'geschehen' : 'done'}` : `${de ? 'etwa ' : 'about '}${f.month(s.at)}`}</td><td>${f.n(s.threshold)} τ</td><td class="opt">${s.done ? '–' : `${f.n(s.before)} → ${f.n(s.after)} τ`}</td></tr>`).join('');
   const past = steps.filter(s => s.done && s.at).pop();
 
   const body = `<div class="halving-hero"><div>

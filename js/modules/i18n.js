@@ -18,7 +18,7 @@ const DICT = {
   'Network data': 'Netzwerkdaten',
   'Whitepaper': 'Whitepaper',
   'The incentive layer, live': 'Der Incentive-Layer, live',
-  'Independent project, not affiliated with Opentensor. Price, halving countdown, subnet rankings, validators and supply in one view. Data may be delayed (free-tier APIs). Not financial advice.': 'Unabhängiges Projekt, nicht mit Opentensor verbunden. Kurs, Halving-Countdown, Subnet-Rangliste, Validatoren und Angebot in einer Ansicht. Daten können verzögert sein (kostenlose Schnittstellen). Keine Anlageberatung.',
+  'Independent project, not affiliated with Opentensor. Price, next halving, subnet rankings, validators and supply in one view. Data may be delayed (free-tier APIs). Not financial advice.': 'Unabhängiges Projekt, nicht mit Opentensor verbunden. Kurs, nächstes Halving, Subnet-Rangliste, Validatoren und Angebot in einer Ansicht. Daten können verzögert sein (kostenlose Schnittstellen). Keine Anlageberatung.',
   'TAO price': 'TAO-Kurs',
   'Next halving': 'Nächstes Halving',
   'Market cap': 'Marktkapitalisierung',
@@ -54,6 +54,10 @@ const DICT = {
   'Volume 24h': 'Volumen 24h',
   'Price 24h': 'Kurs 24h',
   'Trend (3d/7d)': 'Trend (3T/7T)',
+  'TAO Price (USD)': 'TAO-Kurs (USD)', 'TAO Price (EUR)': 'TAO-Kurs (EUR)',
+  '1D': '1T', '3D': '3T', '7D': '7T', '30D': '30T', '60D': '60T', '90D': '90T', '1Y': '1J',
+  'Result, posted after the halving': 'Ergebnis, nach dem Halving veröffentlicht',
+  'Last 3 readings:': 'Letzte 3 Werte:', 'Last 10 readings:': 'Letzte 10 Werte:',
   'Volume Moving Averages': 'Gleitende Volumen-Durchschnitte',
   'Divergence?': 'Divergenz?',
   'Fear in uptrend': 'Angst im Aufwärtstrend',
@@ -231,7 +235,7 @@ const DICT = {
   'Close': 'Schließen',
   'Wanna learn more about Bittensor?': 'Mehr über Bittensor lernen?',
   '> Your journey begins here...': '> Deine Reise beginnt hier …',
-  '> dive deep with the documentary': '> tauch ein mit der Dokumentation',
+  '> dive deep with the documentary': '> tauch ein mit dem Dokumentarfilm',
   '▶ Load video from YouTube': '▶ Video von YouTube laden',
   'Course': 'Kurs',
   'Network Dec Score': 'Netzwerk-Score',
@@ -245,12 +249,12 @@ const DICT = {
   'EDS (Economic)': 'EDS (wirtschaftlich)',
   'Volume': 'Volumen',
   'TAO Price (USD)': 'TAO-Kurs (USD)',
-  'Documentary': 'Dokumentation',
+  'Documentary': 'Dokumentarfilm',
   'Now': 'Jetzt',
   'Yesterday': 'Gestern',
   'Week': 'Woche',
   'Month': 'Monat',
-  'The Incentive Layer – Bittensor Documentary.': 'The Incentive Layer – Bittensor-Dokumentation.',
+  'The Incentive Layer – Bittensor Documentary.': 'The Incentive Layer – Dokumentarfilm über Bittensor.',
   'Only after your click is a connection to YouTube (Google) made and your IP address transmitted.':
     'Erst nach deinem Klick wird eine Verbindung zu YouTube (Google) aufgebaut und deine IP-Adresse übertragen.',
   // disclaimer
@@ -263,25 +267,23 @@ const DICT = {
   'Price Data': 'Kursdaten',
   'Source Code': 'Quellcode',
   'GitHub Repository': 'GitHub-Repository',
-  'My Reddit': 'Mein Reddit',
-  'My Discord': 'Mein Discord',
   'About': 'Über',
   'This dashboard is an unofficial, community-run project for informational purposes only and is not affiliated with, endorsed by, or certified by the Opentensor Foundation.':
     'Dieses Dashboard ist ein inoffizielles Community-Projekt, nur zur Information. Es steht in keiner Verbindung zur Opentensor Foundation und wird von ihr weder unterstützt noch zertifiziert.',
-  "Primary data sources are on-chain values read from the protocol's API (via our `/api/network`). For price and supplementary supply metrics we use third-party providers (e.g., Taostats, Binance, CoinGecko) as fallbacks where necessary. Data may be delayed or limited by third-party rate limits or network conditions and should not be relied on for real-time trading.":
-    'Hauptquelle sind On-Chain-Werte aus der API des Protokolls (über unsere `/api/network`). Für Kurs und ergänzende Mengenangaben nutzen wir bei Bedarf Drittanbieter (z. B. Taostats, Binance, CoinGecko) als Ersatz. Daten können verzögert oder durch Limits der Anbieter eingeschränkt sein und taugen nicht für Echtzeit-Handel.',
-  'Fear & Greed Index and global market metrics are sourced from CoinMarketCap. wTAO DEX trading data (Uniswap, etc.) is provided by DexScreener. While Binance is unavailable and the stored price is older than 15 minutes, the price comes from the wTAO/USDC pool on Uniswap, read from the Ethereum blockchain.':
-    'Angst-&-Gier-Index und globale Marktdaten stammen von CoinMarketCap. wTAO-Handelsdaten von DEXen (Uniswap u. a.) liefert DexScreener. Fällt Binance aus und ist der gespeicherte Kurs älter als 15 Minuten, kommt der Kurs aus dem wTAO/USDC-Pool auf Uniswap, gelesen von der Ethereum-Blockchain.',
+  "Network values are read from the Bittensor blockchain (/api/network). Price and supply come from third-party providers (Taostats, with CoinGecko as backup). Data may be delayed or limited by third-party rate limits or network conditions and should not be relied on for real-time trading.":
+    'Netzwerkwerte kommen direkt aus der Bittensor-Blockchain (/api/network), Kurs und Umlaufmenge von Drittanbietern (Taostats, als Ersatz CoinGecko). Daten können verzögert oder durch Limits der Anbieter eingeschränkt sein und taugen nicht für Echtzeit-Handel.',
+  'Fear & Greed Index and global market metrics are sourced from CoinMarketCap. wTAO DEX trading data (Uniswap, etc.) is provided by DexScreener. When the stored price is older than 15 minutes, the price comes from the wTAO/USDC pool on Uniswap, read from the Ethereum blockchain.':
+    'Angst-&-Gier-Index und globale Marktdaten stammen von CoinMarketCap. wTAO-Handelsdaten von DEXen (Uniswap u. a.) liefert DexScreener. Ist der gespeicherte Kurs älter als 15 Minuten, kommt der Kurs aus dem wTAO/USDC-Pool auf Uniswap, gelesen von der Ethereum-Blockchain.',
   'This site is not financial, legal, or investment advice. Always verify critical information using authoritative sources and consult a professional before acting on any information found here.':
     'Diese Seite ist keine Finanz-, Rechts- oder Anlageberatung. Prüfe wichtige Angaben immer bei verlässlichen Quellen und frag eine Fachperson, bevor du danach handelst.',
   'All data is provided "as-is" without warranty of any kind; the authors disclaim any liability for losses arising from use of this site.':
     'Alle Daten ohne Gewähr. Die Autoren haften nicht für Verluste aus der Nutzung dieser Seite.',
-  'We use Cloudflare to improve security and performance; we do not collect or store personal user data unless you explicitly provide it.':
-    'Wir nutzen Cloudflare für Sicherheit und Geschwindigkeit. Persönliche Daten erheben oder speichern wir nicht, außer du gibst sie ausdrücklich an.',
+  'The site is delivered by Cloudflare for security and speed. It does not collect or store personal data unless you explicitly provide it.':
+    'Die Seite wird für Sicherheit und Geschwindigkeit über Cloudflare ausgeliefert. Persönliche Daten werden weder erhoben noch gespeichert, außer du gibst sie ausdrücklich an.',
   '“Bittensor”, “TAO” and other asset names are trademarks of their respective owners and are used here for identification only.':
     '„Bittensor“, „TAO“ und andere Namen sind Marken ihrer Inhaber und dienen hier nur der Kennzeichnung.',
-  'This product uses the Bittensor SDK, Taostats, Binance, CoinGecko, CoinMarketCap and DexScreener APIs and the euro reference rates of the European Central Bank and is not endorsed, certified, or affiliated with those providers.':
-    'Dieses Angebot nutzt die APIs von Bittensor SDK, Taostats, Binance, CoinGecko, CoinMarketCap und DexScreener sowie die Euro-Referenzkurse der Europäischen Zentralbank und steht in keiner Verbindung zu diesen Anbietern.',
+  'This product uses the Bittensor SDK, Taostats, CoinGecko, CoinMarketCap and DexScreener APIs and the euro reference rates of the European Central Bank and is not endorsed, certified, or affiliated with those providers.':
+    'Dieses Angebot nutzt die APIs von Bittensor SDK, Taostats, CoinGecko, CoinMarketCap und DexScreener sowie die Euro-Referenzkurse der Europäischen Zentralbank und steht in keiner Verbindung zu diesen Anbietern.',
   // about
   'What is this page?': 'Was ist diese Seite?',
   'bittensor-labs.com is a free, live dashboard for': 'bittensor-labs.com ist ein kostenloses Live-Dashboard für',
@@ -344,10 +346,10 @@ const DICT = {
   'Jump to section...': 'Zu Abschnitt springen …',
   // tooltips (whole lines)
   'TAO price history.': 'TAO-Kursverlauf.',
-  'Line chart: Taostats (15-minute points for 1D and 3D, daily points from 7D).': 'Linie: Taostats (15-Minuten-Werte für 1T und 3T, Tageswerte ab 7T).',
-  'Candles and volume: Binance, with Taostats as backup.': 'Kerzen und Volumen: Binance, Taostats als Ersatz.',
-  'EUR: show prices in euros (Binance, else the reference rate of the ECB).': 'EUR: Kurse in Euro zeigen (Binance, sonst Referenzkurs der EZB).',
-  'BTC / ETH / SOL: compare TAO with another coin, in % change.': 'BTC / ETH / SOL: TAO mit einer anderen Münze vergleichen, in % Veränderung.',
+  'Line chart: Taostats (15-minute points for 1D and 3D, hourly for 7D, daily beyond).': 'Linie: Taostats (15-Minuten-Werte für 1T und 3T, Stundenwerte für 7T, darüber Tageswerte).',
+  'Candles and volume: Taostats. Volume is the trading volume of the last 24 hours in dollars.': 'Kerzen und Volumen: Taostats. Volumen ist das Handelsvolumen der letzten 24 Stunden in Dollar.',
+  'EUR: show prices in euros (reference rate of the ECB).': 'EUR: Kurse in Euro zeigen (Referenzkurs der EZB).',
+  'BTC / ETH / SOL: compare TAO with another coin, in % change (Coin Metrics).': 'BTC / ETH / SOL: TAO mit einer anderen Münze vergleichen, in % Veränderung (Coin Metrics).',
   'Candle and Vol work for TAO only, not in compare mode.': 'Kerzen und Volumen gibt es nur für TAO, nicht im Vergleich.',
   'Rankings, three views:': 'Rangliste, drei Ansichten:',
   '• Emissions: daily τ emission per subnet': '• Emission: tägliche τ-Emission je Subnet',
@@ -429,8 +431,10 @@ const RULES = [
   [/^Today’s split of ([\d,.]+) τ across ([\d,]+) subnets$/, (m, a, b) => `Heutige Aufteilung von ${a} τ auf ${b} Subnets`],
   [/^Today’s split of daily emission across all subnets$/, () => 'Heutige Aufteilung der Emission auf alle Subnets'],
   [/^(\d+) other subnets$/, (m, n) => `${n} weitere Subnets`],
+  [/^(.+)M of (.+)M τ(?: · ~(.+))?$/, (m, a, b, c) => `${a} von ${b} Mio. τ${c ? ` · ~${c}` : ''}`],
   [/^(.+) of (.+) τ · ~(.+)$/, (m, a, b, c) => `${a} von ${b} τ · ~${c}`],
-  [/^Volume 24h (.+)$/, (m, v) => `Volumen 24h ${v}`],
+  [/^Last (3|10) readings: (.+)$/, (m, n, v) => `Letzte ${n} Werte: ${v}`],
+  [/^Volume 24h:? (.+)$/, (m, v) => `Volumen 24h ${v}`],
   [/^([\d,]+) neurons$/, (m, n) => `${n} Neuronen`],
   [/^Last halving: (.+)\. We called it to the minute\.$/, (m, d) => `Letztes Halving: ${d}. Wir haben es auf die Minute vorhergesagt.`],
   [/^Updated: (\d+)h ago$/, (m, h) => `Aktualisiert: vor ${h} Std.`],
@@ -488,7 +492,8 @@ function germanFormats(s) {
   s = s.replace(/\b(\d{1,2}):(\d{2}) ?(AM|PM)\b/g, (m, h, mi, ap) => `${to24(h, ap)}:${mi}`);
   // 1,234.56 -> 1.234,56 ; 12.5 -> 12,5 (not version numbers like 0.9.3)
   s = s.replace(/(?<![\w.,]|Score )(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+)(?![\d]|\.\d|,\d)/g, n => n.replace(/,/g, '\u0000').replace(/\./g, ',').replace(/\u0000/g, '.'));
-  return s;
+  // $1,92B -> $1,92 Mrd. (a German „Billion“ is a thousand times more)
+  return s.replace(/(?<=\d)([BM])(?![\w-])\.?/g, (m, u) => (u === 'B' ? '\u00a0Mrd.' : '\u00a0Mio.'));
 }
 function to24(h, ap) {
   let x = Number(h) % 12;
@@ -522,6 +527,10 @@ export function localizeChartLabel(label) {
   if (m) return `${m[3]}.${m[2]}.`;
   m = label.match(/^([A-Z][a-z]{2}) (\d{1,2})(?: (\d{2}:\d{2}))?$/);
   if (m && MONTH_DE[m[1]]) return `${m[2]}. ${MONTH_DE[m[1]]}${m[3] ? ' ' + m[3] : ''}`;
+  m = label.match(/^(\d{1,2})\/(\d{1,2})$/);
+  if (m) return `${m[2]}.${m[1]}.`;
+  m = label.match(/^([A-Z][a-z]{2}) '(\d{2})$/);
+  if (m && MONTH_DE[m[1]]) return `${MONTH_DE[m[1]]} ${m[2]}`;
   return translate(label);
 }
 const chartPlugin = {

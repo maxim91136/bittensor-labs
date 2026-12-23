@@ -1078,3 +1078,10 @@ html .cx-door-text { color: var(--r-text-2); font-size: 14px; }
 html .sn-link { color: inherit !important; text-decoration: none; }
 html .sn-link:hover, html .sn-link:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 .history-note { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--r-text-2); }
+
+/* Phones: the title keeps its badge, and long values ("$106,59 Mio.", „Beobachten“) stay inside their tile */
+@media (max-width: 600px) {
+  html #marketConditionsCard .market-title { -webkit-line-clamp: 3; }
+  html #marketConditionsCard .metric-value,
+  html #marketConditionsCard .metric-value-main { font-size: 20px !important; letter-spacing: 0 !important; }
+}

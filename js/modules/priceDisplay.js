@@ -9,9 +9,9 @@ import { formatPercent, formatCompact, readPercentValue } from './utils.js';
  * @returns {Object} { html: string, statuses: Object, overallStatus: 'ok'|'warning'|'error' }
  */
 export function buildApiStatusHtml({ networkData, taostats, taoPrice, fearAndGreed, dexData, cmcData }) {
-  function chip(status) {
+  function chip(status, unused = 'Partial') {
     const cls = status === 'ok' ? 'ok' : (status === 'partial' ? 'partial' : 'error');
-    const label = status === 'ok' ? 'OK' : (status === 'partial' ? 'Partial' : 'Error');
+    const label = status === 'ok' ? 'OK' : (status === 'partial' ? unused : 'Error');
     return `<span class="tooltip-chip ${cls}">${label}</span>`;
   }
 
@@ -23,14 +23,9 @@ export function buildApiStatusHtml({ networkData, taostats, taoPrice, fearAndGre
     taostatsStatus = (hasPrice && hasVol) ? 'ok' : 'partial';
   }
 
-  // Binance (derive from taoPrice._source)
-  let binanceStatus = 'error';
-  if (taoPrice && taoPrice._source === 'binance') {
-    binanceStatus = taoPrice.price ? 'ok' : 'error';
-  } else if (taoPrice && taoPrice.price) {
-    // Binance not used but price available from other source
-    binanceStatus = 'partial';
-  }
+  // Uniswap (wTAO): in use, or standing by while the price comes from another source
+  let uniswapStatus = 'error';
+  if (taoPrice?.price) uniswapStatus = String(taoPrice._source).startsWith('Uniswap') ? 'ok' : 'partial';
 
   // CoinGecko (derive from taoPrice._source if available)
   let coingeckoStatus = 'error';
@@ -68,10 +63,10 @@ export function buildApiStatusHtml({ networkData, taostats, taoPrice, fearAndGre
   const networkStatus = networkData ? 'ok' : 'error';
 
   // Calculate overall status
-  // Critical APIs: SDK, Taostats, Binance, CMC - if any has ERROR → critical (red)
+  // Critical: SDK, Taostats, CMC and a TAO price from any source - if any has ERROR → critical (red)
   // Non-critical: DexScreener, Alternative.me - if ERROR → warning (yellow)
   // CoinGecko PARTIAL is always OK (fallback)
-  const criticalApis = [networkStatus, taostatsStatus, binanceStatus, cmcStatus];
+  const criticalApis = [networkStatus, taostatsStatus, taoPrice?.price ? 'ok' : 'error', cmcStatus];
   const nonCriticalApis = [dexStatus, altMeStatus];
 
   let overallStatus = 'ok';
@@ -83,18 +78,18 @@ export function buildApiStatusHtml({ networkData, taostats, taoPrice, fearAndGre
 
   const lines = [];
   lines.push('<div>Status of all data sources powering the dashboard</div>');
-  // Order: Bittensor SDK, Taostats, Binance, CoinGecko, CMC, Alternative.me, DexScreener
+  // Order: Bittensor SDK, Taostats, Uniswap, CoinGecko, CMC, Alternative.me, DexScreener
   lines.push('<div style="margin-top:8px">' + chip(networkStatus) + ' Bittensor SDK</div>');
   lines.push('<div>' + chip(taostatsStatus) + ' Taostats</div>');
-  lines.push('<div>' + chip(binanceStatus) + ' Binance</div>');
-  lines.push('<div>' + chip(coingeckoStatus) + ' CoinGecko</div>');
+  lines.push('<div>' + chip(uniswapStatus, 'Backup') + ' Uniswap (wTAO)</div>');
+  lines.push('<div>' + chip(coingeckoStatus, 'Backup') + ' CoinGecko</div>');
   lines.push('<div>' + chip(cmcStatus) + ' CoinMarketCap</div>');
   lines.push('<div>' + chip(altMeStatus) + ' Alternative.me</div>');
   lines.push('<div>' + chip(dexStatus) + ' DexScreener</div>');
 
   return {
     html: lines.join(''),
-    statuses: { networkStatus, taostatsStatus, binanceStatus, coingeckoStatus, cmcStatus, altMeStatus, dexStatus },
+    statuses: { networkStatus, taostatsStatus, uniswapStatus, coingeckoStatus, cmcStatus, altMeStatus, dexStatus },
     overallStatus
   };
 }
@@ -198,15 +193,15 @@ export function updateTaoPrice(priceData, options = {}) {
   // Callback for market cap update
   if (onPriceUpdate) onPriceUpdate(priceData.price);
 
-  // Price tooltip: show percent changes (Binance primary for 24h, Taostats for longer ranges)
+  // Price tooltip: show percent changes
   try {
     const pill = document.getElementById('taoPricePill') || document.querySelector('.price-pill');
     if (pill) {
       const ts = window._taostats ?? null;
       const parts = [];
-      // 1h: Taostats only (Binance doesn't provide 1h)
+      // 1h: Taostats only
       const p1h = readPercentValue(ts, ['percent_change_1h','percent_change_1hr','pct_change_1h','percent_1h_change','percent_change_1Hour','percent_change_1hr']);
-      // 24h: Binance primary (real-time), Taostats fallback
+      // 24h: the change that belongs to the shown price, else Taostats
       const p24 = priceData.change24h ?? readPercentValue(ts, ['percent_change_24h','percent_change_24hr','pct_change_24h','percent_24h_change','percent_change_24hr']) ?? null;
       // 7d+: Taostats only
       const p7d = readPercentValue(ts, ['percent_change_7d','percent_change_7day','pct_change_7d','percent_change_7day']);
@@ -255,7 +250,7 @@ export function updateMarketCapAndFDV(price, circulatingSupply) {
     // Update Market Cap tooltip
     const mcBadge = document.querySelector('#marketCapCard .info-badge');
     if (mcBadge) {
-      const priceSource = window._priceSource || 'Binance';
+      const priceSource = window._priceSource || 'Taostats';
       const supplySource = window._circSupplySource || 'Taostats';
       const lines = [
         'Market capitalization = price × circulating supply',
@@ -270,7 +265,7 @@ export function updateMarketCapAndFDV(price, circulatingSupply) {
     // Update FDV tooltip
     const fdvBadge = document.querySelector('#fdvCard .info-badge');
     if (fdvBadge) {
-      const priceSource = window._priceSource || 'Binance';
+      const priceSource = window._priceSource || 'Taostats';
       const lines = [
         'Fully Diluted Valuation = price × max supply (21M TAO)',
         `Exact: $${fdv.toLocaleString('en-US', { maximumFractionDigits: 0 })}`,

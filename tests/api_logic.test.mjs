@@ -179,6 +179,7 @@ test('price_history: ranges, comparison coins, candles and the 404 cases', async
   assert.equal((await get('?coin=sol')).status, 404);
   const candles = await json(await get('?ohlcv=1'));
   assert.deepEqual(candles.volume, [{ x: 1, y: 9 }]);
+  assert.equal(candles.prices.length, candles.volume.length, 'a volume bar belongs to every point of the line');
   assert.deepEqual(candles.ohlcv[0], { x: 1, o: 1, h: 3, l: 0, c: 2 });
   assert.equal((await get('?range=999')).status, 404);
   assert.equal((await onRequest(ctx({ store: kv(), url: at('/api/price_history') }))).status, 404);
@@ -303,16 +304,16 @@ test('px proxy: only allow-listed hosts, paths and parameters pass', async () =>
   const run = (path, q = '') => onRequestGet({ params: { path }, request: new Request(at('/api/px/x', q)), waitUntil(p) { return p; } });
   try {
     assert.equal((await run(['evil', 'x'])).status, 404);
-    assert.equal((await run(['binance', 'admin'])).status, 404);
-    assert.equal((await run(['binance', 'ticker', '24hr'], '?symbol=TAOUSDT&other=1')).status, 200);
-    assert.equal(calls[0], 'https://data-api.binance.vision/api/v3/ticker/24hr?symbol=TAOUSDT', 'unknown parameters are dropped');
-    assert.equal((await run(['binance', 'ticker', '24hr'], '?symbol=../../etc')).status, 400);
+    assert.equal((await run(['binance', 'ticker', '24hr'])).status, 404);
+    assert.equal((await run(['coingecko', 'simple', 'price'], '?ids=bittensor&other=1')).status, 200);
+    assert.equal(calls[0], 'https://api.coingecko.com/api/v3/simple/price?ids=bittensor', 'unknown parameters are dropped');
+    assert.equal((await run(['coingecko', 'simple', 'price'], '?ids=../../etc')).status, 400);
     assert.equal((await run(['coingecko', 'coins', 'bittensor'])).status, 200);
     assert.equal(calls.length, 2);
     await run(['coingecko', 'coins', 'bittensor']);
     assert.equal(calls.length, 2, 'second call is answered from the cache');
     globalThis.fetch = async () => { throw new Error('down'); };
-    assert.equal((await run(['coingecko', 'simple', 'price'], '?ids=bittensor')).status, 502);
+    assert.equal((await run(['coingecko', 'simple', 'price'], '?ids=other')).status, 502);
     assert.equal((await onRequestGet({ params: {}, request: new Request(at('/x')), waitUntil() {} })).status, 404);
   } finally {
     globalThis.fetch = realFetch;

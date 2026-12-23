@@ -107,7 +107,7 @@ def eintragen(neu_json, history):
     if not r:
         return False
     neu_json["entries"].insert(0, {
-        "date": datum, "title": "Subnet moves of the week", "title_de": "Subnetz-Bewegungen der Woche",
+        "date": datum, "title": "Subnet moves of the week", "title_de": "Subnet-Bewegungen der Woche",
         "text": r["text"], "text_de": r["text_de"], "link": r["link"]})
     neu_json["entries"].sort(key=lambda e: e["date"], reverse=True)
     return True

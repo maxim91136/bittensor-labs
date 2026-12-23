@@ -81,6 +81,7 @@ details { margin-top: 13px; } summary { cursor: pointer; color: var(--text-2); f
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th, td { padding: 10px 13px; text-align: right; border-top: 1px solid var(--line); white-space: nowrap; }
+td.wrap { white-space: normal; }
 th { white-space: normal; vertical-align: bottom; color: var(--muted); font-size: 13px; font-weight: 500; border-top: 0; }
 th:nth-child(2), td:nth-child(2), .left th:first-child, .left td:first-child { text-align: left; }
 .left th:nth-child(2), .left td:nth-child(2) { text-align: right; }
@@ -150,3 +151,4 @@ footer a { color: var(--text-2); }
 }
 @media (prefers-reduced-motion: no-preference) { .facts > div, .steps a, .chips a { transition: border-color .15s; } }
 @media print { .top, footer { display: none; } }
+p { text-wrap: pretty; }

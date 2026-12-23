@@ -155,7 +155,7 @@ test('updateVolumeSignal: sets the card class and the tooltip, only touching cla
   await V.updateVolumeSignal(150, 8, 300);
   assert.ok(card.classList.contains('blink-green'));
   assert.match(badge.attrs['data-tooltip'], /^TAO trading volume in the last 24 hours\n\n/);
-  assert.match(badge.attrs['data-tooltip'], /Moving Averages:\nMA-2h: \$2\.00M \(\+10\.00%\)/);
+  assert.match(badge.attrs['data-tooltip'], /Moving Averages:\nLast 3 readings: \$2\.00M \(\+10\.00%\)/);
   assert.match(badge.attrs['data-tooltip'], /Last updated:/);
   assert.equal(sub.removed, true);
   card.classList.add('blink-red');

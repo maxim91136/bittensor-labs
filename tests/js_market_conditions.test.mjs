@@ -54,8 +54,8 @@ test('market conditions: fills signal, volume, price, phase, moving averages, co
   assert.ok(['phase-bullish', 'phase-bearish', 'phase-neutral'].some(c => parts.marketPhaseSection.classes.has(c)));
   assert.ok(['Bullish', 'Bearish', 'Caution', 'Watch', 'Neutral'].includes(parts.marketPhase.found['.metric-value'].textContent));
   const grid = parts.marketMAGrid.innerHTML;
-  assert.match(grid, /MA-2h:<\/span>\s*<span class="ma-value">\$118\.00M<\/span>\s*<span class="ma-change positive">\+1\.23%/);
-  assert.match(grid, /MA-4h/); assert.match(grid, /negative">-1\.40%/); assert.match(grid, /MA-7d:<\/span>\s*<span class="ma-value">\$1\.50B/);
+  assert.match(grid, /Last 3 readings:<\/span>\s*<span class="ma-value">\$118\.00M<\/span>\s*<span class="ma-change positive">\+1\.23%/);
+  assert.match(grid, /Last 10 readings/); assert.match(grid, /negative">-1\.40%/); assert.match(grid, /MA-7d:<\/span>\s*<span class="ma-value">\$1\.50B/);
   assert.ok(!/MA-3d/.test(grid));                       // no value, no row
   assert.match(parts.marketConfidence.textContent, /^Confidence: high \(60 samples, 25\.0h data\)$|^Confidence: /);
   assert.match(parts.marketLastUpdated.textContent, /Dec 9, 2026/);

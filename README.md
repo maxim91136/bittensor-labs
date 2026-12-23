@@ -3,7 +3,7 @@
 
 **Open dashboard for the Bittensor network (TAO): [bittensor-labs.com](https://bittensor-labs.com/)**
 
-Price and charts, halving countdown, subnet rankings, validators, supply and network data on one page. English and German, light and dark. No account, no cookies, no tracking. Independent project, not affiliated with the Opentensor Foundation. Started on November 3, 2025.
+Price and charts, next halving, subnet rankings, validators, supply and network data on one page. English and German, light and dark. No account, no cookies, no tracking. Independent project, not affiliated with the Opentensor Foundation. Started on November 3, 2025.
 
 The version is in [`VERSION`](VERSION), all changes with dates are in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -110,14 +110,14 @@ This terminal is an independent, community-run project provided for informationa
 | Source | Data Provided | Update Frequency |
 |--------|---------------|------------------|
 | **Bittensor SDK** | On-chain data: subnets, validators, neurons, issuance, block height | Every 10 min |
-| **Taostats** | Supply, validators, wallets, subnets, price history | Every 10 min |
-| **Binance** | Real-time TAO price, 24h volume, candlestick data, EUR/USD rate | Real-time (<1s) |
+| **Taostats** | Supply, validators, wallets, subnets, price history, candles, volume | Every 10 min |
+| **Coin Metrics** (Community Data, CC BY-NC 4.0) | BTC, ETH and SOL prices for the comparison lines | With the price history |
 | **CoinGecko** | Fallback price data | On-demand |
 | **CoinMarketCap** | Fear & Greed Index (current), global metrics, BTC dominance | Hourly |
 | **Alternative.me** | Fear & Greed historical (yesterday, week, month) | Daily |
 | **DexScreener** | wTAO DEX pairs, liquidity, trading volume | Every 15 min |
-| **Ethereum (Uniswap wTAO/USDC pool)** | TAO price while Binance is unavailable, read through PublicNode | Every minute |
-| **European Central Bank** | Euro reference rate while Binance is unavailable | Every working day |
+| **Ethereum (Uniswap wTAO/USDC pool)** | TAO price when the stored one is older than 15 minutes, read through PublicNode | Every minute |
+| **European Central Bank** | Euro reference rate | Every working day |
 
 ### Legal
 

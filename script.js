@@ -132,11 +132,13 @@ let _initialChartPromise = null;
 function loadInitialPriceChart() {
   if (_initialChartPromise) return _initialChartPromise;
   _initialChartPromise = (async () => {
+    const range = currentPriceRange;
     try {
       const [, priceHistory] = await Promise.all([
         (showEurPrices && !eurUsdRate) ? fetchEurUsdRate().catch(() => null) : null,
-        fetchPriceHistory(currentPriceRange)
+        fetchPriceHistory(range)
       ]);
+      if (range !== currentPriceRange) return; // another range was chosen meanwhile and draws itself
       if (priceHistory) {
         // Draw TAO right away; comparison lines follow as soon as they arrive
         syncChartConfig();
@@ -148,7 +150,7 @@ function loadInitialPriceChart() {
           showEthComparison ? fetchEthPriceHistory(currentPriceRange) : null,
           showSolComparison ? fetchSolPriceHistory(currentPriceRange) : null
         ]);
-        if (priceHistory && (btcHistory || ethHistory || solHistory)) {
+        if (range === currentPriceRange && priceHistory && (btcHistory || ethHistory || solHistory)) {
           syncChartConfig();
           createPriceChart(priceHistory, currentPriceRange, { btcHistory, ethHistory, solHistory });
         }
@@ -156,6 +158,8 @@ function loadInitialPriceChart() {
     } catch (e) {
       console.error('loadInitialPriceChart failed:', e);
       _initialChartPromise = null;
+    } finally {
+      document.getElementById('priceChartCard')?.classList.remove('loading');
     }
   })();
   return _initialChartPromise;
@@ -312,7 +316,7 @@ async function updateApiStatus(networkData, taostats, taoPrice) {
     }
 
     // Update badge based on overallStatus
-    // Critical APIs (SDK, Taostats, Binance, CMC) → error = red
+    // Critical APIs (SDK, Taostats, TAO price, CMC) → error = red
     // Non-critical (DexScreener, Alternative.me) → error = yellow warning
     // All OK (CoinGecko PARTIAL is fine) → green
     const colorMap = { ok: '#22c55e', warning: '#eab308', error: '#ef4444' };
@@ -393,7 +397,7 @@ async function refreshDashboard() {
   }
 
   // Update Volume Signal (Ampelsystem)
-  // Prefer Binance (taoPrice) for real-time 24h change, fallback to Taostats
+  // 24h change of the shown price, else Taostats
   const priceChange24h = taoPrice?.change24h ?? taostats?.percent_change_24h ?? null;
   if (taostats?.volume_24h) {
     updateVolumeSignal(taostats.volume_24h, priceChange24h, lastPrice);
@@ -599,7 +603,7 @@ async function initDashboard() {
   }
 
   // Initial Volume Signal (Ampelsystem) update
-  // Prefer Binance (taoPrice) for real-time 24h change, fallback to Taostats
+  // 24h change of the shown price, else Taostats
   const initPriceChange24h = taoPrice?.change24h ?? taostats?.percent_change_24h ?? null;
   if (taostats?.volume_24h) {
     updateVolumeSignal(taostats.volume_24h, initPriceChange24h, lastPrice);
@@ -685,26 +689,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.time-btn[data-range]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
 
-        // Show chart skeleton (optional)
-        const priceCard = btn.closest('.dashboard-card');
-        if (priceCard) priceCard.classList.add('loading');
-
         // Fetch EUR rate if needed
         if (showEurPrices && !eurUsdRate) await fetchEurUsdRate();
-
-        // Load data and redraw chart
-        const priceHistory = await fetchPriceHistory(currentPriceRange);
-        const [btcHistory, ethHistory, solHistory] = await Promise.all([
-          showBtcComparison ? fetchBtcPriceHistory(currentPriceRange) : null,
-          showEthComparison ? fetchEthPriceHistory(currentPriceRange) : null,
-          showSolComparison ? fetchSolPriceHistory(currentPriceRange) : null
-        ]);
-        if (priceHistory) {
-          syncChartConfig();
-          createPriceChart(priceHistory, currentPriceRange, { btcHistory, ethHistory, solHistory });
-        }
-        // Hide skeleton
-        if (priceCard) priceCard.classList.remove('loading');
+        await refreshPriceChart();
       });
     });
 

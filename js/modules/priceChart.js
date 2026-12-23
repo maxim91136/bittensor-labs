@@ -16,6 +16,7 @@ let _chartConfig = {
 
 // Lock to prevent concurrent chart refreshes
 let _isChartRefreshing = false;
+let _nextRefresh = null;
 
 /**
  * Update chart configuration
@@ -59,9 +60,9 @@ export async function refreshPriceChart(options) {
     fetchSolPriceHistory
   } = options;
 
-  // Prevent concurrent refreshes
+  // One refresh at a time; the newest request that came in meanwhile is drawn afterwards
   if (_isChartRefreshing) {
-    if (window._debug) console.debug('Chart refresh already in progress, skipping');
+    _nextRefresh = options;
     return;
   }
   _isChartRefreshing = true;
@@ -76,7 +77,7 @@ export async function refreshPriceChart(options) {
       _chartConfig.showEthComparison ? fetchEthPriceHistory(range) : null,
       _chartConfig.showSolComparison ? fetchSolPriceHistory(range) : null
     ]);
-    if (priceHistory) {
+    if (priceHistory && !_nextRefresh) {
       createPriceChart(priceHistory, range, { btcHistory, ethHistory, solHistory });
     }
   } catch (e) {
@@ -84,6 +85,9 @@ export async function refreshPriceChart(options) {
   } finally {
     if (priceCard) priceCard.classList.remove('loading');
     _isChartRefreshing = false;
+    const next = _nextRefresh;
+    _nextRefresh = null;
+    if (next) await refreshPriceChart(next);
   }
 }
 
@@ -422,7 +426,7 @@ export function createPriceChart(priceHistoryData, range, comparisonData = {}) {
             label: function(context) {
               // Volume tooltip
               if (context.dataset.label === 'Volume') {
-                return `Vol: ${context.parsed.y?.toLocaleString('en-US') || 'N/A'}`;
+                return `Volume 24h: $${context.parsed.y?.toLocaleString('en-US', { maximumFractionDigits: 0 }) || 'N/A'}`;
               }
               // Candlestick tooltip
               if (useCandlestick && context.raw?.o !== undefined) {
