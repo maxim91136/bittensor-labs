@@ -60,12 +60,12 @@ ${intro(lang)}
 <div class="stage" aria-live="off">${lanes}<div class="day">${f.day(lastT)}</div></div>
 <div class="band" aria-hidden="true">${band}<em></em></div>
 <p class="note">${de ? 'Der Streifen zeigt, wer wann vorne lag. Balken: Emission in TAO pro Tag, letzter Stand jedes Tages. Zwischen zwei Tagen gleitet die Anzeige nur.' : 'The strip shows who led when. Bars: emission in TAO per day, last reading of each day. Between two days the display merely glides.'}</p></div>
-<section class="card"><h2>${de ? 'Wer vorne lag' : 'Who led'}</h2><div class="scroll"><table class="left"><thead><tr><th>Subnet</th><th>${de ? 'Tage auf Platz 1' : 'Days in first place'}</th><th class="opt">${de ? 'Bestwert pro Tag' : 'Best day'}</th><th>${de ? 'Rang heute' : 'Rank now'}</th></tr></thead><tbody>${rows}</tbody></table></div>
+<section class="card"><h2>${de ? 'Wer vorne lag' : 'Who led'}</h2><div class="scroll"><table class="left"><thead><tr><th>Subnet</th><th>${de ? 'Tage auf Platz\u00a01' : 'Days in first place'}</th><th class="opt">${de ? 'Bestwert pro Tag' : 'Best day'}</th><th>${de ? 'Rang heute' : 'Rank now'}</th></tr></thead><tbody>${rows}</tbody></table></div>
 <p class="note">${de ? 'Tage mit Daten' : 'Days on record'}: ${f.n(days.length)}. ${de ? 'Ältere Werte fehlen, weil die Quelle bis Ende November 2026 keine brauchbaren Emissionen lieferte.' : 'Older values are left out: until late November 2026 the source delivered no usable emission data.'} ${de ? 'Stand' : 'Data as of'} ${f.time(lastT)}. ${de ? 'Die Emission ist eine Schätzung aus dem Anteil, den Taostats meldet. Ein Rang ist keine Empfehlung.' : 'Emission is an estimate derived from the share reported by Taostats. A rank is no recommendation.'}</p></section>`;
   return shell({
-    lang, path: '/race/', body, script: '/pages/race.js?v=2',
+    lang, path: '/race/', body, script: '/pages/race.js?v=3',
     title: `${de ? 'Das Rennen der Bittensor-Subnets' : 'The race of the Bittensor subnets'} | Bittensor-Labs`,
     description: de ? `Die Top 10 nach täglicher Emission als bewegtes Rennen, Tag für Tag: ${span}.` : `The top 10 by daily emission as a moving race, day by day: ${span}.`,
-    data: { days, names, leaders: leaders.slice(0, COLOURS), base: href(lang, '/subnet/') }
+    data: { days, names, leaders: leaders.slice(0, COLOURS) }
   });
 }

@@ -11,7 +11,7 @@ const setup = (selectors, opts = {}) => {
   const b = installBrowser({ selectors, ...opts });
   b.document.createElement = tag => new El(tag);
   b.document.createElementNS = (_, tag) => new El(tag);
-  b.document.createTextNode = text => ({ data: text });
+  b.document.createTextNode = text => ({ textContent: text });
   return b;
 };
 
@@ -56,7 +56,7 @@ test('pages.js: theme and language are kept, the table filters, the chart reads 
 test('race.js: plays from the start to the end, a stop rests on a whole day, the slider moves the day', async () => {
   const names = { 1: [[0, 'One']], 2: [[0, 'Two'], [2, 'Zwei']], 3: [[1, 'Three']] };
   const day = (d, list) => [Date.parse('2026-12-01T12:00:00Z') + d * 86400000, list];
-  const data = { days: [day(0, [['1', 10], ['2', 5]]), day(1, [['2', 12], ['1', 10], ['3', 1]]), day(2, [['2', 14], ['3', 9]])], names, leaders: ['1', '2'], base: '/subnet/' };
+  const data = { days: [day(0, [['1', 10], ['2', 5]]), day(1, [['2', 12], ['1', 10], ['3', 1]]), day(2, [['2', 14], ['3', 9]])], names, leaders: ['1', '2'] };
   const [play, speed, slider, label, mark] = ['play', 'speed', 'slider', 'day', 'mark'].map(n => new El(n));
   play.dataset = { play: 'Play', stop: 'Pause' };
   const stage = Object.assign(new El('stage'), { clientHeight: 550 });
@@ -68,7 +68,7 @@ test('race.js: plays from the start to the end, a stop rests on a whole day, the
   globalThis.setTimeout = fn => { start = fn; };
   let clock = performance.now();
   const step = ms => { clock += ms; b.frames.shift()?.(clock); };
-  const visible = () => stage.children.filter(c => c.style.display !== 'none').map(c => c.children[2].children[1].data);
+  const visible = () => stage.children.filter(c => c.style.display !== 'none').map(c => c.children[2].children[1].textContent);
   try {
     await import('../pages/race.js');
     assert.match(label.textContent, /3 Dec 2026/);

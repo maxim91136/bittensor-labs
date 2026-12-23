@@ -6,6 +6,7 @@
   const stage = document.querySelector('.stage');
   const [play, speed, slider, dayText, mark] = ['.play', '.speed', '.race input', '.day', '.band em'].map(s => document.querySelector(s));
   const locale = document.documentElement.lang === 'de' ? 'de-DE' : 'en-GB';
+  const home = document.documentElement.lang === 'de' ? '/de/subnet/' : '/subnet/';
   const number = new Intl.NumberFormat(document.documentElement.lang === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 0 });
   const end = data.days.length - 1;
   const DAYS_PER_SECOND = Math.max(1.8, end / 30); // a longer record still takes half a minute at most
@@ -24,7 +25,7 @@
     const slot = data.leaders.indexOf(id);
     if (slot >= 0) el.style.setProperty('--c', `var(--s${slot + 1})`);
     const pos = document.createElement('span'); pos.className = 'pos';
-    const who = document.createElement('a'); who.className = 'who'; who.href = data.base + id;
+    const who = document.createElement('a'); who.className = 'who'; who.href = `${home}${Number(id)}`;
     const small = document.createElement('small'); small.textContent = `SN${id}`;
     const name = document.createTextNode('');
     who.append(small, name);
@@ -60,7 +61,7 @@
       r.el.style.zIndex = String(LANES * 2 - Math.round(place));
       r.el.style.setProperty('--w', (v / max).toFixed(4));
       r.pos.textContent = String(shown.i + 1);
-      r.name.data = nameAt(id, near);
+      r.name.textContent = nameAt(id, near);
       r.val.textContent = `${number.format(shown.v)} τ`;
     }
     dayText.textContent = new Date(data.days[near][0]).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
