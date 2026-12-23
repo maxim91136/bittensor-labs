@@ -34,7 +34,8 @@ def _gross(t):
 
 def pick_pair(history):
     """(alt, neu): neuester Snapshot und der, der 7 Tage davor am nächsten liegt (innerhalb 24 h), sonst None."""
-    snaps = [(t, s) for s in history if isinstance(s, dict) and (t := _t(s.get("_timestamp"))) and s.get("entries")]
+    snaps = [(t, s) for s in history if isinstance(s, dict) and (t := _t(s.get("_timestamp"))) and s.get("entries")
+             and any(e.get("value", 1) for e in s["entries"])]
     if len(snaps) < 2:
         return None
     snaps.sort(key=lambda x: x[0])

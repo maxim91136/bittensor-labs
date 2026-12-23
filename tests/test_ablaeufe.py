@@ -226,6 +226,33 @@ class OwnerHauptprogrammTests(unittest.TestCase):
 
 # ---------------------------------------------------------------- Prognose, Tagesverläufe
 
+class KeineMessungTests(unittest.TestCase):
+    """Nullen und wiederholte Werte sind keine Messung und kommen nicht in den Verlauf."""
+
+    def lauf(self, werte, vorher):
+        def eintrag(liste):
+            return {"_timestamp": "2026-12-22T00:00:00+00:00", "entries": [{"id": str(i), "rank": i + 1, "value": w} for i, w in enumerate(liste)]}
+        with still(), mock.patch.object(top, "get_from_kv", return_value=[eintrag(vorher)]), \
+                mock.patch.object(top, "put_to_kv", return_value=True) as schreiben:
+            ok = top.append_to_history("k", eintrag(werte))
+        return ok, schreiben.called
+
+    def test_nur_nullen(self):
+        self.assertEqual(self.lauf([0, 0], [2, 1]), (False, False))
+
+    def test_wiederholung(self):
+        self.assertEqual(self.lauf([2, 1], [2, 1]), (True, False))
+
+    def test_neue_werte(self):
+        self.assertEqual(self.lauf([2, 0], [2, 1]), (True, True))
+
+    def test_prognose_ohne_nulltage(self):
+        def snap(tag, wert):
+            return {"_timestamp": f"2026-12-{tag}T00:00:00+00:00", "entries": [{"id": "7", "name": "a", "rank": 1, "value": wert}]}
+        x = prognose.SubnetFeatureExtractor([snap("01", 0), snap("02", 5)], 28)
+        self.assertEqual(len(x.window()), 1)
+
+
 class PrognoseTests(unittest.TestCase):
     """Welche Daten ins Modell gehen (Version 1.1)."""
 

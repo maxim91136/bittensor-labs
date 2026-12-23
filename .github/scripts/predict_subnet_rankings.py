@@ -162,7 +162,8 @@ class SubnetFeatureExtractor:
     """Extract prediction features from historical data."""
 
     def __init__(self, history: List[Dict], lookback_days: int):
-        self.history = history
+        # From 13 to 27 November 2026 the source delivered only zeros: no ranking, so not a snapshot
+        self.history = [s for s in history if any((e.get('value') or 0) > 0 for e in s.get('entries', []))]
         self.lookback_days = lookback_days
         self.cutoff_time = self._calculate_cutoff()
 

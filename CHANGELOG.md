@@ -15,6 +15,7 @@ All notable changes to this project will be documented in this file.
 - **Halving forecast**: a threshold that has already passed was still counted as a halving to come, so the emission was halved once too often. Halving #2 moves from December 2030 to about December 2029; the later dates move with it.
 - **Rank arrows compare with about 24 hours ago** (by time, not by number of snapshots), and the market cap view compares market cap ranks with each other. No arrow when there is no snapshot close enough.
 - **Two buttons without effect**: "Show more" in Alpha Pressure and the documentary were blocked by the site's own security policy. Both work again, without inline scripts.
+- **Emission history starts on 28 November 2026**: before that the source repeated the same 20 shares day after day (to 12 November) and then delivered only zeros (13 to 27 November). These snapshots no longer count for best ranks ("Fallen Giants"), rank arrows and the projection model. From now on a list of zeros or an exact repetition is not stored as a new reading.
 - **History protection**: when the stored history cannot be read, the run stops instead of starting a new, empty history.
 - **No invented values**: the network data returns "no value" instead of 7,200 TAO per day or 0; without an exchange rate prices stay in dollars. A Fear & Greed value of 0 counts as a value.
 - **Data time**: rankings and prices show the time of the source, not the time of the request.
