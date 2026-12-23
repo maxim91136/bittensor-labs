@@ -1,25 +1,7 @@
 // ===== Top Subnets Display Module (ES6) =====
 // Display card showing top 10 subnets with toggle views: Emissions, Market Cap, Hybrid
 
-/**
- * Format large numbers with K/M suffix
- */
-function formatCompact(num) {
-  if (!num || num === 0) return '-';
-  if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
-  if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
-  return num.toFixed(1);
-}
-
-/**
- * Format USD value compactly
- */
-function formatUsd(num) {
-  if (!num || num === 0) return '';
-  if (num >= 1000000) return '$' + (num / 1000000).toFixed(1) + 'M';
-  if (num >= 1000) return '$' + (num / 1000).toFixed(0) + 'K';
-  return '$' + num.toFixed(0);
-}
+import { esc, formatCompact, formatUsd, updatedText, fetchAgo, rankMap, rankDelta, rankArrow } from './shared.js';
 
 // Module state
 let currentView = 'emissions';
@@ -28,8 +10,8 @@ let cachedData = {
   topSubnets: [],
   alphaPrices: {},
   predictions: [],
-  history: [],
-  mcapHistory: [],
+  emissionAgo: {},   // rank maps one and seven days ago, by emission
+  mcapAgo: {},       // the same by market cap
   taoPrice: null,
   lastUpdated: null
 };
@@ -38,19 +20,19 @@ let cachedData = {
  * Fetch all required data for all views
  */
 async function fetchAllData() {
-  const [currentRes, historyRes, alphaRes, predictionsRes, taostatsRes, mcapHistoryRes] = await Promise.all([
+  const [currentRes, emissionAgo, alphaRes, predictionsRes, taostatsRes, mcapAgo] = await Promise.all([
     fetch('/api/top_subnets'),
-    fetch('/api/top_subnets_history?limit=96'),
+    fetchAgo('/api/top_subnets_history', ['1d', '7d']),
     fetch('/api/alpha_prices'),
     fetch('/api/subnet_predictions?top_n=20'),
     fetch('/api/taostats'),
-    fetch('/api/mcap_history?limit=168')  // 7 days @ hourly
+    fetchAgo('/api/mcap_history', ['1d', '7d'])
   ]);
 
   // Top subnets (emissions)
   if (currentRes.ok) {
     const data = await currentRes.json();
-    cachedData.topSubnets = data.top_subnets || [];
+    cachedData.topSubnets = (data.top_subnets || []).filter(s => Number(s.netuid) !== 0);  // SN0 is the root network, not a subnet
     cachedData.lastUpdated = data.last_updated || null;
   }
 
@@ -69,83 +51,16 @@ async function fetchAllData() {
     cachedData.predictions = data.predictions || [];
   }
 
-  // History (for rank changes)
-  if (historyRes.ok) {
-    const data = await historyRes.json();
-    cachedData.history = data.history || [];
-  }
+  // Rank changes: each view is compared with its own ranking
+  const maps = snaps => ({ d1: rankMap(snaps.ago['1d']), d7: rankMap(snaps.ago['7d']) });
+  cachedData.emissionAgo = maps(emissionAgo);
+  cachedData.mcapAgo = maps(mcapAgo);
 
   // TAO price for USD conversion
   if (taostatsRes.ok) {
     const data = await taostatsRes.json();
     cachedData.taoPrice = data.price || null;
   }
-
-  // MCap history (for MCap rank changes)
-  if (mcapHistoryRes.ok) {
-    const data = await mcapHistoryRes.json();
-    cachedData.mcapHistory = data.history || [];
-  }
-}
-
-/**
- * Build previous ranking map from history
- */
-function buildPrevRankMap() {
-  const prevRankMap = {};
-  if (cachedData.history.length >= 1) {
-    const prevSnapshot = cachedData.history[0];
-    const prevSubnets = prevSnapshot.entries || prevSnapshot.top_subnets || [];
-    prevSubnets.forEach((s, idx) => {
-      const netuid = s.id || s.netuid;
-      if (netuid) prevRankMap[parseInt(netuid)] = idx + 1;
-    });
-  }
-  return prevRankMap;
-}
-
-/**
- * Build 7-day MCap rank change map
- * Returns: { netuid: delta } where positive = moved up, negative = moved down
- */
-function buildMcap7dChangeMap() {
-  const changeMap = {};
-  const history = cachedData.mcapHistory;
-
-  if (history.length < 2) return changeMap;
-
-  // Current = most recent snapshot (last in array)
-  const current = history[history.length - 1];
-  // 7d ago = oldest snapshot we have (first in array, up to 7d back)
-  const oldest = history[0];
-
-  // Build current rank map
-  const currentRanks = {};
-  (current.entries || []).forEach((s, idx) => {
-    const netuid = parseInt(s.id || s.netuid);
-    if (netuid) currentRanks[netuid] = idx + 1;
-  });
-
-  // Build old rank map
-  const oldRanks = {};
-  (oldest.entries || []).forEach((s, idx) => {
-    const netuid = parseInt(s.id || s.netuid);
-    if (netuid) oldRanks[netuid] = idx + 1;
-  });
-
-  // Calculate delta for each subnet in current rankings
-  for (const netuid of Object.keys(currentRanks)) {
-    const nid = parseInt(netuid);
-    const currRank = currentRanks[nid];
-    const oldRank = oldRanks[nid];
-
-    if (oldRank !== undefined) {
-      // Delta: positive = improved (was lower rank, now higher)
-      changeMap[nid] = oldRank - currRank;
-    }
-  }
-
-  return changeMap;
 }
 
 /**
@@ -244,20 +159,17 @@ function updateTableHeader() {
 }
 
 /**
- * Champion titles for top 5 subnets (Boxing style)
- * SVG icons: Crown for P4P, Belt for federation champions, Gloves for contenders
+ * Titles above the ranks: champion, second, third, challengers (4 and 5), contenders (from 6)
  */
-const beltIcon = `<svg class="champion-belt-icon" viewBox="0 0 24 12" fill="currentColor"><path d="M2 4h3l1-2h12l1 2h3v4h-3l-1 2H6l-1-2H2V4zm5 1v2h10V5H7z"/></svg>`;
-const crownIcon = `<svg class="champion-crown-icon" viewBox="0 0 24 20" fill="currentColor"><path d="M2 16h20v3H2v-3zm1-1L5 6l4 5 3-8 3 8 4-5 2 9H3z"/></svg>`;
-const gloveIcon = `<svg class="champion-glove-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M4 8c0-2 1-4 4-4s4 2 4 4v2h1V8c0-2 1-4 4-4s4 2 4 4v8c0 4-3 6-6 6h-5c-3 0-6-2-6-6V8zm3 0v6h2V8c0-1-.5-2-1-2s-1 1-1 2zm10 0c0-1-.5-2-1-2s-1 1-1 2v6h2V8z"/></svg>`;
+const crownIcon = `<svg class="champion-crown-icon" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><path d="M2 16h20v3H2v-3zm1-1L5 6l4 5 3-8 3 8 4-5 2 9H3z"/></svg>`;
+const medalIcon = `<svg class="champion-medal-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 2h4l1 4 1-4h4l-3 7.3a7 7 0 1 1-4 0L7 2zm5 9.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z"/></svg>`;
 
 const championTitles = {
-  1: { title: `${crownIcon} P4P WORLD CHAMPION`, class: 'champion-p4p' },
-  2: { title: `${beltIcon} WBA WORLD CHAMPION`, class: 'champion-wba' },
-  3: { title: `${beltIcon} WBC WORLD CHAMPION`, class: 'champion-wbc' },
-  4: { title: `${beltIcon} IBF WORLD CHAMPION`, class: 'champion-ibf' },
-  5: { title: `${beltIcon} IBO WORLD CHAMPION`, class: 'champion-ibo' },
-  6: { title: `${gloveIcon} CONTENDERS`, class: 'champion-contender' }
+  1: { title: `${crownIcon} CHAMPION`, class: 'champion-first' },
+  2: { title: `${medalIcon} SECOND PLACE`, class: 'champion-second' },
+  3: { title: `${medalIcon} THIRD PLACE`, class: 'champion-third' },
+  4: { title: 'CHALLENGERS', class: 'champion-challenger' },
+  6: { title: 'CONTENDERS', class: 'champion-contender' }
 };
 
 /**
@@ -265,8 +177,7 @@ const championTitles = {
  */
 function renderTable(displayList) {
   const data = getSortedData();
-  const prevRankMap = buildPrevRankMap();
-  const mcap7dChangeMap = buildMcap7dChangeMap();
+  const ago = currentView === 'mcap' ? cachedData.mcapAgo : cachedData.emissionAgo;
 
   // Update header for current view
   updateTableHeader();
@@ -282,9 +193,9 @@ function renderTable(displayList) {
     // For hybrid view: blur rows 4-10 (teaser mode) - unless unlocked
     const isBlurred = currentView === 'hybrid' && item.rank > 3 && !proUnlocked;
 
-    // Champion title row for top 5 + Contenders header at rank 6
+    // Title row above ranks 1, 2, 3, 4 and 6
     let championRow = '';
-    if (item.rank <= 6 && championTitles[item.rank]) {
+    if (championTitles[item.rank]) {
       const champ = championTitles[item.rank];
       const titleBlurClass = isBlurred ? ' blurred-row' : '';
       championRow = `<tr class="champion-title-row ${champ.class}${titleBlurClass}">
@@ -297,36 +208,14 @@ function renderTable(displayList) {
     const marketCap = formatCompact(marketCapTao);
     const marketCapUsd = taoPrice ? formatUsd(marketCapTao * taoPrice) : '';
 
-    // Rank change indicator (not for hybrid - it uses probability column)
-    let changeHtml = '';
-    const prevRank = prevRankMap[item.netuid];
+    // Arrow: rank change over about 24 hours. Not in the hybrid view, whose order is the model's own.
+    const changeHtml = currentView === 'hybrid' ? '' : rankArrow(rankDelta(ago.d1, item.netuid, item.rank));
 
-    if (currentView !== 'hybrid') {
-      if (prevRank === undefined && Object.keys(prevRankMap).length > 0) {
-        changeHtml = ' <span class="rank-new">NEW</span>';
-      } else if (prevRank > item.rank) {
-        const diff = prevRank - item.rank;
-        changeHtml = ` <span class="rank-up">▲${diff}</span>`;
-      } else if (prevRank < item.rank) {
-        const diff = item.rank - prevRank;
-        changeHtml = ` <span class="rank-down">▼${diff}</span>`;
-      }
-    }
-
-    // 7-day rank change - different source per view
-    // Emissions/Hybrid: ML predictions (emission ranking based)
-    // MCap: MCap history (market cap ranking based)
+    // 7 days. Hybrid: the emission rank movement the model worked with.
+    const rankDelta7d = (currentView === 'hybrid'
+      ? item.trend?.rank_delta_7d
+      : rankDelta(ago.d7, item.netuid, item.rank)) || 0;
     let rank7dHtml = '';
-    let rankDelta7d = 0;
-
-    if (currentView === 'mcap') {
-      // Use MCap history for MCap view
-      rankDelta7d = mcap7dChangeMap[item.netuid] || 0;
-    } else {
-      // Use ML predictions for emissions/hybrid
-      rankDelta7d = item.trend?.rank_delta_7d || 0;
-    }
-
     if (rankDelta7d !== 0) {
       const sign = rankDelta7d > 0 ? '+' : '';
       const colorClass = rankDelta7d > 0 ? 'rank-7d-up' : 'rank-7d-down';
@@ -343,7 +232,7 @@ function renderTable(displayList) {
       thirdColClass = 'share-col';
     }
 
-    // Alert: Zero emissions in Market Cap view = potential overvaluation
+    // Market cap view: subnets that currently receive no emission are marked
     const isZeroEmission = currentView === 'mcap' && parseFloat(item.daily) === 0;
 
     // Momentum indicator for strong movers (2+ rank change in 7d)
@@ -362,11 +251,11 @@ function renderTable(displayList) {
     if (momentumClass) rowClass += ' ' + momentumClass;
 
     // Warning indicator for zero emission subnets
-    const emissionWarning = isZeroEmission ? ' <span class="emission-warning" title="No emissions - speculative value">!</span>' : '';
+    const emissionWarning = isZeroEmission ? ' <span class="emission-warning" title="No emission at the moment">!</span>' : '';
 
     return `${championRow}<tr class="${rowClass}">
       <td class="rank-col">${item.rank}${changeHtml}${rank7dHtml}</td>
-      <td class="subnet-col"><span class="sn-id">SN${item.netuid}</span> ${item.name}${emissionWarning}</td>
+      <td class="subnet-col"><span class="sn-id">SN${item.netuid}</span> ${esc(item.name)}${emissionWarning}</td>
       <td class="${thirdColClass}">${thirdColValue}</td>
       <td class="daily-col">${isZeroEmission ? '<span class="zero-emission">0.00τ</span>' : item.daily + 'τ'}</td>
       <td class="price-col">${alphaPrice === '-' ? '-' : alphaPrice + 'τ'}</td>
@@ -441,10 +330,7 @@ export async function loadTopSubnetsDisplay(displayList) {
 
     // Update timestamp from API data
     const updateEl = document.getElementById('subnetsUpdate');
-    if (updateEl && cachedData.lastUpdated) {
-      const date = new Date(cachedData.lastUpdated);
-      updateEl.textContent = `Updated: ${date.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`;
-    }
+    if (updateEl) updateEl.textContent = updatedText(cachedData.lastUpdated);
   } catch (err) {
     console.error('Error loading top subnets for display:', err);
     displayList.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;">Error loading subnet data</td></tr>';

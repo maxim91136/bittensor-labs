@@ -145,7 +145,7 @@ export function updateTaoPrice(priceData, options = {}) {
     const displayPrice = showEurPrices && eurUsdRate
       ? priceData.price / eurUsdRate
       : priceData.price;
-    const symbol = showEurPrices ? '€' : '$';
+    const symbol = showEurPrices && eurUsdRate ? '€' : '$';
     priceEl.textContent = `${symbol}${displayPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     priceEl.classList.remove('skeleton-text');
 

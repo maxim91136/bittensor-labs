@@ -585,9 +585,7 @@ html #marketConditionsCard .ma-title { font-size: 12px !important; letter-spacin
 
 /* Subnet league: keep the championship idea, lose the terminal costume */
 html #topSubnetsCard td, html #topSubnetsCard th { border-color: var(--r-border) !important; }
-html #topSubnetsCard tr[class*="champion"] td,
-html #topSubnetsCard .champion-row td,
-html #topSubnetsCard .belt-row td { font-family: var(--r-head) !important; letter-spacing: 0.08em !important; }
+html #topSubnetsCard tr[class*="champion"] td { font-family: var(--r-head) !important; letter-spacing: 0.08em !important; }
 
 /* Header: compact on phones */
 @media (max-width: 560px) {
@@ -905,8 +903,6 @@ html body .fold-card > .fold-head::after { flex: none !important; margin-left: a
    vitals on phones, newcomers table, market notes
    ========================================================================== */
 /* Fear & Greed: plain gauge instead of the spoon/barometer */
-html #fngCard .fng-side-status, html #fngCard .matrix-quote, html #fngCard .fng-spoon-bg,
-html #fngCard .fng-barometer, html #fngCard #fngTimelineText { display: none !important; }
 html #fngCard .fng-card-body { background: none !important; min-height: 0 !important; height: auto !important; padding: 0 !important; margin: 0 !important; display: block !important; border: 0 !important; box-shadow: none !important; }
 html #fngCard, html #fngCard.fng-red, html #fngCard.fng-yellow, html #fngCard.fng-green { box-shadow: none !important; }
 html #fngCard.is-open { border-color: var(--r-border) !important; }

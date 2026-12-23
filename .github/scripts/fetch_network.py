@@ -22,6 +22,191 @@ KNOWN_HALVINGS = [
     }
 ]
 
+def compute_halving_estimates(current_issuance: float, thresholds: List[int], avg_emission_per_day: float, method: str, emission_7d_val: float = None, emission_30d_val: float = None, last_halving_ts: int = None, pre_halving_emission: float = None):
+    """
+    Compute ETAs for a series of halving thresholds using Triple-Precision GPS methodology:
+
+    1. Post-Halving (0-7d): Doug's Cheat - Use actual pre-halving emission / 2^n
+       - Zero contamination during data stabilization period
+       - Real emission data instead of theoretical approximation
+
+    2. Long-Range (>30d away): 30d average emission
+       - Stable, noise-resistant for distant horizons
+
+    3. Terminal Approach (<30d away): 7d average emission
+       - Real-time calibration for final precision
+
+    This distance-adaptive precision system ensures:
+    - Clean projections immediately post-halving (Doug's Cheat)
+    - Stable long-term forecasts (30d smoothing)
+    - Accurate near-term countdowns (7d responsiveness)
+    """
+    estimates = []
+    now_dt = datetime.now(timezone.utc)
+    real_now = datetime.now(timezone.utc)  # Keep real time for post-halving checks
+
+    # Base emission: Use Doug's Cheat (actual pre-halving emission) or fallback to protocol default
+    PROTOCOL_BASE_EMISSION = 7200.0  # τ/day (fallback)
+    base_emission = pre_halving_emission if pre_halving_emission is not None else PROTOCOL_BASE_EMISSION
+
+    # validate inputs
+    try:
+        cur = float(current_issuance) if current_issuance is not None else None
+    except Exception:
+        cur = None
+
+    if cur is None or avg_emission_per_day is None:
+        # cannot project: return placeholder entries
+        for th in thresholds:
+            try:
+                th_val = float(th)
+            except Exception:
+                th_val = th
+            estimates.append({'threshold': th_val, 'remaining': None, 'days': None, 'eta': None, 'method': method})
+        return estimates
+
+    emission = float(avg_emission_per_day)
+    # 1-based step counter for each halving event
+    step = 1
+    # iterate thresholds sequentially and simulate
+    for th in thresholds:
+        try:
+            th_val = float(th)
+        except Exception:
+            th_val = None
+        if th_val is None:
+            estimates.append({'threshold': th, 'remaining': None, 'days': None, 'eta': None, 'method': method, 'emission_used': None, 'step': None})
+            continue
+
+        # Already passed: no remaining amount, and the ETA is the real moment of that halving
+        # when it is known. The current issuance stays as it is. Setting it back to the threshold
+        # would count everything issued since the last halving a second time and push every later
+        # date back (with 1.36M τ issued since December 2025 that was a full year).
+        # The emission is not halved here: avg_emission_per_day is already the current rate.
+        if cur >= th_val:
+            passed_at = None
+            is_latest_passed = all(float(t) <= th_val or float(t) > cur for t in thresholds)
+            if last_halving_ts is not None and is_latest_passed:
+                passed_at = datetime.fromtimestamp(last_halving_ts / 1000.0, tz=timezone.utc).isoformat()
+            estimates.append({'threshold': th_val, 'remaining': 0.0, 'days': 0.0, 'eta': passed_at, 'method': method, 'emission_used': round(emission, 6) if emission is not None else None, 'step': step})
+            step += 1
+            continue
+
+        # If emission is not positive, we cannot reach the threshold
+        if emission is None or emission <= 0:
+            estimates.append({'threshold': th_val, 'remaining': round(th_val - cur, 6), 'days': None, 'eta': None, 'method': method, 'emission_used': emission, 'step': step})
+            step += 1
+            continue
+
+        remaining = th_val - cur
+
+        # ===== Triple-Precision GPS Emission Selection =====
+        # Use theoretical emission until we have clean (non-contaminated) empirical data
+        # Clean thresholds: 7d average needs 7 days post-halving, 30d needs 30 days post-halving
+
+        emission_to_use = emission
+        method_used = method
+        gps_stage = None
+        confidence = 'medium'
+        data_clean_in_days = None
+
+        # Calculate how many halvings have occurred (for emission calculation)
+        halvings_completed = step - 1  # step 1 = no halvings yet, step 2 = 1 halving, etc.
+        halved_emission = base_emission / (2 ** halvings_completed)  # Doug's Cheat: use actual pre-halving emission
+
+        # Check days since last halving (use REAL time, not simulated time)
+        days_since_halving = None
+        if last_halving_ts is not None:
+            seconds_since_halving = (real_now.timestamp() - last_halving_ts / 1000.0)
+            days_since_halving = seconds_since_halving / 86400.0
+
+        # Determine emission source based on data cleanliness
+        # Method name: Use 'empirical_halved' if we have real pre-halving data, otherwise 'theoretical'
+        halved_method_name = 'empirical_halved' if pre_halving_emission is not None else 'theoretical'
+
+        if days_since_halving is not None and days_since_halving < 7.0:
+            # Stage 1: Post-halving (0-7d) - ALL emissions contaminated
+            # Use Doug's Cheat: actual pre-halving emission halved
+            emission_to_use = halved_emission
+            method_used = halved_method_name
+            gps_stage = 'post_halving_stabilization'
+            confidence = 'empirical_halved' if pre_halving_emission is not None else 'protocol_defined'
+            data_clean_in_days = 7.0 - days_since_halving
+
+        elif days_since_halving is not None and days_since_halving < 30.0:
+            # Transition period (7-30d): 7d clean, but 30d still contaminated
+            days_estimate = remaining / emission if emission > 0 else float('inf')
+
+            if days_estimate < 7 and emission_7d_val is not None and emission_7d_val > 0:
+                # Terminal approach: 7d is clean and already reflects post-halving emission
+                # NO ratio needed - use 7d directly for real-time precision
+                emission_to_use = emission_7d_val
+                method_used = 'emission_7d'
+                gps_stage = 'terminal_approach_transition'
+                confidence = 'high'
+                data_clean_in_days = None  # 7d data already clean
+            else:
+                # Long-range: 30d still contaminated, use Doug's Cheat
+                emission_to_use = halved_emission
+                method_used = halved_method_name
+                gps_stage = 'long_range_transition'
+                confidence = 'empirical_halved' if pre_halving_emission is not None else 'protocol_defined'
+                data_clean_in_days = 30.0 - days_since_halving
+
+        else:
+            # Normal GPS operation (>30d since halving): both 7d and 30d are clean
+            days_estimate = remaining / emission if emission > 0 else float('inf')
+
+            if days_estimate < 7 and emission_7d_val is not None and emission_7d_val > 0:
+                # Stage 3: Terminal approach (<7d away) - use 7d for real-time precision
+                # After >30d post-halving, emission_7d_val already reflects current emission
+                # NO ratio needed - the 7d data is clean and accurate
+                emission_to_use = emission_7d_val
+                method_used = 'emission_7d'
+                gps_stage = 'terminal_approach'
+                confidence = 'high'
+            else:
+                # Long-range (>7d away) - use 30d for noise-resistant stability
+                emission_to_use = emission
+                method_used = method
+                gps_stage = 'long_range'
+                confidence = 'high'
+
+        days = remaining / emission_to_use
+        eta = now_dt + timedelta(days=days)
+
+        # Build estimate entry with GPS metadata
+        estimate_entry = {
+            'threshold': th_val,
+            'remaining': round(remaining, 6),
+            'days': round(days, 3),
+            'eta': eta.isoformat(),
+            'method': method_used,
+            'emission_used': round(emission_to_use, 6),
+            'step': step,
+            'gps_stage': gps_stage,
+            'confidence': confidence
+        }
+
+        # Add days_since_halving if available
+        if days_since_halving is not None:
+            estimate_entry['days_since_halving'] = round(days_since_halving, 2)
+
+        # Add data_clean_in_days if applicable
+        if data_clean_in_days is not None:
+            estimate_entry['data_clean_in_days'] = round(data_clean_in_days, 2)
+
+        estimates.append(estimate_entry)
+
+        # advance simulation: jump to threshold time and issuance, then halve emission (base emission, not the adaptive one)
+        now_dt = eta
+        cur = th_val
+        emission = emission / 2.0 if emission > 0 else emission
+        step += 1
+
+    return estimates
+
+
 def fetch_metrics() -> Dict[str, Any]:
     """Fetch Bittensor network metrics: block, subnets, validators, neurons, emission"""
     subtensor = bt.Subtensor(network=NETWORK)
@@ -530,187 +715,6 @@ def fetch_metrics() -> Dict[str, Any]:
         if vals:
             avg_for_projection = sum(vals) / len(vals)
             projection_method = 'mean_from_intervals'
-
-    def compute_halving_estimates(current_issuance: float, thresholds: List[int], avg_emission_per_day: float, method: str, emission_7d_val: float = None, emission_30d_val: float = None, last_halving_ts: int = None, pre_halving_emission: float = None):
-        """
-        Compute ETAs for a series of halving thresholds using Triple-Precision GPS methodology:
-
-        1. Post-Halving (0-7d): Doug's Cheat - Use actual pre-halving emission / 2^n
-           - Zero contamination during data stabilization period
-           - Real emission data instead of theoretical approximation
-
-        2. Long-Range (>30d away): 30d average emission
-           - Stable, noise-resistant for distant horizons
-
-        3. Terminal Approach (<30d away): 7d average emission
-           - Real-time calibration for final precision
-
-        This distance-adaptive precision system ensures:
-        - Clean projections immediately post-halving (Doug's Cheat)
-        - Stable long-term forecasts (30d smoothing)
-        - Accurate near-term countdowns (7d responsiveness)
-        """
-        estimates = []
-        now_dt = datetime.now(timezone.utc)
-        real_now = datetime.now(timezone.utc)  # Keep real time for post-halving checks
-
-        # Base emission: Use Doug's Cheat (actual pre-halving emission) or fallback to protocol default
-        PROTOCOL_BASE_EMISSION = 7200.0  # τ/day (fallback)
-        base_emission = pre_halving_emission if pre_halving_emission is not None else PROTOCOL_BASE_EMISSION
-
-        # validate inputs
-        try:
-            cur = float(current_issuance) if current_issuance is not None else None
-        except Exception:
-            cur = None
-
-        if cur is None or avg_emission_per_day is None:
-            # cannot project: return placeholder entries
-            for th in thresholds:
-                try:
-                    th_val = float(th)
-                except Exception:
-                    th_val = th
-                estimates.append({'threshold': th_val, 'remaining': None, 'days': None, 'eta': None, 'method': method})
-            return estimates
-
-        emission = float(avg_emission_per_day)
-        # 1-based step counter for each halving event
-        step = 1
-        # iterate thresholds sequentially and simulate
-        for th in thresholds:
-            try:
-                th_val = float(th)
-            except Exception:
-                th_val = None
-            if th_val is None:
-                estimates.append({'threshold': th, 'remaining': None, 'days': None, 'eta': None, 'method': method, 'emission_used': None, 'step': None})
-                continue
-
-            # If we've already passed this threshold, mark zero but DON'T halve emission
-            # (avg_emission_per_day is already the current post-halving rate)
-            if cur >= th_val:
-                # emission_used is the emission that was in effect for reaching this threshold
-                estimates.append({'threshold': th_val, 'remaining': 0.0, 'days': 0.0, 'eta': now_dt.isoformat(), 'method': method, 'emission_used': round(emission, 6) if emission is not None else None, 'step': step})
-                # Don't halve - we're using current emission rate which is already post-halving
-                # keep current time and issuance at least at threshold
-                cur = th_val
-                step += 1
-                continue
-
-            # If emission is not positive, we cannot reach the threshold
-            if emission is None or emission <= 0:
-                estimates.append({'threshold': th_val, 'remaining': round(th_val - cur, 6), 'days': None, 'eta': None, 'method': method, 'emission_used': emission, 'step': step})
-                step += 1
-                continue
-
-            remaining = th_val - cur
-
-            # ===== Triple-Precision GPS Emission Selection =====
-            # Use theoretical emission until we have clean (non-contaminated) empirical data
-            # Clean thresholds: 7d average needs 7 days post-halving, 30d needs 30 days post-halving
-
-            emission_to_use = emission
-            method_used = method
-            gps_stage = None
-            confidence = 'medium'
-            data_clean_in_days = None
-
-            # Calculate how many halvings have occurred (for emission calculation)
-            halvings_completed = step - 1  # step 1 = no halvings yet, step 2 = 1 halving, etc.
-            halved_emission = base_emission / (2 ** halvings_completed)  # Doug's Cheat: use actual pre-halving emission
-
-            # Check days since last halving (use REAL time, not simulated time)
-            days_since_halving = None
-            if last_halving_ts is not None:
-                seconds_since_halving = (real_now.timestamp() - last_halving_ts / 1000.0)
-                days_since_halving = seconds_since_halving / 86400.0
-
-            # Determine emission source based on data cleanliness
-            # Method name: Use 'empirical_halved' if we have real pre-halving data, otherwise 'theoretical'
-            halved_method_name = 'empirical_halved' if pre_halving_emission is not None else 'theoretical'
-
-            if days_since_halving is not None and days_since_halving < 7.0:
-                # Stage 1: Post-halving (0-7d) - ALL emissions contaminated
-                # Use Doug's Cheat: actual pre-halving emission halved
-                emission_to_use = halved_emission
-                method_used = halved_method_name
-                gps_stage = 'post_halving_stabilization'
-                confidence = 'empirical_halved' if pre_halving_emission is not None else 'protocol_defined'
-                data_clean_in_days = 7.0 - days_since_halving
-
-            elif days_since_halving is not None and days_since_halving < 30.0:
-                # Transition period (7-30d): 7d clean, but 30d still contaminated
-                days_estimate = remaining / emission if emission > 0 else float('inf')
-
-                if days_estimate < 7 and emission_7d_val is not None and emission_7d_val > 0:
-                    # Terminal approach: 7d is clean and already reflects post-halving emission
-                    # NO ratio needed - use 7d directly for real-time precision
-                    emission_to_use = emission_7d_val
-                    method_used = 'emission_7d'
-                    gps_stage = 'terminal_approach_transition'
-                    confidence = 'high'
-                    data_clean_in_days = None  # 7d data already clean
-                else:
-                    # Long-range: 30d still contaminated, use Doug's Cheat
-                    emission_to_use = halved_emission
-                    method_used = halved_method_name
-                    gps_stage = 'long_range_transition'
-                    confidence = 'empirical_halved' if pre_halving_emission is not None else 'protocol_defined'
-                    data_clean_in_days = 30.0 - days_since_halving
-
-            else:
-                # Normal GPS operation (>30d since halving): both 7d and 30d are clean
-                days_estimate = remaining / emission if emission > 0 else float('inf')
-
-                if days_estimate < 7 and emission_7d_val is not None and emission_7d_val > 0:
-                    # Stage 3: Terminal approach (<7d away) - use 7d for real-time precision
-                    # After >30d post-halving, emission_7d_val already reflects current emission
-                    # NO ratio needed - the 7d data is clean and accurate
-                    emission_to_use = emission_7d_val
-                    method_used = 'emission_7d'
-                    gps_stage = 'terminal_approach'
-                    confidence = 'high'
-                else:
-                    # Long-range (>7d away) - use 30d for noise-resistant stability
-                    emission_to_use = emission
-                    method_used = method
-                    gps_stage = 'long_range'
-                    confidence = 'high'
-
-            days = remaining / emission_to_use
-            eta = now_dt + timedelta(days=days)
-
-            # Build estimate entry with GPS metadata
-            estimate_entry = {
-                'threshold': th_val,
-                'remaining': round(remaining, 6),
-                'days': round(days, 3),
-                'eta': eta.isoformat(),
-                'method': method_used,
-                'emission_used': round(emission_to_use, 6),
-                'step': step,
-                'gps_stage': gps_stage,
-                'confidence': confidence
-            }
-
-            # Add days_since_halving if available
-            if days_since_halving is not None:
-                estimate_entry['days_since_halving'] = round(days_since_halving, 2)
-
-            # Add data_clean_in_days if applicable
-            if data_clean_in_days is not None:
-                estimate_entry['data_clean_in_days'] = round(data_clean_in_days, 2)
-
-            estimates.append(estimate_entry)
-
-            # advance simulation: jump to threshold time and issuance, then halve emission (base emission, not the adaptive one)
-            now_dt = eta
-            cur = th_val
-            emission = emission / 2.0 if emission > 0 else emission
-            step += 1
-
-        return estimates
 
     try:
         cur_iss = result.get('totalIssuanceHuman')

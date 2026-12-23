@@ -112,10 +112,10 @@ for (const [name, fn, coin, symbol, slug] of [['BTC', P.fetchBtcPriceHistory, 'b
   }));
 }
 
-test('EUR/USD rate: taken from Binance, remembered, replaced by a fixed fallback when unreachable', run(async () => {
+test('EUR/USD rate: taken from Binance, remembered, null (never a made-up rate) when unreachable', run(async () => {
   globalThis.fetch = fakeFetch({ [`${BIN}/ticker/price`]: 500 });
-  assert.equal(await P.fetchEurUsdRate(), 0.92);
-  assert.equal(P.getEurUsdRate(), 0.92);
+  assert.equal(await P.fetchEurUsdRate(), null);
+  assert.equal(P.getEurUsdRate(), null);
   P.setEurUsdRate(null);
   globalThis.fetch = fakeFetch({ [`${BIN}/ticker/price`]: { price: '1.08' } });
   assert.equal(await P.fetchEurUsdRate(), 1.08);
@@ -123,7 +123,7 @@ test('EUR/USD rate: taken from Binance, remembered, replaced by a fixed fallback
   assert.equal(await P.fetchEurUsdRate(), 1.08, 'second call does not fetch');
   P.setEurUsdRate(null);
   globalThis.fetch = fakeFetch({ [BIN]: new Error('x') });
-  assert.equal(await P.fetchEurUsdRate(), 0.92);
+  assert.equal(await P.fetchEurUsdRate(), null);
 }));
 
 test('fetchCirculatingSupply: Taostats, then CoinGecko, then null; the source is recorded', run(async () => {

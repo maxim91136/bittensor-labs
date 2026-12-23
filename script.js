@@ -96,8 +96,7 @@ import {
   initThemeToggle
 } from './js/modules/themeToggle.js';
 import {
-  initSoundToggle,
-  initFngBadgePosition
+  initSoundToggle
 } from './js/modules/uiHelpers.js';
 
 // ===== State Management =====
@@ -238,78 +237,6 @@ window._showSinceMs = 1000 * 60 * 60 * 24; // show "since" text for 24h after a 
 // Toggle to enable debugging messages in console: set `window._debug = true` at runtime
 window._debug = false;
 
-/**
- * Switch the Fear&Greed spoon variant at runtime.
- * Usage: window.setFngSpoonVariant('deep') or ('flat')
- */
-window.setFngSpoonVariant = function(variant) {
-  try {
-    const card = document.getElementById('fngCard');
-    if (!card) return false;
-    if (variant === 'flat') {
-      card.classList.add('fng-spoon-flat');
-    } else {
-      card.classList.remove('fng-spoon-flat');
-    }
-    // Toggle display of variant groups (additional safeguard)
-    document.querySelectorAll('.spoon-variant').forEach(g => {
-      if (g.classList.contains('variant-' + variant)) g.style.display = '';
-      else g.style.display = 'none';
-    });
-    return true;
-  } catch (e) {
-    console.warn('setFngSpoonVariant failed', e);
-    return false;
-  }
-};
-
-/**
- * Use user-supplied graphics for the spoon gauge.
- * darkPath and lightPath are relative URLs to the images (e.g. 'assets/fng-spoon-dark.png').
- * The image will switch when `body.light-bg` toggles.
- */
-window.useFngGraphics = async function(darkPath = '/assets/fng-spoon-black.png', lightPath = '/assets/fng-spoon-white.png') {
-  try {
-    const imgEl = document.getElementById('fngSpoonImage');
-    if (!imgEl) return false;
-
-    const checkImage = (url) => new Promise(resolve => {
-      const i = new Image();
-      i.onload = () => resolve(true);
-      i.onerror = () => resolve(false);
-      i.src = url;
-    });
-
-    const darkOk = await checkImage(darkPath);
-    const lightOk = await checkImage(lightPath);
-    if (!darkOk && !lightOk) {
-      return false;
-    }
-
-    // choose appropriate source based on current theme
-    const chooseSrc = () => {
-      const isLight = document.body.classList.contains('light-bg');
-      if (isLight && lightOk) return lightPath;
-      if (!isLight && darkOk) return darkPath;
-      // fallback to whichever exists
-      return darkOk ? darkPath : lightPath;
-    };
-
-    // set initial
-    imgEl.src = chooseSrc();
-
-    // observe theme changes on body and switch image accordingly
-    const mo = new MutationObserver(() => {
-      try { imgEl.src = chooseSrc(); } catch (e) {}
-    });
-    mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-
-    return true;
-  } catch (e) {
-    if (window._debug) console.warn('useFngGraphics failed', e);
-    return false;
-  }
-};
 
 
 
@@ -697,12 +624,6 @@ async function initDashboard() {
   await loadInitialPriceChart();
     startHalvingCountdown();
     startAutoRefresh();
-    // Auto-load user-supplied FNG graphics if present (assets/fng-spoon-*.png)
-    try {
-      if (window.useFngGraphics) {
-          window.useFngGraphics('/assets/fng-spoon-black.png','/assets/fng-spoon-white.png');
-        }
-    } catch (e) { if (window._debug) console.debug('auto useFngGraphics failed', e); }
     // Mark initialization completed
     initSucceeded = true;
   } catch (err) {
@@ -1069,7 +990,6 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ===== Force Fear & Greed Badge Position on Desktop =====
-initFngBadgePosition();
 
 // ===== Terminal Boot Event Handlers =====
 // If the terminal boot hides or races with our dashboard init, ensure we re-run init

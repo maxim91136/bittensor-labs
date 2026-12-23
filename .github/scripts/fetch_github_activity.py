@@ -22,8 +22,8 @@ GITHUB_API = "https://api.github.com"
 
 # Bittensor repos to track
 REPOS = [
-    "opentensor/bittensor",      # Main SDK
-    "opentensor/subtensor",      # Blockchain layer
+    "opentensor/bittensor",      # SDK until July 2026, archived since
+    "opentensor/subtensor",      # Blockchain and, since July 2026, the SDK (sdk/python)
     "opentensor/bittensor-subnet-template",  # Subnet template
 ]
 

@@ -246,7 +246,7 @@ export function createPriceChart(priceHistoryData, range, comparisonData = {}) {
   } else {
     // Standard TAO price chart (USD or EUR)
     const conversionRate = showEurPrices && eurUsdRate ? (1 / eurUsdRate) : 1;
-    const currencyLabel = showEurPrices ? 'TAO Price (EUR)' : 'TAO Price (USD)';
+    const currencyLabel = showEurPrices && eurUsdRate ? 'TAO Price (EUR)' : 'TAO Price (USD)';
 
     // Check if candlestick mode and OHLCV data available
     if (showCandleChart && ohlcvData?.length) {
@@ -288,7 +288,7 @@ export function createPriceChart(priceHistoryData, range, comparisonData = {}) {
   }
 
   const showLegend = hasAnyComparison;
-  const currencySymbol = (!showLegend && showEurPrices) ? '€' : '$';
+  const currencySymbol = (!showLegend && showEurPrices && eurUsdRate) ? '€' : '$';
 
   // Determine chart type
   const useCandlestick = showCandleChart && ohlcvData?.length && !hasAnyComparison;

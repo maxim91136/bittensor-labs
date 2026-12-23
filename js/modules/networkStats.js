@@ -6,7 +6,8 @@ import {
   generateHalvingThresholds,
   findNextThresholdIndex,
   rotateToThreshold,
-  saveLastHalving
+  saveLastHalving,
+  nextHalvingDate
 } from './halvingCountdown.js';
 
 // tryUpdateMarketCapAndFDV needs the last price held by script.js, so it is passed in.
@@ -46,7 +47,7 @@ export async function updateNetworkStats(data, { tryUpdateMarketCapAndFDV = () =
         blockHeightBadge.setAttribute('data-tooltip', tooltipLines.join('\n'));
       }
     }
-    if (data.subnets !== undefined) {
+    if (data.subnets != null) {
       if (elements.subnets) {
   // Subtract 1 to exclude Subtensor (subnet 0) from the displayed subnet count
         const displaySubnets = data.subnets > 0 ? data.subnets - 1 : 0;
@@ -61,7 +62,7 @@ export async function updateNetworkStats(data, { tryUpdateMarketCapAndFDV = () =
         subnetsBadge.setAttribute('data-tooltip', lines.join('\n'));
       }
     }
-    if (data.validators !== undefined) {
+    if (data.validators != null) {
       if (elements.validators) {
         elements.validators.textContent = formatFull(data.validators);
         elements.validators.classList.remove('skeleton-text');
@@ -162,7 +163,7 @@ export async function updateNetworkStats(data, { tryUpdateMarketCapAndFDV = () =
         if (window._debug) console.debug('Failed to set emission info-badge tooltip', e);
       }
     }
-    if (data.totalNeurons !== undefined) {
+    if (data.totalNeurons != null) {
       if (elements.totalNeurons) {
         elements.totalNeurons.textContent = formatFull(data.totalNeurons);
         elements.totalNeurons.classList.remove('skeleton-text');
@@ -323,11 +324,9 @@ export async function updateNetworkStats(data, { tryUpdateMarketCapAndFDV = () =
   if (remaining !== null && remaining > 0) {
     // Use ETA from backend if available (more accurate, uses historical emission data)
     if (data && Array.isArray(data.halving_estimates) && data.halving_estimates.length > 0) {
-      // Find first estimate with remaining > 0 (skip past halvings!)
-      const nextEstimate = data.halving_estimates.find(est => est.remaining > 0);
-      const nextHalvingEta = nextEstimate?.eta;
+      const nextHalvingEta = nextHalvingDate(data);
       if (nextHalvingEta) {
-        window.halvingDate = new Date(nextHalvingEta);
+        window.halvingDate = nextHalvingEta;
         if (window._debug) console.debug('Using backend ETA for next halving:', nextHalvingEta);
       } else if (emissionPerDay && emissionPerDay > 0) {
         // Fallback to local calculation if backend ETA missing

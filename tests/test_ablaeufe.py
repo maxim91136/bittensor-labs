@@ -243,6 +243,21 @@ class TopKvTests(unittest.TestCase):
         with still(), mock.patch.object(top.urllib.request, "urlopen", side_effect=OSError("weg")):
             self.assertIsNone(top.get_from_kv("k"))
 
+    def test_lesefehler_loescht_den_verlauf_nicht(self):
+        kaputt = urllib.error.HTTPError("u", 503, "kaputt", {}, None)
+        for fehler in (kaputt, OSError("weg")):
+            with still(), mock.patch.object(top.urllib.request, "urlopen", side_effect=fehler), \
+                    mock.patch.object(top, "put_to_kv") as schreiben:
+                self.assertFalse(top.append_to_history("k", {"_timestamp": "t"}))
+                schreiben.assert_not_called()
+
+    def test_erster_eintrag_wenn_es_den_schluessel_nicht_gibt(self):
+        fehlt = urllib.error.HTTPError("u", 404, "nicht da", {}, None)
+        with still(), mock.patch.object(top.urllib.request, "urlopen", side_effect=fehlt), \
+                mock.patch.object(top, "put_to_kv", return_value=True) as schreiben:
+            self.assertTrue(top.append_to_history("k", {"_timestamp": "t"}))
+            schreiben.assert_called_once_with("k", [{"_timestamp": "t"}])
+
     def test_schreiben(self):
         with still():
             with mock.patch.object(top.urllib.request, "urlopen", return_value=urlantwort({}, 200)):

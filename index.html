@@ -32,7 +32,6 @@
   <meta name="apple-mobile-web-app-title" content="Bittensor-Labs" />
 
   <link rel="preload" href="style.css?v=16.18" as="style" />
-  <link rel="preload" href="assets/miner-map-thumb-light.png" as="image" />
   <link rel="stylesheet" href="style.css?v=16.18" />
   <link rel="stylesheet" href="market-conditions.css" />
   <link rel="stylesheet" href="ui.css?v=20" />
@@ -44,6 +43,7 @@
   <script src="vendor/chartjs-chart-financial.min.js" defer></script>
   <script src="glitch.js" defer></script>
   <script src="frisch.js" defer></script>
+  <script src="youtube.js" defer></script>
   <script src="dl360.js" data-domain="bittensor-labs.com" defer></script>
   <script type="module" src="script.js?v=0.9.6"></script>
 </head>
@@ -489,7 +489,7 @@ Candle and Vol work for TAO only, not in compare mode.">i</span>
 
     <!-- 10. Block Time -->
     <div class="stat-card" id="blockTimeCard">
-      <span class="info-badge" translate="no" aria-hidden="true" data-tooltip="Average time between blocks (last 200 blocks).&#10;Target: 12.0s&#10;&#10;Calculation: (newest_timestamp - oldest_timestamp) / (blocks - 1)&#10;Source: Taostats Block API">i</span>
+      <span class="info-badge" translate="no" aria-hidden="true" data-tooltip="Average time between blocks.&#10;Target: 12.0s">i</span>
       <div class="stat-icon" aria-hidden="true">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <title>Block Time</title>
@@ -549,13 +549,13 @@ Candle and Vol work for TAO only, not in compare mode.">i</span>
   </section>
   <section class="dashboard-card top-subnets-card" id="topSubnetsCard" aria-labelledby="top-subnets-card-heading">
       <div class="card-header">
-        <h2 id="top-subnets-card-heading">Subnet Champions League <span class="exp-badge">Experimental</span></h2>
+        <h2 id="top-subnets-card-heading">Subnet Champions <span class="exp-badge">Experimental</span></h2>
         <span class="info-badge" translate="no" aria-hidden="true" data-tooltip="Rankings, three views:
 • Emissions: daily τ emission per subnet
 • Market cap: value of the subnet&#x27;s alpha token
 • Hybrid: model-based outlook
 
-Arrows (▲▼): rank change in about the last hour.
+Arrows (▲▼): rank change over about 24 hours.
 7d: rank change over 7 days.
 Gold or red row: strong move (2+ ranks in 7 days).">i</span>
       </div>
@@ -604,15 +604,17 @@ Shown only if:
 • rank 11 or lower
 • pool above 5K τ (real liquidity)
 
-Owner filter: owners who sell more than 100% of their emission share are left out. Above 70%, a warning (!) is shown.
+Owner filter: owners who sold more than 100% of their emission share in 90 days are left out. Above 70%, a mark (!) is shown.
+Subnets whose owner has scheduled a transfer are left out too.
 
-Emission health:
-• green: 1.0% or more, miners profitable
-• yellow: 0.5–1.0%, gaining momentum
-• orange: 0.2–0.5%, needs growth
-• red: below 0.2%, miners leaving
+Share of the daily emission:
+• green: 1.0% or more
+• yellow: 0.5–1.0%
+• orange: 0.2–0.5%
+• red: below 0.2%
 
-Arrows compare with 7 days ago: ↗ rising, ↘ falling. A falling arrow is an exit signal.">i</span>
+↗ ↘ share compared with 7 days ago.
+The zones only sort by share. They are no advice to buy or sell.">i</span>
       </div>
       <div class="newcomers-table-wrapper" tabindex="0" role="region" aria-label="New subnets table, scrolls sideways">
         <table class="newcomers-display-table" id="newcomersDisplayTable">
@@ -640,7 +642,7 @@ Arrows compare with 7 days ago: ↗ rising, ↘ falling. A falling arrow is an e
     <section class="dashboard-card alpha-pressure-card" id="alphaPressureCard" aria-labelledby="alpha-pressure-heading">
       <div class="card-header">
         <h2 id="alpha-pressure-heading">Alpha Pressure <span class="exp-badge">Experimental</span></h2>
-        <span class="info-badge" translate="no" aria-hidden="true" data-tooltip="Alpha Pressure = net flow ÷ emission × 100.
+        <span class="info-badge" translate="no" aria-hidden="true" data-tooltip="Alpha Pressure = net flow ÷ emission × 100, over 30 days, at today&#x27;s emission.
 Positive: the market absorbs new tokens (buying).
 Negative: more selling than new emission.
 
@@ -656,7 +658,7 @@ Owner: how much of the owner&#x27;s 18% emission share was sold, over 90 and 30 
           <button class="filter-btn" data-filter="favorites"><svg class="cx-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg> Favorites</button>
           <button class="filter-btn" data-filter="selling"><span class="cx-dot down" aria-hidden="true"></span> Selling</button>
           <button class="filter-btn" data-filter="buying"><span class="cx-dot up" aria-hidden="true"></span> Buying</button>
-          <button class="filter-btn dumpers-btn" data-filter="dumpers"><svg class="cx-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg> Dumpers</button>
+          <button class="filter-btn sales-btn" data-filter="sales"><svg class="cx-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg> Owner sales</button>
         </div>
         <div class="search-wrapper">
           <input type="text" id="alphaPressureSearch" class="subnet-search" placeholder="Search subnet..." autocomplete="off">
@@ -748,8 +750,8 @@ Source: Taostats.">i</span>
       <div class="card-header">
         <h2 id="developer-activity-heading">Developer Activity</h2>
         <span class="info-badge" translate="no" aria-hidden="true" data-tooltip="GitHub activity in the opentensor repositories:
-• bittensor (SDK)
-• subtensor (blockchain)
+• subtensor (blockchain; since July 2026 also the SDK)
+• bittensor (old SDK repository, archived in July 2026)
 • bittensor-subnet-template
 
 Updated every 6 hours. Source: GitHub API.">i</span>
@@ -802,6 +804,7 @@ Updated every 6 hours. Source: GitHub API.">i</span>
       <div class="card-header">
         <h2 id="distribution-card-heading">TAO Distribution</h2>
         <span class="info-badge" translate="no" aria-hidden="true" data-tooltip="How much TAO you need to be in the top X% of wallets.
+The total number of wallets is assumed (about 200,000), so the limits are approximate.
 Updated weekly. Source: Taostats.">i</span>
       </div>
       <div class="distribution-content">
@@ -1051,34 +1054,12 @@ EDS (economic): who owns the tokens. Higher = broader ownership.">i</span>
     <div class="fng-map-container">
       <!-- Fear & Greed Index -->
       <section class="dashboard-card fng-card" id="fngCard" aria-labelledby="fng-card-heading">
-        <!-- Left-side status badge (FEAR / NEUTRAL / GREED) -->
-        <div class="fng-side-status" aria-hidden="true">
-          <span class="status-text">—</span>
-        </div>
         <!-- Info badge outside card-header for correct absolute positioning relative to card -->
         <span class="info-badge" translate="no" aria-hidden="true" id="fngInfo" data-tooltip="Source: alternative.me">i</span>
         <div class="card-header">
           <h2 id="fng-card-heading">Fear & Greed Index</h2>
         </div>
-        <!-- Matrix Easter Egg (moved to card header area to avoid overlapping timeline) -->
-        <div class="matrix-quote" aria-hidden="true">there is no spoon...</div>
         <div class="fng-card-body">
-          <!-- Spoon background image (id used by `useFngGraphics`) -->
-          <img id="fngSpoonImage" src="assets/fng-spoon-black.png" class="fng-spoon-bg" alt="">
-          <!-- Barometer (Tachometer) positioned in spoon handle curve -->
-          <div class="fng-barometer">
-            <div class="barometer-plate" aria-hidden="true">
-              <div class="barometer-face"></div>
-              <div id="fngNeedle" class="barometer-needle" style="transform:rotate(-90deg);"></div>
-              <div class="barometer-center" aria-hidden="true"><span id="fngValueCenter" style="font-size:1.1rem;line-height:1;">—</span></div>
-              <div class="barometer-class" aria-hidden="true"><span id="fngClass" style="font-size:0.78rem;line-height:1;color:var(--text-muted)">—</span></div>
-            </div>
-            <div class="barometer-scale">
-              <span>0</span><span>50</span><span>100</span>
-            </div>
-          </div>
-          <!-- F&G Timeline: historical values -->
-          <div id="fngTimelineText" class="fng-timeline-text" style="text-align:center;font-size:0.92em;color:var(--text-muted);margin-top:18px;position:relative;z-index:2;"></div>
         </div>
       </section>
 
@@ -1157,17 +1138,6 @@ EDS (economic): who owns the tokens. Higher = broader ownership.">i</span>
       <span class="cx-learn-play">&#9654; Load video from YouTube</span>
       <span class="cx-learn-note">The Incentive Layer – Bittensor Documentary.<br>Only after your click is a connection to YouTube (Google) made and your IP address transmitted.</span>
     </button>
-    <script>
-      document.getElementById('yt-load').addEventListener('click', function () {
-        var f = document.createElement('iframe');
-        f.src = 'https://www.youtube-nocookie.com/embed/' + this.dataset.yt + '?autoplay=1';
-        f.title = 'The Incentive Layer – Bittensor Documentary';
-        f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-        f.allowFullscreen = true; f.frameBorder = '0';
-        f.style.cssText = 'width: 100%; aspect-ratio: 16/9; border: 0; border-radius: 12px; display: block;';
-        this.replaceWith(f);
-      });
-    </script>
   </div>
 </section>
 

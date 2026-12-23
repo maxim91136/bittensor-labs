@@ -5,9 +5,11 @@
  * Alpha Pressure = (Net Flow 30d / Total Emission 30d) × 100
  *
  * Interpretation:
- * - > 100%: Market absorbs ALL emission + buying more (very bullish)
- * - 0-100%: Market absorbs part of emission (healthy)
- * - < 0%: Net selling pressure (bearish)
+ * - > 100%: more TAO flowed in than the subnet received as emission
+ * - 0-100%: the inflow covers part of the emission
+ * - < 0%: more TAO flowed out than in
+ *
+ * _timestamp is the time of the flow data, not of the request.
  */
 
 export async function onRequest(context) {
@@ -36,10 +38,11 @@ export async function onRequest(context) {
 
   try {
     // Fetch both subnet data and owner dump scores in parallel
-    const [topSubnets, ownerDumpRaw, flowRaw] = await Promise.all([
+    const [topSubnets, ownerDumpRaw, flowRaw, forSale] = await Promise.all([
       KV.get('top_subnets'),
       KV.get('owner_dump_scores').catch(() => null),
-      KV.get('tao_flow').catch(() => null)   // net TAO flow computed from the chain (fetch_tao_flow.py)
+      KV.get('tao_flow').catch(() => null),   // net TAO flow computed from the chain (fetch_tao_flow.py)
+      KV.get('for_sale_subnets', { type: 'json' }).catch(() => null)
     ]);
 
     let flowMap = {};
@@ -214,11 +217,13 @@ export async function onRequest(context) {
     };
 
     const result = {
-      _timestamp: new Date().toISOString(),
+      _timestamp: flowUpdated || subnetsData.last_updated || null,
       _source: 'alpha-pressure',
       flow_source: flowUpdated ? 'onchain_pool_delta' : 'none',
       flow_updated: flowUpdated,
       _description: 'Alpha Pressure = (Net Flow / Emission) × 100. Positive = buying, Negative = selling.',
+      // Subnets whose owner has scheduled a coldkey swap (fetch_for_sale_subnets.py); null = unknown
+      for_sale_netuids: Array.isArray(forSale?.netuids) ? forSale.netuids : null,
       total_subnets: limited.length,
       subnets: limited,
       summary

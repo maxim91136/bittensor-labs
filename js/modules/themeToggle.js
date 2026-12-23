@@ -19,12 +19,6 @@ function applyThemeStyles(active, elements) {
     }
   });
 
-  // Switch spoon background image for Fear & Greed card
-  const spoonBg = document.getElementById('fngSpoonImage');
-  if (spoonBg) {
-    spoonBg.src = active ? 'assets/fng-spoon-white.png' : 'assets/fng-spoon-black.png';
-  }
-
   // JS fallback for browsers that do not fully respect CSS overrides (Safari, PWA quirks)
   const rootStyle = getComputedStyle(document.documentElement);
   const accent = (rootStyle.getPropertyValue('--accent') || '#22c55e').trim();

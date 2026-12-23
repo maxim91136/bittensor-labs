@@ -42,7 +42,6 @@ test('themeToggle: light mode paints inline fallbacks, dark mode clears them, th
   const ctl = initThemeToggle();
   assert.equal(ctl.isLightMode(), true);
   assert.ok(p.card.classes.has('light-bg'));
-  assert.equal(b.els.fngSpoonImage.src, 'assets/fng-spoon-white.png');
   assert.equal(p.disclaimer.style.background, '#fff');
   assert.equal(p.child.style.webkitTextFillColor, '#000');
   assert.equal(p.link.style.color, '#22c55e');
@@ -62,7 +61,6 @@ test('themeToggle: light mode paints inline fallbacks, dark mode clears them, th
   assert.equal(p.disclaimer.style.background, '');
   assert.equal(p.link.style.color, undefined);
   assert.equal(p.footer.style.background, '');
-  assert.equal(b.els.fngSpoonImage.src, 'assets/fng-spoon-black.png');
   assert.deepEqual([b.els.moonIcon.style.display, b.els.sunIcon.style.display], ['inline', 'none']);
   b.els.bgToggleBtn.click();                          // dark -> light
   assert.equal(localStorage.getItem('bgMode'), 'light');

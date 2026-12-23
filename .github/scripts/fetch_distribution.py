@@ -155,8 +155,8 @@ def fetch_wallets(max_pages=100, page_size=200):
             elif last_rank > len(all_balances):
                 total_wallet_count = last_rank
             else:
-                # Fallback estimate based on known data
-                total_wallet_count = 200000
+                # The API reports no total: stays unknown here, main() then uses the marked estimate
+                total_wallet_count = 0
 
             if page >= pagination.get("total_pages", max_pages):
                 print("✅ Reached last page", file=sys.stderr)
@@ -273,8 +273,8 @@ def main():
         total_source = "taostats"
         print(f"✅ Using Taostats total wallet count: {total_wallets:,}", file=sys.stderr)
     else:
-        # Fallback estimate based on @RBS_HODL data (~195k as of Nov 2025)
-        total_wallets = 195000
+        # Assumption (order of magnitude from Nov 2025), shown on the site as assumed
+        total_wallets = 200000
         total_source = "estimate"
         print(f"⚠️ Using estimated wallet count: {total_wallets:,}", file=sys.stderr)
 
