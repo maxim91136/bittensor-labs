@@ -157,6 +157,8 @@ The scheduled workflows in `.github/workflows/` fetch the data and write it to C
 - `issuance_history`: total issuance over time, appended by `publish-network`, see [`docs/ISSUANCE_HISTORY_README.md`](docs/ISSUANCE_HISTORY_README.md).
 - `taostats_history`: compact entries `{ _timestamp, price, volume_24h }`, appended by `publish-taostats`; `HISTORY_MAX_ENTRIES` limits their number.
 
+The site keeps about four weeks per series. `backup-series` saves the new readings once a day as files of a draft release in this repository and reads them back; `scripts/backup_series.py restore` puts a series together again.
+
 ## Tests
 
 All tests run without network access.
