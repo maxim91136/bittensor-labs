@@ -2,6 +2,7 @@
 // Displays historical TDS/EDS/Hybrid score trends
 
 import { chartInk } from './chartInk.js';
+import { scoredDays } from './shared.js';
 
 let _chartInstance = null;
 
@@ -201,7 +202,7 @@ export async function loadDecentralizationExpHistory(days = 30) {
     const kvRes = await fetch('/api/decentralization_exp_history');
     if (kvRes.ok) {
       const data = await kvRes.json();
-      const entries = data.entries || [];
+      const entries = scoredDays(data.entries);
 
       // Take last N days
       const filtered = entries.slice(0, days).reverse();
@@ -218,7 +219,7 @@ export async function loadDecentralizationExpHistory(days = 30) {
     const r2Res = await fetch(`/api/decentralization_exp_r2_history?days=${days}`);
     if (r2Res.ok) {
       const data = await r2Res.json();
-      const entries = data.entries || [];
+      const entries = scoredDays(data.entries);
 
       if (entries.length > 0) {
         createDecentralizationExpChart(entries, days);

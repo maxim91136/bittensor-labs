@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert';
 import { historyEndpoint, measured, snapshotAgo, tolerance, peakRanks, parseAges } from '../functions/_shared/history.js';
-import { esc, formatCompact, formatUsd, updatedText, fetchAgo, rankMap, rankDelta, rankArrow } from '../js/modules/shared.js';
+import { esc, formatCompact, formatUsd, updatedText, fetchAgo, rankMap, rankDelta, rankArrow, scoredDays } from '../js/modules/shared.js';
 
 const HOUR = 3600e3, DAY = 24 * HOUR, NOW = Date.parse('2026-12-22T12:00:00Z');
 const snap = (hoursAgo, entries = [{}]) => ({ _timestamp: new Date(NOW - hoursAgo * HOUR).toISOString(), entries });
@@ -88,4 +88,9 @@ test('fetchAgo never throws and names every age', async () => {
     globalThis.fetch = async () => { throw new Error('offline'); };
     assert.deepEqual(await fetchAgo('/api/k', ['1d']), { ago: { '1d': null }, peaks: null });
   } finally { globalThis.fetch = real; }
+});
+
+test('score history: only days with real emission data', () => {
+  assert.deepEqual(scoredDays([{ date: '2026-12-01' }, { date: '2026-11-28' }, { date: '2026-11-27' }, {}]).map(e => e.date), ['2026-12-01', '2026-11-28']);
+  assert.deepEqual(scoredDays(undefined), []);
 });

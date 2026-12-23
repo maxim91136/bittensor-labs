@@ -2,13 +2,13 @@
 (() => {
   'use strict';
   const LANES = 10;
-  const DAYS_PER_SECOND = 4;
   const data = JSON.parse(document.getElementById('data').textContent);
   const stage = document.querySelector('.stage');
   const [play, speed, slider, dayText, mark] = ['.play', '.speed', '.race input', '.day', '.band em'].map(s => document.querySelector(s));
   const locale = document.documentElement.lang === 'de' ? 'de-DE' : 'en-GB';
   const number = new Intl.NumberFormat(document.documentElement.lang === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 0 });
   const end = data.days.length - 1;
+  const DAYS_PER_SECOND = Math.max(1.8, end / 30); // a longer record still takes half a minute at most
   const lookup = data.days.map(([, top]) => new Map(top.map(([id, v], i) => [id, { v, i }])));
   const racers = new Map();
   let at = end;

@@ -53,16 +53,16 @@ export function renderRace(history, lang = 'en') {
   const span = `${f.day(days[0][0])} – ${f.day(lastT)}`;
   const body = `<p class="kicker">${span}</p>
 <h1>${de ? 'Das Rennen der Subnets' : 'The race of the subnets'}</h1>
-<p class="lead">${de ? `Jeden Tag verteilt Bittensor neue TAO, und jeden Tag ändert sich, wer am meisten bekommt. ${leaders.length === 1 ? 'Ein Subnet stand in dieser Zeit' : `<strong>${leaders.length} Subnets</strong> standen in dieser Zeit`} auf Platz 1.` : `Every day Bittensor hands out new TAO, and every day the order of those who get the most changes. ${leaders.length === 1 ? 'One subnet' : `<strong>${leaders.length} subnets</strong>`} held first place in this time.`}</p>
+<p class="lead">${de ? `Jeden Tag verteilt Bittensor neue TAO, und die Reihenfolge der größten Empfänger verschiebt sich laufend. ${leaders.length === 1 ? 'Ein Subnet stand in dieser Zeit' : `<strong>${leaders.length} Subnets</strong> standen in dieser Zeit`} auf Platz 1.` : `Every day Bittensor hands out new TAO, and the order of those who get the most keeps shifting. ${leaders.length === 1 ? 'One subnet' : `<strong>${leaders.length} subnets</strong>`} held first place in this time.`}</p>
 <div class="race card" data-from="${esc(f.day(days[0][0]))}">
 <div class="race-bar"><button class="play" type="button" data-play="${de ? '▶ Abspielen' : '▶ Play'}" data-stop="${de ? '❚❚ Anhalten' : '❚❚ Pause'}" hidden>${de ? '▶ Abspielen' : '▶ Play'}</button><button class="speed" type="button" aria-label="${de ? 'Tempo' : 'Speed'}" hidden>1×</button><input type="range" min="0" max="${end}" value="${end}" step="0.01" aria-label="${de ? 'Tag wählen' : 'Choose a day'}" hidden></div>
 <div class="stage" aria-live="off">${lanes}<div class="day">${f.day(lastT)}</div></div>
 <div class="band" aria-hidden="true">${band}<em></em></div>
 <p class="note">${de ? 'Der Streifen zeigt, wer wann vorne lag. Balken: Emission in TAO pro Tag, letzter Stand jedes Tages. Zwischen zwei Tagen gleitet die Anzeige nur.' : 'The strip shows who led when. Bars: emission in TAO per day, last reading of each day. Between two days the display merely glides.'}</p></div>
 <section class="card"><h2>${de ? 'Wer vorne lag' : 'Who led'}</h2><div class="scroll"><table class="left"><thead><tr><th>Subnet</th><th>${de ? 'Tage auf Platz 1' : 'Days in first place'}</th><th class="opt">${de ? 'Bestwert pro Tag' : 'Best day'}</th><th>${de ? 'Rang heute' : 'Rank now'}</th></tr></thead><tbody>${rows}</tbody></table></div>
-<p class="note">${de ? 'Tage mit Daten' : 'Days on record'}: ${f.n(days.length)}. ${de ? 'Stand' : 'Data as of'} ${f.time(lastT)}. ${de ? 'Die Emission ist eine Schätzung aus dem Anteil, den Taostats meldet. Ein Rang ist keine Empfehlung.' : 'Emission is an estimate derived from the share reported by Taostats. A rank is no recommendation.'}</p></section>`;
+<p class="note">${de ? 'Tage mit Daten' : 'Days on record'}: ${f.n(days.length)}. ${de ? 'Ältere Werte fehlen, weil die Quelle bis Ende November 2026 keine brauchbaren Emissionen lieferte.' : 'Older values are left out: until late November 2026 the source delivered no usable emission data.'} ${de ? 'Stand' : 'Data as of'} ${f.time(lastT)}. ${de ? 'Die Emission ist eine Schätzung aus dem Anteil, den Taostats meldet. Ein Rang ist keine Empfehlung.' : 'Emission is an estimate derived from the share reported by Taostats. A rank is no recommendation.'}</p></section>`;
   return shell({
-    lang, path: '/race/', body, script: '/pages/race.js?v=1',
+    lang, path: '/race/', body, script: '/pages/race.js?v=2',
     title: `${de ? 'Das Rennen der Bittensor-Subnets' : 'The race of the Bittensor subnets'} | Bittensor-Labs`,
     description: de ? `Die Top 10 nach täglicher Emission als bewegtes Rennen, Tag für Tag: ${span}.` : `The top 10 by daily emission as a moving race, day by day: ${span}.`,
     data: { days, names, leaders: leaders.slice(0, COLOURS), base: href(lang, '/subnet/') }

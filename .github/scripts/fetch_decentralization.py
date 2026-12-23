@@ -271,6 +271,10 @@ def analyze_wallets(distribution_data: Dict) -> Dict:
         "percentage": whale_pct
     }
 
+    if bracket_10k.get("percentage") is None:
+        result["wallet_score"] = None  # no data, no score
+        return result
+
     # Estimate a "wallet concentration score" based on available data
     # Lower whale concentration = more decentralized
     # If 0.07% hold >10k TAO, that's fairly concentrated
@@ -295,7 +299,7 @@ def analyze_validators(validator_data: Dict) -> Dict:
     }
 
     if not validators:
-        result["validator_score"] = 50.0  # Neutral if no data
+        result["validator_score"] = None  # no data, no score
         return result
 
     # Extract stakes
@@ -319,7 +323,7 @@ def analyze_validators(validator_data: Dict) -> Dict:
         validator_score = (nakamoto_score * 0.55 + gini_score * 0.45)
         result["validator_score"] = round(validator_score, 1)
     else:
-        result["validator_score"] = 50.0
+        result["validator_score"] = None
 
     return result
 
@@ -338,7 +342,7 @@ def analyze_subnets(subnet_data: Dict) -> Dict:
     }
 
     if not all_subnets:
-        result["subnet_score"] = 50.0
+        result["subnet_score"] = None
         return result
 
     # Extract emission shares
@@ -362,7 +366,7 @@ def analyze_subnets(subnet_data: Dict) -> Dict:
         subnet_score = (hhi_score * 0.35 + nakamoto_score * 0.35 + conc_score * 0.30)
         result["subnet_score"] = round(subnet_score, 1)
     else:
-        result["subnet_score"] = 50.0
+        result["subnet_score"] = None
 
     return result
 
@@ -377,9 +381,9 @@ def calculate_composite_score(wallet_analysis: Dict, validator_analysis: Dict, s
     - Subnets: 25% (economic activity distribution)
     """
 
-    wallet_score = wallet_analysis.get("wallet_score", 50)
-    validator_score = validator_analysis.get("validator_score", 50)
-    subnet_score = subnet_analysis.get("subnet_score", 50)
+    wallet_score = wallet_analysis["wallet_score"]
+    validator_score = validator_analysis["validator_score"]
+    subnet_score = subnet_analysis["subnet_score"]
 
     # Weighting: Subnets are TAO's core differentiator
     composite = (
@@ -586,6 +590,14 @@ def main():
     print(f"   Subnet Score: {subnet_analysis.get('subnet_score', 'N/A')}", file=sys.stderr)
     if subnet_analysis.get('emission_hhi'):
         print(f"   HHI: {subnet_analysis['emission_hhi']}, Nakamoto: {subnet_analysis.get('nakamoto_coefficient')}", file=sys.stderr)
+
+    # A missing part is not "average": without all three there is no new score, the last one keeps its time
+    missing = [name for name, score in (("wallets", wallet_analysis["wallet_score"]),
+                                        ("validators", validator_analysis["validator_score"]),
+                                        ("subnets", subnet_analysis["subnet_score"])) if score is None]
+    if missing:
+        print(f"❌ No score today, no usable data for: {', '.join(missing)}", file=sys.stderr)
+        sys.exit(1)
 
     # Calculate composite score
     print("\n📈 Calculating composite score...", file=sys.stderr)

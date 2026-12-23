@@ -253,6 +253,27 @@ class KeineMessungTests(unittest.TestCase):
         self.assertEqual(len(x.window()), 1)
 
 
+class ScoreOhneDatenTests(unittest.TestCase):
+    """Fehlt ein Teil, gibt es keinen Ersatzwert."""
+
+    def test_kein_ersatzwert(self):
+        self.assertIsNone(dezentral.analyze_wallets({})["wallet_score"])
+        self.assertIsNone(dezentral.analyze_validators({})["validator_score"])
+        self.assertIsNone(dezentral.analyze_validators({"top_validators": [{"stake": 0}]})["validator_score"])
+        nullen = {"all_subnets": [{"netuid": 1, "estimated_emission_daily": 0}]}
+        self.assertIsNone(dezentral.analyze_subnets(nullen)["subnet_score"])
+        self.assertIsNone(dezentral.analyze_subnets({})["subnet_score"])
+
+    def test_lauf_schreibt_nichts(self):
+        umgebung = {"CF_ACCOUNT_ID": "a", "CF_API_TOKEN": "t", "CF_KV_NAMESPACE_ID": "n"}
+        with still(), mock.patch.dict(os.environ, umgebung), mock.patch.object(dezentral, "get_from_kv", return_value=None), \
+                mock.patch.object(dezentral, "put_to_kv") as schreiben:
+            with self.assertRaises(SystemExit) as ende:
+                dezentral.main()
+        self.assertEqual(ende.exception.code, 1)
+        schreiben.assert_not_called()
+
+
 class PrognoseTests(unittest.TestCase):
     """Welche Daten ins Modell gehen (Version 1.1)."""
 

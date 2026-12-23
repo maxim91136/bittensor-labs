@@ -369,5 +369,5 @@ test('subnet pages: the edge cache serves a finished page and stores a fresh one
     assert.equal(stored.length, 1, 'only 200 answers are cached');
   } finally { if (realCaches) globalThis.caches = realCaches; else delete globalThis.caches; }
   assert.equal(await read({}, 'top_subnets'), null);
-  assert.deepEqual(await read({ METRICS_KV: kv({ top_subnets_history: [1] }) }, 'top_subnets_history'), [1]);
+  assert.deepEqual(await read({ METRICS_KV: kv({ top_subnets: [1] }) }, 'top_subnets'), [1]);
 });

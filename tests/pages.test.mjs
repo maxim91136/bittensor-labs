@@ -90,6 +90,8 @@ test('language from the address', async () => {
   assert.equal(href('de', '/race/'), '/de/race/');
   assert.equal(await read({ METRICS_KV: kv({ a: new Error('down') }) }, 'a'), null);
   assert.equal(await read({}, 'a'), null);
+  const old = { _timestamp: '2026-11-12T00:00:00Z', entries: [{ id: '1', value: 5 }] }, zero = { _timestamp: '2026-11-20T00:00:00Z', entries: [{ id: '1', value: 0 }] }, real = { _timestamp: '2026-11-28T00:00:00Z', entries: [{ id: '1', value: 5 }] };
+  assert.deepEqual(await read({ METRICS_KV: kv({ top_subnets_history: [old, zero, real] }) }, 'top_subnets_history'), [real], 'frozen and zero days are left out');
 });
 
 test('handlers answer in both languages, with an honest message when data is missing', async () => {

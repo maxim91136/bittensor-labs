@@ -1,6 +1,8 @@
 // Frame, formats and small charts for the server-rendered pages (subnets, race, halving).
 // Every page exists in English (/x/) and German (/de/x/). Pure functions, no network.
 
+import { measured } from './history.js';
+
 export const SITE = 'https://bittensor-labs.com';
 const DAY = 24 * 3600 * 1000;
 
@@ -155,9 +157,12 @@ export function sparkline(values) {
   return `<svg class="spark" viewBox="0 0 110 26" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`;
 }
 
-/** Stored JSON under a key, or null when it is missing or unreadable. */
+/** Stored JSON under a key, or null when it is missing or unreadable. A history comes with real readings only. */
 export async function read(env, key) {
-  try { return (await env.METRICS_KV.get(key, { type: 'json' })) ?? null; } catch { return null; }
+  try {
+    const value = (await env.METRICS_KV.get(key, { type: 'json' })) ?? null;
+    return key.endsWith('_history') && Array.isArray(value) ? measured(value, key) : value;
+  } catch { return null; }
 }
 
 /** Finished pages stay in the edge cache for ten minutes. */
