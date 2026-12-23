@@ -166,6 +166,24 @@ function renderFlow(host, subs, daily, total) {
 }
 
 // ---------- hero numbers ----------
+let heroStats = null;
+/** Price tiles: the live price of the header where there is one, so that both show the same number. */
+export function showHeroPrice() {
+  const ts = heroStats, live = window._lastPriceData?.price ? window._lastPriceData : null;
+  const price = Number(live?.price ?? ts?.price);
+  if (!(price > 0)) return;
+  setText('cx-price', '$' + fmt(price, 2));
+  const ch = document.getElementById('cx-change');
+  if (ch) {
+    const c24 = Number(live?.change24h ?? ts?.percent_change_24h ?? ts?.price_change_24h ?? NaN), c7 = Number(ts?.percent_change_7d ?? ts?.price_change_7d ?? NaN);
+    const part = (v, l) => isFinite(v) ? `<span class="${v >= 0 ? 'cx-up' : 'cx-down'}">${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}% ${l}</span>` : '';
+    ch.innerHTML = [part(c24, '24h'), part(c7, '7d')].filter(Boolean).join(' · ');
+  }
+  const cap = ts?.circulating_supply ? price * Number(ts.circulating_supply) : Number(ts?.market_cap);
+  if (cap > 0) setText('cx-mcap', compactUsd(cap));
+  if (ts && isFinite(ts.volume_24h)) setText('cx-vol', `Volume 24h ${compactUsd(Number(ts.volume_24h))}`);
+}
+
 async function updateHero() {
   const [net, ts, top] = await Promise.all([
     getJson('/api/network'),
@@ -190,17 +208,8 @@ async function updateHero() {
     const eta = halving.eta ? ` · ~${halving.eta.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })}` : '';
     setText('cx-halving-sub', `${(halving.issued / 1e6).toFixed(2)}M of ${(halving.next / 1e6).toFixed(2)}M τ${eta}`);
   }
-  if (ts && isFinite(ts.price)) {
-    setText('cx-price', '$' + fmt(ts.price, 2));
-    const ch = document.getElementById('cx-change');
-    if (ch) {
-      const c24 = Number(ts.percent_change_24h ?? ts.price_change_24h), c7 = Number(ts.percent_change_7d ?? ts.price_change_7d);
-      const part = (v, l) => isFinite(v) ? `<span class="${v >= 0 ? 'cx-up' : 'cx-down'}">${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}% ${l}</span>` : '';
-      ch.innerHTML = [part(c24, '24h'), part(c7, '7d')].filter(Boolean).join(' · ');
-    }
-    if (isFinite(ts.market_cap)) setText('cx-mcap', compactUsd(Number(ts.market_cap)));
-    if (isFinite(ts.volume_24h)) setText('cx-vol', `Volume 24h ${compactUsd(Number(ts.volume_24h))}`);
-  }
+  heroStats = ts;
+  showHeroPrice();
   if (subs.length) {
     const top3 = subs.slice(0, 3).reduce((a, s) => a + s.share, 0);
     setText('cx-lede', `One map of the Bittensor network: where emission flows, what TAO trades at, and how far the next halving is. The three largest subnets take ${Math.round(top3)}% of today’s emission.`);
