@@ -1,0 +1,57 @@
+name: Backup of the measured series
+
+on:
+  schedule:
+    - cron: '43 4 * * *'  # daily, new readings only
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency: backup-series
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write  # assets of the draft release
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Get the copy so far
+        run: |
+          mkdir copy back
+          gh release list --limit 100 --json tagName,isDraft --jq '.[] | select(.isDraft and (.tagName | startswith("data-backup-"))) | .tagName' > tags.txt
+          while read -r tag; do gh release download "$tag" --dir copy --pattern '*.json.gz'; done < tags.txt
+          ls copy > before.txt
+
+      - name: Save new readings
+        id: save
+        continue-on-error: true  # what could be read is kept anyway; the run turns red at the end
+        run: python3 scripts/backup_series.py save copy
+
+      - name: Upload
+        run: |
+          file=$(ls copy | grep -vxFf before.txt || true)
+          [ -n "$file" ] || exit 0
+          tag="data-backup-${file:0:4}"
+          grep -qx "$tag" tags.txt || gh release create "$tag" --draft --latest=false --title "Data backup ${file:0:4}" --notes "Copy of the measured series. Stays a draft. See scripts/backup_series.py."
+          gh release upload "$tag" "copy/$file"
+          grep -qx "$tag" tags.txt || echo "$tag" >> tags.txt
+
+      - name: Read back and compare
+        run: |
+          while read -r tag; do gh release download "$tag" --dir back --pattern '*.json.gz'; done < tags.txt
+          diff -r copy back
+          python3 scripts/backup_series.py check back
+
+      - name: Report errors
+        if: steps.save.outcome == 'failure'
+        run: exit 1
