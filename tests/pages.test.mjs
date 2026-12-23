@@ -34,7 +34,7 @@ test('race page: complete without script, data is inert JSON, too little history
   assert.equal((en.match(/class="racer"/g) || []).length, 2);
   assert.match(en, /<strong>2 subnets<\/strong> held first place/);
   assert.match(en, /below #20/);
-  const json = en.match(/<script type="application\/json" id="data">(.*?)<\/script>/)[1];
+  const json = en.match(/<script type="application\/json" id="data">(.*?)<\/script>/i)[1];
   assert.ok(!json.includes('<'));
   assert.equal(JSON.parse(json).days.length, 3);
   const de = renderRace(history.slice(1), 'de');

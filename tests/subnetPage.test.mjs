@@ -50,7 +50,7 @@ test('index and sitemap list every subnet, in both languages', () => {
 });
 test('pages load only own files and carry no inline code', () => {
   const h = renderSubnet(raw, history, 64) + renderIndex(raw, history);
-  for (const [, attrs] of h.matchAll(/<script\b([^>]*)>/g)) assert.match(attrs, /src="\/pages\/|type="application\/ld\+json"/);
+  for (const [, attrs] of h.matchAll(/<script\b([^>]*)>/gi)) assert.match(attrs, /src="\/pages\/|type="application\/ld\+json"/);
   assert.ok(!/(src|<link rel="stylesheet" href)="https?:/i.test(h));
   assert.ok(!/\son\w+=/i.test(h.replace(/<svg[\s\S]*?<\/svg>/g, '')));
   assert.equal(esc('<&"\'>'), '&lt;&amp;&quot;&#39;&gt;');
