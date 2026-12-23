@@ -39,14 +39,22 @@ from collections import defaultdict
 
 # === CONFIGURATION ===
 
+# 1.1 (2026-12-23), weights unchanged, only which data goes in:
+# - "7 days" is exactly 7 days (.days <= 7 covered almost 8)
+# - only subnets in the newest snapshot that receive emission are ranked. Before, subnets without
+#   emission still got a share of the probability, and so did subnets that no longer exist
+# - snapshots_analyzed and date_range describe the lookback window, not the whole stored history
+MODEL_VERSION = '1.1-statistical'
+
 DEFAULT_TARGET_DAYS_AHEAD = 30
 DEFAULT_LOOKBACK_DAYS = 28
+WEEK = timedelta(days=7)
 MIN_DATA_POINTS = int(os.getenv('MIN_DATA_POINTS', '48'))
 LOOKBACK_DAYS = int(os.getenv('LOOKBACK_DAYS', str(DEFAULT_LOOKBACK_DAYS)))
 
 # Halving schedule (theoretical emission thresholds)
 HALVING_DATES = [
-    datetime(2025, 12, 14, tzinfo=timezone.utc),  # Halving 1: 7200 → 3600
+    datetime(2025, 12, 15, 13, 31, tzinfo=timezone.utc),  # Halving 1: 7200 → 3600
 ]
 BASE_EMISSION = 7200.0
 
@@ -235,7 +243,7 @@ class SubnetFeatureExtractor:
             features['rank_delta_recent'] = 0
 
         # 7-day velocity (if enough data)
-        snapshots_7d = [s for s in snapshots if (snapshots[-1]['ts_dt'] - s['ts_dt']).days <= 7]
+        snapshots_7d = [s for s in snapshots if snapshots[-1]['ts_dt'] - s['ts_dt'] <= WEEK]
         if len(snapshots_7d) >= 2:
             features['rank_delta_7d'] = snapshots_7d[0]['rank'] - current_rank
         else:
@@ -281,7 +289,7 @@ class SubnetFeatureExtractor:
             features['emission_pct_change_recent'] = 0
 
         # 7-day emission trend
-        snapshots_7d = [s for s in snapshots if (snapshots[-1]['ts_dt'] - s['ts_dt']).days <= 7]
+        snapshots_7d = [s for s in snapshots if snapshots[-1]['ts_dt'] - s['ts_dt'] <= WEEK]
         if len(snapshots_7d) >= 2:
             old_emission = snapshots_7d[0]['value']
             if old_emission > 0:
@@ -405,9 +413,15 @@ class SubnetFeatureExtractor:
 
         return features
 
-    def get_all_subnet_ids(self) -> List[str]:
-        """Get all unique subnet IDs from history."""
-        return list(self._subnet_snapshots.keys())
+    def window(self) -> List[Dict]:
+        """The snapshots within the lookback window."""
+        return [s for s in self.history
+                if datetime.fromisoformat(s['_timestamp'].replace('Z', '+00:00')) >= self.cutoff_time]
+
+    def candidates(self) -> List[str]:
+        """Subnets that can reach rank 1: in the newest snapshot, with emission, not the root network."""
+        newest = self.history[-1].get('entries', []) if self.history else []
+        return [e['id'] for e in newest if str(e['id']) != '0' and (e.get('value') or 0) > 0]
 
 
 # === SCORING AND PROBABILITY CALCULATION ===
@@ -684,9 +698,6 @@ def main():
         print('❌ No history data available', file=sys.stderr)
         sys.exit(1)
 
-    if len(history) < MIN_DATA_POINTS:
-        print(f'❌ Insufficient data: {len(history)} snapshots (need {MIN_DATA_POINTS})', file=sys.stderr)
-        sys.exit(1)
 
     print(f'✅ Loaded {len(history)} historical snapshots')
 
@@ -700,8 +711,13 @@ def main():
     print('🔍 Extracting features...')
     extractor = SubnetFeatureExtractor(history, LOOKBACK_DAYS)
 
-    all_netuids = extractor.get_all_subnet_ids()
-    print(f'   Found {len(all_netuids)} unique subnets in history')
+    window = extractor.window()
+    if len(window) < MIN_DATA_POINTS:
+        print(f'❌ Insufficient data: {len(window)} snapshots in {LOOKBACK_DAYS} days (need {MIN_DATA_POINTS})', file=sys.stderr)
+        sys.exit(1)
+
+    all_netuids = extractor.candidates()
+    print(f'   {len(all_netuids)} subnets with emission')
 
     features = {}
     for netuid in all_netuids:
@@ -722,9 +738,9 @@ def main():
         probs = model.calculate_probabilities(features, target_date)
 
         history_metadata = {
-            'snapshots_count': len(history),
-            'oldest_timestamp': history[0]['_timestamp'] if history else '',
-            'newest_timestamp': history[-1]['_timestamp'] if history else ''
+            'snapshots_count': len(window),
+            'oldest_timestamp': window[0]['_timestamp'],
+            'newest_timestamp': window[-1]['_timestamp']
         }
 
         prediction_output = format_prediction_output(
@@ -743,7 +759,7 @@ def main():
     # 6. Store to KV
     output = {
         '_generated_at': datetime.now(timezone.utc).isoformat(),
-        'model_version': '1.0-statistical',
+        'model_version': MODEL_VERSION,
         'predictions_by_date': all_predictions,
         'configuration': {
             'lookback_days': LOOKBACK_DAYS,

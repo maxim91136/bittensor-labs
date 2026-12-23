@@ -327,7 +327,8 @@ def analyze_validators(validator_data: Dict) -> Dict:
 def analyze_subnets(subnet_data: Dict) -> Dict:
     """Analyze subnet emission distribution for decentralization metrics."""
 
-    all_subnets = subnet_data.get("all_subnets", [])
+    # SN0 is the root network, not a subnet (it receives no emission, so the score does not change)
+    all_subnets = [s for s in subnet_data.get("all_subnets", []) if str(s.get("netuid")) != "0"]
     total_neurons = subnet_data.get("total_neurons", 0)
 
     result = {

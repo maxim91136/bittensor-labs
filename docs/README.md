@@ -14,5 +14,3 @@ How to use
 ----------
 - For frontend or API work, prefer `HALVING_ESTIMATES.md` for field semantics and examples.
 - For operational guidance on the scheduled job and KV handling, consult `ISSUANCE_HISTORY_README.md`.
-
-Want this linked from the repository root `README.md`? I can add a short pointer there as well.

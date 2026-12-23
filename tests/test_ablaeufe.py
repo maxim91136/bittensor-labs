@@ -39,6 +39,8 @@ wallets = lade("fetch_top_wallets")
 kvf = lade("kv_fallback")
 ath = lade("fetch_ath_atl")
 taostats = lade("fetch_taostats")
+prognose = lade("predict_subnet_rankings")
+dezentral = lade("fetch_decentralization")
 
 
 def still():
@@ -220,6 +222,96 @@ class OwnerHauptprogrammTests(unittest.TestCase):
         self.assertEqual(daten["subnets"][0]["netuid"], 2)
         self.assertEqual(daten["summary"], {"healthy": 1, "moderate": 1, "high": 0, "aggressive": 1})
         self.assertEqual(schreibe.call_args[0][0], "owner_dump_scores")
+
+
+# ---------------------------------------------------------------- Prognose, Tagesverläufe
+
+class PrognoseTests(unittest.TestCase):
+    """Welche Daten ins Modell gehen (Version 1.1)."""
+
+    def verlauf(self):
+        ende = datetime(2026, 12, 22, 12, tzinfo=timezone.utc)
+        snaps = []
+        for tag in range(60, -1, -1):
+            for stunde in (18, 0):
+                if tag == 0 and stunde == 18:
+                    continue
+                eintraege = [("7", 100 + tag, 1), ("8", 90, 2), ("9", 0, 3), ("0", 500, 4)]
+                if tag > 5:
+                    eintraege.append(("55", 80, 5))  # später abgemeldet
+                snaps.append({"_timestamp": (ende - timedelta(days=tag, hours=stunde - 18 if stunde else 0)).isoformat(),
+                              "entries": [{"id": i, "name": f"N{i}", "value": w, "rank": r} for i, w, r in eintraege]})
+        snaps.sort(key=lambda s: s["_timestamp"])
+        return snaps
+
+    def test_nur_lebende_subnets_mit_emission(self):
+        x = prognose.SubnetFeatureExtractor(self.verlauf(), 28)
+        self.assertEqual(x.candidates(), ["7", "8"])
+        self.assertEqual(prognose.SubnetFeatureExtractor([], 28).candidates(), [])
+
+    def test_fenster_und_sieben_tage(self):
+        verlauf = self.verlauf()
+        x = prognose.SubnetFeatureExtractor(verlauf, 28)
+        fenster = x.window()
+        self.assertLess(len(fenster), len(verlauf))
+        spanne = datetime.fromisoformat(fenster[-1]["_timestamp"]) - datetime.fromisoformat(fenster[0]["_timestamp"])
+        self.assertLessEqual(spanne, timedelta(days=28))
+        # vor genau 7 Tagen: 107, heute 100
+        self.assertAlmostEqual(x.extract_features("7")["emission_pct_change_7d"], (100 - 107) / 107 * 100, places=6)
+
+    def test_ablauf_speichert_version_und_fenster(self):
+        ablage = {}
+        with mock.patch.object(prognose, "CF_ACCOUNT_ID", "x"), mock.patch.object(prognose, "CF_API_TOKEN", "x"), \
+                mock.patch.object(prognose, "CF_KV_NAMESPACE_ID", "x"), \
+                mock.patch.object(prognose, "get_from_kv", return_value=self.verlauf()), \
+                mock.patch.object(prognose, "put_to_kv", side_effect=lambda k, v: ablage.update({k: v}) or True), still():
+            with self.assertRaises(SystemExit) as ende:
+                prognose.main()
+        self.assertEqual(ende.exception.code, 0)
+        aus = ablage["subnet_predictions"]
+        self.assertEqual(aus["model_version"], prognose.MODEL_VERSION)
+        lauf = aus["predictions_by_date"][0]
+        self.assertEqual({p["netuid"] for p in lauf["predictions"]}, {7, 8})
+        self.assertAlmostEqual(sum(p["probability"] for p in lauf["predictions"]), 1, places=2)
+        self.assertLess(lauf["data_quality"]["snapshots_analyzed"], 60)
+
+    def test_zu_wenig_daten_im_fenster(self):
+        with mock.patch.object(prognose, "CF_ACCOUNT_ID", "x"), mock.patch.object(prognose, "CF_API_TOKEN", "x"), \
+                mock.patch.object(prognose, "CF_KV_NAMESPACE_ID", "x"), \
+                mock.patch.object(prognose, "get_from_kv", return_value=self.verlauf()[-5:]), \
+                mock.patch.object(prognose, "put_to_kv") as schreiben, still():
+            with self.assertRaises(SystemExit) as ende:
+                prognose.main()
+        self.assertEqual(ende.exception.code, 1)
+        schreiben.assert_not_called()
+
+
+class TagesverlaufTests(unittest.TestCase):
+    """fetch_decentralization.save_daily: ein Lesefehler darf den Verlauf nie überschreiben."""
+
+    def lauf(self, **lesen):
+        with still(), mock.patch.object(dezentral.urllib.request, "urlopen", **lesen), \
+                mock.patch.object(dezentral, "put_to_kv", return_value=True) as schreiben:
+            n = dezentral.save_daily("a", "t", "n", "k", {"date": "2026-12-22", "score": 2}, "jetzt", "q")
+        return n, schreiben
+
+    def test_lesefehler(self):
+        n, schreiben = self.lauf(side_effect=OSError("weg"))
+        self.assertEqual(n, 0)
+        schreiben.assert_not_called()
+
+    def test_ergaenzt_und_ersetzt_heute(self):
+        alt = {"entries": [{"date": "2026-12-22", "score": 1}, {"date": "2026-12-21", "score": 1}]}
+        n, schreiben = self.lauf(return_value=urlantwort(alt))
+        self.assertEqual(n, 2)
+        daten = json.loads(schreiben.call_args[0][4])
+        self.assertEqual([(e["date"], e["score"]) for e in daten["entries"]], [("2026-12-22", 2), ("2026-12-21", 1)])
+
+    def test_erster_tag(self):
+        fehlt = urllib.error.HTTPError("u", 404, "nicht da", {}, None)
+        n, schreiben = self.lauf(side_effect=fehlt)
+        self.assertEqual(n, 1)
+        schreiben.assert_called_once()
 
 
 # ---------------------------------------------------------------- Top History

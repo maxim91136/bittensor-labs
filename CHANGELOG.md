@@ -10,6 +10,26 @@ All notable changes to this project will be documented in this file.
 - **Licences**: method, texts and own data under CC BY 4.0 (new `LIZENZ.md`), code stays MIT; copyright Steve Dreier (Dreier Labs).
 - Footer: NoSinglePoint is now the Networks section of NotSoDeFi, so the related-projects row links only to NotSoDeFi and SatoshisGrid.
 
+## v0.9.7 (2026-12-23)
+### Fixed
+- **Halving forecast**: a threshold that has already passed was still counted as a halving to come, so the emission was halved once too often. Halving #2 moves from December 2030 to about December 2029; the later dates move with it.
+- **Rank arrows compare with about 24 hours ago** (by time, not by number of snapshots), and the market cap view compares market cap ranks with each other. No arrow when there is no snapshot close enough.
+- **Two buttons without effect**: "Show more" in Alpha Pressure and the documentary were blocked by the site's own security policy. Both work again, without inline scripts.
+- **History protection**: when the stored history cannot be read, the run stops instead of starting a new, empty history.
+- **No invented values**: the network data returns "no value" instead of 7,200 TAO per day or 0; without an exchange rate prices stay in dollars. A Fear & Greed value of 0 counts as a value.
+- **Data time**: rankings and prices show the time of the source, not the time of the request.
+- **TAO distribution**: the number of all wallets is marked as an assumption when the source gives no total.
+- **Subnet count and subnet pages**: the root network is not counted as a subnet; a subnet without emission has no rank; times are readable.
+- **Phones**: Fear & Greed and Market Conditions no longer overlap, tables fit the screen.
+### Changed
+- **Projection model 1.1**: seven days are measured by time, only subnets with emission in the newest snapshot take part, the root network stays out. Weights unchanged.
+- **Neutral wording**: Champion, Second Place, Third Place, Challengers, Contenders; "Subnet Champions"; no hints that read like a buy or sell signal.
+- **Clearer names in the Dreier TAO Score 2.0**: "Exchanges in top wallets" and "Validator stake Gini" say what is measured. Formula unchanged.
+- **Developer activity** marks the archived repository `opentensor/bittensor`.
+- **README** rewritten: shorter and up to date.
+### Removed
+- The hidden second Fear & Greed gauge with its two large images, and the film quotes.
+
 ## v0.9.6 (2026-12-11)
 ### Fixed
 - **Emission card empty** when `/api/network` has no `emission_daily`: the hero headline and the emission stream now use the 7-day (or 30-day) average.

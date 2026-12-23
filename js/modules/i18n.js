@@ -191,10 +191,10 @@ const DICT = {
   'Economic': 'Wirtschaftlich',
   'Combined': 'Kombiniert',
   'Technical (Control)': 'Technisch (Kontrolle)',
-  'CEX Holdings': 'Börsenbestände',
+  'Exchanges in top wallets': 'Börsen in den Top-Wallets',
   'Validator Top10': 'Validatoren Top 10',
   'Economic (Ownership)': 'Wirtschaftlich (Eigentum)',
-  'Ownership Gini': 'Eigentums-Gini',
+  'Validator stake Gini': 'Gini der Validator-Stakes',
   'Stake Spread': 'Stake-Streuung',
   // fear & greed, map, tensor law, learn
   'Fear & Greed Index': 'Angst-&-Gier-Index',
@@ -477,7 +477,7 @@ function germanFormats(s) {
   s = s.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4})\b/g, (m, mo, y) => `${MONTHS[mo]} ${y}`);
   s = s.replace(/\b(\d{1,2}):(\d{2}) ?(AM|PM)\b/g, (m, h, mi, ap) => `${to24(h, ap)}:${mi}`);
   // 1,234.56 -> 1.234,56 ; 12.5 -> 12,5 (not version numbers like 0.9.3)
-  s = s.replace(/(?<![\w.,])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+)(?![\d]|\.\d|,\d)/g, n => n.replace(/,/g, '\u0000').replace(/\./g, ',').replace(/\u0000/g, '.'));
+  s = s.replace(/(?<![\w.,]|Score )(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+)(?![\d]|\.\d|,\d)/g, n => n.replace(/,/g, '\u0000').replace(/\./g, ',').replace(/\u0000/g, '.'));
   return s;
 }
 function to24(h, ap) {

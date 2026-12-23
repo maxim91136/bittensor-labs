@@ -16,3 +16,11 @@ export async function loadTop(env) {
 export async function loadHistory(env) {
   try { return await env.METRICS_KV.get('top_subnets_history', { type: 'json' }); } catch { return null; }
 }
+
+/** Names from the on-chain prices ({netuid: name}); they fill in where the ranking has no name yet. */
+export async function loadNames(env) {
+  try {
+    const p = await env.METRICS_KV.get('alpha_prices', { type: 'json' });
+    return Object.fromEntries((p?.subnets || []).filter(s => s?.name).map(s => [s.netuid, s.name]));
+  } catch { return null; }
+}

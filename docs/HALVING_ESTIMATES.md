@@ -16,6 +16,8 @@ An array of objects, one per configured halving threshold. Each object contains:
 - `emission_used` (number|null): the TAO/day emission rate used to calculate the ETA for this specific threshold.
 - `step` (int|null): 1-based index of the halving event (1 = next halving, 2 = following, ...). `null` if the threshold was malformed.
 
+A threshold that has already been passed carries its real date in `eta` (the last one) or `null` (older ones), and `days` is 0. The next threshold is always counted from the issuance of today. Until 2026-12-22 it was wrongly counted from the threshold before it, which put halving #2 at December 2030 instead of December 2029.
+
 ### Triple-Precision GPS Metadata
 These fields provide transparency about the GPS (Global Positioning System) methodology used for projection:
 

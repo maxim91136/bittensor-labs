@@ -21,19 +21,32 @@ export function esc(s) {
 }
 
 const num = v => (typeof v === 'number' && Number.isFinite(v)) ? v : (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : null);
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** Stored ISO time as "22 Dec 2026, 20:50 UTC" inside a <time> element; "no data" when it is missing or broken. */
+export function timeText(iso) {
+  const t = new Date(typeof iso === 'string' ? iso : NaN);
+  if (Number.isNaN(t.getTime())) return 'no data';
+  const two = n => String(n).padStart(2, '0');
+  return `<time datetime="${esc(iso)}">${t.getUTCDate()} ${MONTHS[t.getUTCMonth()]} ${t.getUTCFullYear()}, ${two(t.getUTCHours())}:${two(t.getUTCMinutes())} UTC</time>`;
+}
 const fmt = (v, d) => v === null ? 'no data' : v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 
-/** The ranked list of subnets from the stored top_subnets payload (all subnets when present). */
-export function rankedList(raw) {
+/**
+ * The ranked list of subnets from the stored top_subnets payload (all subnets when present).
+ * The root network (0) is not a subnet with emission of its own and stays out. A subnet without
+ * emission is listed at the end with rank null: a shared zero is not a ranking.
+ */
+export function rankedList(raw, names = null) {
   const list = Array.isArray(raw?.all_subnets) && raw.all_subnets.length ? raw.all_subnets : (Array.isArray(raw?.top_subnets) ? raw.top_subnets : []);
   return list
     .map(s => ({ netuid: num(s?.netuid), s }))
-    .filter(x => x.netuid !== null)
-    .sort((a, b) => (num(b.s.estimated_emission_daily) ?? 0) - (num(a.s.estimated_emission_daily) ?? 0))
+    .filter(x => x.netuid !== null && x.netuid !== 0)
+    .sort((a, b) => (num(b.s.estimated_emission_daily) ?? 0) - (num(a.s.estimated_emission_daily) ?? 0) || a.netuid - b.netuid)
     .map((x, i) => ({
       netuid: x.netuid,
-      rank: i + 1,
-      name: String(x.s.taostats_name || x.s.subnet_name || `SN${x.netuid}`),
+      rank: (num(x.s.estimated_emission_daily) ?? 0) > 0 ? i + 1 : null,
+      name: String(x.s.taostats_name || x.s.subnet_name || names?.[x.netuid] || `SN${x.netuid}`),
       daily: num(x.s.estimated_emission_daily),
       share: num(x.s.emission_share_percent),
       neurons: num(x.s.neurons),
@@ -73,36 +86,38 @@ ${body}
 `;
 }
 
-export function renderSubnet(raw, history, netuid) {
-  const list = rankedList(raw);
+export function renderSubnet(raw, history, netuid, names = null) {
+  const list = rankedList(raw, names);
+  const ranked = list.filter(x => x.rank !== null).length;
   const s = list.find(x => x.netuid === netuid);
   if (!s) return null;
   const stamp = typeof raw?.last_updated === 'string' ? raw.last_updated : null;
   const prev = stamp ? rankWeekAgo(history, netuid, stamp) : null;
-  const move = prev ? prev.rank - s.rank : null;
-  const moveText = prev === null ? 'no data' : `#${prev.rank} (snapshot ${esc(prev.at.slice(0, 10))})` + (move === 0 ? ', unchanged' : move > 0 ? `, up ${move}` : `, down ${-move}`);
+  const move = prev && s.rank !== null ? prev.rank - s.rank : null;
+  const moveText = prev === null ? 'no data' : `#${prev.rank} (snapshot ${esc(prev.at.slice(0, 10))})` + (move === null ? '' : move === 0 ? ', unchanged' : move > 0 ? `, up ${move}` : `, down ${-move}`);
   const title = `Subnet ${s.netuid} ${s.name}: emission and rank | Bittensor-Labs`;
-  const desc = `Bittensor subnet ${s.netuid} (${s.name}): rank #${s.rank} of ${list.length} by estimated daily emission` + (stamp ? `, data as of ${stamp.slice(0, 16).replace('T', ' ')} UTC.` : '.');
+  const desc = `Bittensor subnet ${s.netuid} (${s.name}): ${s.rank === null ? 'no emission at the moment' : `rank #${s.rank} of ${ranked} by estimated daily emission`}` + (stamp ? `, data as of ${stamp.slice(0, 16).replace('T', ' ')} UTC.` : '.');
   const body = `<h1>Subnet ${s.netuid}: ${esc(s.name)}</h1>
-<p>Rank <strong>#${s.rank}</strong> of ${list.length} subnets by estimated daily emission.</p>
+<p>${s.rank === null ? 'No emission at the moment, therefore no rank.' : `Rank <strong>#${s.rank}</strong> of ${ranked} subnets with emission.`}</p>
 <dl>
 <dt>Estimated daily emission</dt><dd>${fmt(s.daily, 2)} τ</dd>
 <dt>Share of emission</dt><dd>${s.share === null ? 'no data' : fmt(s.share, 2) + ' %'}</dd>
 <dt>Rank a week ago</dt><dd>${moveText}</dd>
 <dt>Neurons</dt><dd>${fmt(s.neurons, 0)}</dd>
 <dt>Validators</dt><dd>${fmt(s.validators, 0)}</dd>
-<dt>Data as of</dt><dd>${stamp ? esc(stamp) : 'no data'}</dd>
+<dt>Data as of</dt><dd>${timeText(stamp)}</dd>
 </dl>
 <p class="note">Values are a snapshot of free-tier public data and may be delayed. Emission is an estimate derived from the share reported by Taostats. The date above is the time of the data, not of your visit.</p>`;
   return shell(title, desc, `${SITE}/subnet/${s.netuid}`, body);
 }
 
-export function renderIndex(raw) {
-  const list = rankedList(raw);
+export function renderIndex(raw, names = null) {
+  const list = rankedList(raw, names);
+  const ranked = list.filter(x => x.rank !== null).length;
   const stamp = typeof raw?.last_updated === 'string' ? raw.last_updated : null;
-  const rows = list.map(x => `<tr><td>${x.rank}</td><td><a href="/subnet/${x.netuid}">SN${x.netuid} ${esc(x.name)}</a></td><td>${fmt(x.daily, 2)} τ</td></tr>`).join('\n');
+  const rows = list.map(x => `<tr><td>${x.rank ?? '–'}</td><td><a href="/subnet/${x.netuid}">SN${x.netuid} ${esc(x.name)}</a></td><td>${fmt(x.daily, 2)} τ</td></tr>`).join('\n');
   const body = `<h1>Bittensor subnets</h1>
-<p>${list.length} subnets, ranked by estimated daily emission. Data as of ${stamp ? esc(stamp) : 'no data'}.</p>
+<p>${list.length} subnets, ${ranked} of them with emission, ranked by estimated daily emission. Data as of ${timeText(stamp)}.</p>
 <table><thead><tr><th>#</th><th>Subnet</th><th>Emission/day</th></tr></thead><tbody>
 ${rows}
 </tbody></table>`;
