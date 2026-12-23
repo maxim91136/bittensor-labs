@@ -93,6 +93,9 @@ import {
   initDeveloperActivityDisplay
 } from './js/modules/developerActivityDisplay.js';
 import {
+  initPageLinks
+} from './js/modules/pageLinks.js';
+import {
   initThemeToggle
 } from './js/modules/themeToggle.js';
 import {
@@ -864,6 +867,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Background toggle button (now handled by themeToggle module)
   initThemeToggle();
+  initPageLinks();
 
   // Sound toggle button (now handled by uiHelpers module)
   initSoundToggle(MatrixSound);

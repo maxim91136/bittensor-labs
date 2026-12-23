@@ -69,3 +69,6 @@ export function rankArrow(delta) {
   if (delta < 0) return ` <span class="rank-down">▼${-delta}</span>`;
   return '';
 }
+
+/** Link to the profile page of a subnet; pageLinks.js adds the language. `inner` is finished HTML. */
+export const subnetLink = (netuid, inner) => `<a class="sn-link" href="/subnet/${Number(netuid)}" data-page="/subnet/${Number(netuid)}">${inner}</a>`;

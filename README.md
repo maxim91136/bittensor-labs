@@ -23,7 +23,13 @@ The version is in [`VERSION`](VERSION), all changes with dates are in [`CHANGELO
 | **Developer activity** | Commits and contributors in the public opentensor repositories |
 | **Fear & Greed** | CoinMarketCap (now) and Alternative.me (history) |
 
-Every subnet also has a short page of its own at `/subnet/<number>`. News are in the "What's new" block and in the feed `/feed.xml`.
+Beside the dashboard there are three kinds of pages, rendered on the server, each also in German under `/de/`:
+
+- `/subnet/` and `/subnet/<number>`: list and profile of every subnet, with history
+- `/race/`: the top 10 by daily emission as a moving race
+- `/halving/`: countdown, all steps and the calculation
+
+ News are in the "What's new" block and in the feed `/feed.xml`.
 
 ## Principles
 

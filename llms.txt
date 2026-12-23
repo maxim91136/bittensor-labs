@@ -8,7 +8,10 @@ No account, no cookies, no tracking.
 ## Pages
 
 - [Dashboard](https://bittensor-labs.com/): the whole terminal on one page (price chart, halving, subnet league, validators, supply, network data).
-- [Subnets](https://bittensor-labs.com/subnet/): one short page per subnet at /subnet/<number> (rank, estimated daily emission, share, neurons, validators, rank a week ago, time of the data). Sitemap: https://bittensor-labs.com/sitemap-subnets.xml
+- [Subnets](https://bittensor-labs.com/subnet/): one profile per subnet at /subnet/<number> (rank, estimated daily emission, history, best rank, days in the top 10, alpha price, pool, TAO flow, neurons, validators, time of the data). Sitemap: https://bittensor-labs.com/sitemap-subnets.xml
+- [The race of the subnets](https://bittensor-labs.com/race/): top 10 by daily emission, day by day, and who led for how long.
+- [The next halving](https://bittensor-labs.com/halving/): projected date from measured emission, all steps, the calculation.
+- German versions: the same addresses under /de/, for example https://bittensor-labs.com/de/halving/
 - [What's new](https://bittensor-labs.com/#whatsnew): the last five changes and the weekly "Subnet moves", also as feed: https://bittensor-labs.com/feed.xml
 - [Changelog](https://github.com/maxim91136/bittensor-labs/blob/main/CHANGELOG.md): all versions with dates.
 - [Source code](https://github.com/maxim91136/bittensor-labs): public repository.

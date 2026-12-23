@@ -352,7 +352,7 @@ test('subnet pages: detail, index and sitemap render from KV; bad ids and missin
 });
 
 test('subnet pages: the edge cache serves a finished page and stores a fresh one', async () => {
-  const { cached, loadHistory, loadTop } = await mod('subnet/_data');
+  const { cached, read } = await mod('_shared/page');
   const realCaches = globalThis.caches;
   const store = new Map();
   const stored = [];
@@ -368,7 +368,6 @@ test('subnet pages: the edge cache serves a finished page and stores a fresh one
     await cached({ request: new Request(at('/subnet/2')), waitUntil() {} }, async () => new Response('x', { status: 404 }));
     assert.equal(stored.length, 1, 'only 200 answers are cached');
   } finally { if (realCaches) globalThis.caches = realCaches; else delete globalThis.caches; }
-  assert.equal(await loadTop({}), null);
-  assert.equal(await loadHistory({}), null);
-  assert.deepEqual(await loadHistory({ METRICS_KV: kv({ top_subnets_history: [1] }) }), [1]);
+  assert.equal(await read({}, 'top_subnets'), null);
+  assert.deepEqual(await read({ METRICS_KV: kv({ top_subnets_history: [1] }) }, 'top_subnets_history'), [1]);
 });
