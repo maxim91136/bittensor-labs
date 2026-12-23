@@ -308,6 +308,12 @@ def process_alpha_pressure(data: Dict) -> List[Dict]:
 
 def append_to_history(history_key: str, new_entry: Dict) -> bool:
     """Append a new entry to a history collection and store it."""
+    values = [e.get('value') for e in new_entry.get('entries', []) if 'value' in e]
+    if values and not any(v and v > 0 for v in values):
+        # A list of zeros is an outage of the source, not a ranking
+        print(f"❌ {history_key} not changed: every value is zero", file=sys.stderr)
+        return False
+
     # Get existing history
     try:
         history = get_from_kv(history_key, strict=True)
@@ -321,6 +327,13 @@ def append_to_history(history_key: str, new_entry: Dict) -> bool:
         print(f"⚠️ Invalid history format for {history_key}, resetting", file=sys.stderr)
         history = []
     
+    # Exactly the same values as last time: the source repeats itself, which is no new reading
+    def reading(entry):
+        return [(e.get('id'), e.get('value', e.get('pressure'))) for e in entry.get('entries', [])]
+    if history and reading(new_entry) and reading(history[-1]) == reading(new_entry):
+        print(f"⏸️ {history_key}: unchanged since the last snapshot, not stored again")
+        return True
+
     # Append new entry
     history.append(new_entry)
     

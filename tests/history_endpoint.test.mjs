@@ -1,11 +1,11 @@
 // Shared handler of the *_history endpoints and the helpers the ranking cards use on top of it.
 import test from 'node:test';
 import assert from 'node:assert';
-import { historyEndpoint, snapshotAgo, tolerance, peakRanks, parseAges } from '../functions/_shared/history.js';
+import { historyEndpoint, measured, snapshotAgo, tolerance, peakRanks, parseAges } from '../functions/_shared/history.js';
 import { esc, formatCompact, formatUsd, updatedText, fetchAgo, rankMap, rankDelta, rankArrow } from '../js/modules/shared.js';
 
 const HOUR = 3600e3, DAY = 24 * HOUR, NOW = Date.parse('2026-12-22T12:00:00Z');
-const snap = (hoursAgo, entries = []) => ({ _timestamp: new Date(NOW - hoursAgo * HOUR).toISOString(), entries });
+const snap = (hoursAgo, entries = [{}]) => ({ _timestamp: new Date(NOW - hoursAgo * HOUR).toISOString(), entries });
 const call = async (value, query = '', method = 'GET') => {
   const store = { get: async () => { if (value instanceof Error) throw value; return typeof value === 'string' || value == null ? value : JSON.stringify(value); } };
   const res = await historyEndpoint('k', 'test')({ request: new Request(`https://x.test/api/k${query}`, { method }), env: { METRICS_KV: store } });
@@ -23,6 +23,18 @@ test('ages are matched by time, not by position, and a gap stays a gap', async (
   assert.equal(snapshotAgo([snap(0), snap(40)], 1, NOW), null, '16 hours off is too far for one day');
   assert.equal(snapshotAgo(null, 1, NOW), null);
   assert.deepEqual([tolerance(1), tolerance(7), tolerance(90)], [6 * HOUR, DAY, DAY]);
+});
+
+test('snapshots without a real reading are neither an age nor a peak', async () => {
+  const at = (day, ...values) => ({ _timestamp: `2026-${day}T12:00:00Z`, entries: values.map((value, i) => ({ id: String(i), rank: i + 1, value })) });
+  const history = [at('11-12', 1196, 985), at('11-20', 0, 0), at('11-28', 0, 331), at('12-05', 300, 200)];
+  assert.deepEqual(measured(history, 'top_subnets_history'), history.slice(2));
+  assert.deepEqual(measured(history, 'mcap_history'), [history[0], ...history.slice(2)], 'only the emissions were frozen');
+  assert.deepEqual(measured(null), []);
+  assert.deepEqual(peakRanks([history[2]]), { 1: 2 }, 'a zero has no rank');
+  const { body } = await call(history, '?ago=7d,15d&peaks=1');
+  assert.equal(body.ago['7d']._timestamp, history[2]._timestamp);
+  assert.equal(body.ago['15d'], null, 'the day of zeros is a gap');
 });
 
 test('peaks, limit, latest and odd parameters', async () => {

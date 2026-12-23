@@ -26,6 +26,16 @@ const time = snap => Date.parse(snap?._timestamp);
 /** Allowed distance for an age of n days: 6 h for a day, 1 day for a week and more. */
 export const tolerance = days => Math.max(6 * HOUR, Math.min(DAY, days * DAY / 7));
 
+/**
+ * The subnet emissions stored before this day are no measurements: from August to 12 November 2026
+ * the source repeated the same 20 shares day after day, from 13 to 27 November it delivered only zeros.
+ */
+const SINCE = { top_subnets_history: Date.parse('2026-11-13T00:00:00Z') };
+
+/** Snapshots that hold a real reading: not from a frozen period, and with at least one value above zero. */
+export const measured = (history, key) => (Array.isArray(history) ? history : [])
+  .filter(snap => Array.isArray(snap?.entries) && !(time(snap) < SINCE[key]) && snap.entries.some(e => e?.value === undefined || Number(e.value) > 0));
+
 /** The snapshot closest to `days` before `from` (ms); null if none is within the tolerance. */
 export function snapshotAgo(history, days, from) {
   let best = null;
@@ -36,12 +46,12 @@ export function snapshotAgo(history, days, from) {
   return best?.snap ?? null;
 }
 
-/** Best (lowest) rank of every id over the whole history. */
+/** Best (lowest) rank of every id over the whole history; a rank without a value behind it does not count. */
 export function peakRanks(history) {
   const peaks = {};
   for (const snap of history) {
     for (const e of snap?.entries || []) {
-      if (e?.rank && (!peaks[e.id] || e.rank < peaks[e.id])) peaks[e.id] = e.rank;
+      if (e?.rank && Number(e.value ?? 1) > 0 && (!peaks[e.id] || e.rank < peaks[e.id])) peaks[e.id] = e.rank;
     }
   }
   return peaks;
@@ -79,6 +89,7 @@ export function historyEndpoint(key, label) {
 
       const ages = parseAges(params.get('ago'));
       if (ages.length) {
+        history = measured(history, key);
         const newest = Math.max(...history.map(time).filter(Number.isFinite));
         const body = {
           _source: key,
