@@ -1,6 +1,6 @@
 // The race: the top subnets by daily emission, day by day over the stored history.
 // Pure functions, no network. The page is complete without its script: it then shows the last day.
-import { esc, num, href, formats, shell, daily } from './page.js';
+import { esc, num, href, formats, shell, daily, intro } from './page.js';
 
 export const LANES = 10;
 const KEEP = 20;      // a few more than shown, so that a bar entering the top 10 comes from somewhere
@@ -53,7 +53,8 @@ export function renderRace(history, lang = 'en') {
   const span = `${f.day(days[0][0])} – ${f.day(lastT)}`;
   const body = `<p class="kicker">${span}</p>
 <h1>${de ? 'Das Rennen der Subnets' : 'The race of the subnets'}</h1>
-<p class="lead">${de ? `Jeden Tag verteilt Bittensor neue TAO, und die Reihenfolge der größten Empfänger verschiebt sich laufend. ${leaders.length === 1 ? 'Ein Subnet stand in dieser Zeit' : `<strong>${leaders.length} Subnets</strong> standen in dieser Zeit`} auf Platz 1.` : `Every day Bittensor hands out new TAO, and the order of those who get the most keeps shifting. ${leaders.length === 1 ? 'One subnet' : `<strong>${leaders.length} subnets</strong>`} held first place in this time.`}</p>
+<p class="lead">${de ? `Jeden Tag verteilt Bittensor neue TAO, und die Reihenfolge der größten Empfänger verschiebt sich laufend. ${leaders.length === 1 ? 'Ein Subnet stand in dieser Zeit' : `<strong>${leaders.length} Subnets</strong> standen in dieser Zeit`} auf Platz\u00a01.` : `Every day Bittensor hands out new TAO, and the order of those who get the most keeps shifting. ${leaders.length === 1 ? 'One subnet' : `<strong>${leaders.length} subnets</strong>`} held first place in this time.`}</p>
+${intro(lang)}
 <div class="race card" data-from="${esc(f.day(days[0][0]))}">
 <div class="race-bar"><button class="play" type="button" data-play="${de ? '▶ Abspielen' : '▶ Play'}" data-stop="${de ? '❚❚ Anhalten' : '❚❚ Pause'}" hidden>${de ? '▶ Abspielen' : '▶ Play'}</button><button class="speed" type="button" aria-label="${de ? 'Tempo' : 'Speed'}" hidden>1×</button><input type="range" min="0" max="${end}" value="${end}" step="0.01" aria-label="${de ? 'Tag wählen' : 'Choose a day'}" hidden></div>
 <div class="stage" aria-live="off">${lanes}<div class="day">${f.day(lastT)}</div></div>

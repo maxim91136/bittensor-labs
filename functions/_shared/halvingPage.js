@@ -1,6 +1,6 @@
 // The halving page: where the supply stands, when the next halvings are due, how the date is worked out.
 // Pure functions, no network. Every date is a projection from measured emission and is labelled as one.
-import { SITE, esc, num, href, formats, shell, timeChart } from './page.js';
+import { SITE, esc, num, href, formats, shell, timeChart, intro } from './page.js';
 
 const DAY = 24 * 3600 * 1000;
 const CAP = 21e6;
@@ -83,6 +83,7 @@ ${timeChart({ points: supply, title: de ? 'Ausgegebene TAO' : 'TAO issued', sub:
 ${timeChart({ points: pace, title: de ? 'Neue TAO pro Tag' : 'New TAO per day', sub: de ? 'halbiert sich mit jeder Stufe' : 'halves with every step', format: v => f.n(v), dayText: year, now: plan.at, width: 420, height: 320 })}
 </section>
 <section class="card"><h2>${de ? 'Alle Stufen' : 'All steps'}</h2><div class="scroll"><table><thead><tr><th>#</th><th>${de ? 'Zeitpunkt' : 'When'}</th><th>${de ? 'Bei ausgegebenen' : 'At a supply of'}</th><th class="opt">${de ? 'Neue TAO pro Tag' : 'New TAO per day'}</th></tr></thead><tbody>${rows}</tbody></table></div></section>
+${intro(lang)}
 <section class="golden"><div class="card"><h2>${de ? 'So entsteht das Datum' : 'How the date comes about'}</h2>
 <p>${de ? `Bittensor kennt kein festes Halving-Datum. Entscheidend ist, wie viele TAO es gibt: Es fehlen ${f.n(missing)}. Geteilt durch die neuen TAO pro Tag ergibt das die Tage.` : `Bittensor has no fixed halving date. What counts is how many TAO exist: ${f.n(missing)} are missing. Divided by the new TAO per day, that gives the days.`}</p>
 <p><strong>${f.n(missing)} ÷ ${f.n(plan.full)} = ${f.n(ways[0].days)} ${days}</strong><br>${de ? `Volles Tempo laut <a href="${SOURCE}" rel="noopener">Quellcode der Kette</a>: alle 12 Sekunden ein Block mit ${f.n(plan.full * BLOCK_SECONDS / 86400, 1)} τ.` : `Full pace according to the <a href="${SOURCE}" rel="noopener">source code of the chain</a>: one block of ${f.n(plan.full * BLOCK_SECONDS / 86400, 1)} τ every 12 seconds.`}</p>

@@ -90,6 +90,9 @@ ${data ? `<script type="application/json" id="data">${json(data)}</script>` : ''
 `;
 }
 
+/** One sentence for people who do not know the network. */
+export const intro = lang => `<p class="note">${lang === 'de' ? 'Bittensor ist ein Netzwerk, das vor allem KI-Arbeit mit der eigenen Münze TAO (τ) belohnt. Ein Subnet ist darin ein eigener Wettbewerb um eine Aufgabe, die Emission sein Anteil an den neuen TAO.' : 'Bittensor is a network that rewards mostly AI work with its own coin TAO (τ). A subnet is a separate competition for one task in it, and emission is its share of the new TAO.'}</p>`;
+
 /** The last snapshot of every UTC day, oldest first: [{ t, entries }]. */
 export function daily(history) {
   const days = new Map();

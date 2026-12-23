@@ -2,7 +2,7 @@
 // Pure functions, no network: the handlers pass in the stored data.
 // Rules: every value comes from the stored data; a missing value reads "no data", never an estimate.
 // Each time shown is the time of the stored data, never the time of the request.
-import { SITE, esc, num, href, formats, shell, daily, timeChart, sparkline } from './page.js';
+import { SITE, esc, num, href, formats, shell, daily, timeChart, sparkline, intro } from './page.js';
 import { snapshotAgo } from './history.js';
 
 /**
@@ -134,7 +134,7 @@ export function renderSubnet(raw, history, netuid, extra = {}, lang = 'en') {
 ${charts ? `<section class="golden" aria-label="${de ? 'Verlauf' : 'History'}">${charts}</section>${table}${renamed}` : `<p class="note">${de ? 'Noch kein Verlauf vorhanden.' : 'No history yet.'}</p>`}
 <section><h2>${de ? 'Kennzahlen' : 'Key figures'}</h2><dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></section>
 <section class="steps" aria-label="${de ? 'Nachbarn in der Rangliste' : 'Neighbours in the ranking'}">${near(list[at - 1], de ? '← Ein Platz davor' : '← One place ahead')}${near(list[at + 1], de ? 'Ein Platz dahinter →' : 'One place behind →')}</section>
-<section><p class="note">${de ? 'Stand der Rangliste' : 'Ranking as of'} ${f.time(stamp)}; ${de ? 'Preise' : 'prices'} ${f.time(prices?._timestamp)}; ${de ? 'TAO-Fluss' : 'TAO flow'} ${f.time(flow?.last_updated)}; ${de ? 'Owner-Daten' : 'owner data'} ${f.time(owner?._timestamp)}. ${de ? 'Die Emission ist eine Schätzung aus dem Anteil, den Taostats meldet. Alle Angaben beschreiben Daten und sind keine Empfehlung.' : 'Emission is an estimate derived from the share reported by Taostats. All figures describe data and are no recommendation.'}</p></section>`;
+<section>${intro(lang)}<p class="note">${de ? 'Stand der Rangliste' : 'Ranking as of'} ${f.time(stamp)}; ${de ? 'Preise' : 'prices'} ${f.time(prices?._timestamp)}; ${de ? 'TAO-Fluss' : 'TAO flow'} ${f.time(flow?.last_updated)}; ${de ? 'Owner-Daten' : 'owner data'} ${f.time(owner?._timestamp)}. ${de ? 'Die Emission ist eine Schätzung aus dem Anteil, den Taostats meldet. Alle Angaben beschreiben Daten und sind keine Empfehlung.' : 'Emission is an estimate derived from the share reported by Taostats. All figures describe data and are no recommendation.'}</p></section>`;
   const jsonld = { '@context': 'https://schema.org', '@type': 'Dataset', name: title.split(' | ')[0], description, url: SITE + href(lang, path), inLanguage: lang, dateModified: stamp ?? undefined, license: 'https://creativecommons.org/licenses/by/4.0/', creator: { '@type': 'Organization', name: 'Dreier Labs', url: 'https://dreierlabs.com/' } };
   return shell({ lang, path, title, description, body, jsonld });
 }
@@ -158,6 +158,7 @@ export function renderIndex(raw, history = null, prices = null, lang = 'en') {
   }).join('\n');
   const body = `<h1>${de ? 'Alle Subnets auf einen Blick' : 'Every subnet at a glance'}</h1>
 <p class="lead">${de ? `${list.length} Subnets, ${ranked} davon mit Emission, geordnet nach geschätzter Emission pro Tag. Jeder Name führt zum Profil mit Verlauf.` : `${list.length} subnets, ${ranked} of them with emission, ranked by estimated daily emission. Every name leads to a profile with its history.`}</p>
+${intro(lang)}
 <input class="search" type="search" data-filter="#subnets" placeholder="${de ? 'Name oder Nummer suchen' : 'Search name or number'}" aria-label="${de ? 'Subnet suchen' : 'Search subnets'}">
 <div class="card scroll"><table id="subnets"><thead><tr><th>#</th><th>Subnet</th><th>7 ${de ? 'Tage' : 'days'}</th><th>${de ? 'Emission/Tag' : 'Emission/day'}</th><th class="opt">${de ? 'Anteil' : 'Share'}</th><th class="opt">${de ? 'Alpha-Preis' : 'Alpha price'}</th><th class="opt">${de ? 'Verlauf' : 'History'}</th></tr></thead><tbody>
 ${rows}

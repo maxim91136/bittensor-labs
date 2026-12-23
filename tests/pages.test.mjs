@@ -38,7 +38,7 @@ test('race page: complete without script, data is inert JSON, too little history
   assert.ok(!json.includes('<'));
   assert.equal(JSON.parse(json).days.length, 3);
   const de = renderRace(history.slice(1), 'de');
-  assert.match(de, /Ein Subnet stand in dieser Zeit auf Platz 1/);
+  assert.match(de, /Ein Subnet stand in dieser Zeit auf Platz\u00a01/);
   assert.match(de, /href="\/de\/subnet\/2"/);
   assert.equal(renderRace(history.slice(0, 1)), null);
   assert.equal(renderRace(null), null);
