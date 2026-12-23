@@ -24,8 +24,9 @@ export function ecbRate(xml) {
 async function load(url, read) {
   try {
     const res = await fetch(url, { headers: { 'User-Agent': 'bittensor-labs' }, signal: globalThis.AbortSignal.timeout(8000) });
-    return res.ok ? await read(res) : null;
-  } catch { return null; }
+    if (!res.ok) console.warn(`live_price: ${new URL(url).hostname} answered ${res.status}`);
+    return res.ok ? await read(res) : { failed: res.status };
+  } catch (e) { return { failed: String(e) }; }
 }
 
 export async function onRequestGet(context) {
@@ -44,7 +45,7 @@ export async function onRequestGet(context) {
     last_updated: dex ? new Date().toISOString() : null, // DexScreener reports the price at the time of the request
     _source: 'DexScreener (wTAO)',
     usd_per_eur: eur?.rate ?? null,
-    eur_day: eur?.day ?? null
+    eur_day: eur?.day ?? null, debug: dex
   };
   const res = new Response(JSON.stringify(body), {
     status: dex || eur ? 200 : 502,
