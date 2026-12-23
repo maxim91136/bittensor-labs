@@ -1,17 +1,26 @@
-// The TAO price while the exchange feed is refused: wTAO on its deepest pool (DexScreener), and the
-// euro reference rate of the ECB. Both free and without a key. Only the few numbers shown are passed on.
-const WTAO = '0x77E06c9eCCf2E797fd462A92B6D7642EF85b0A44';
-const DEX = `https://api.dexscreener.com/latest/dex/tokens/${WTAO}`;
+// The TAO price while the exchange feed is refused: read from the wTAO/USDC pool on Ethereum (Uniswap v3),
+// with the time of the block, and the euro reference rate of the ECB. Both free and without a key.
+const POOL = '0xf763Bb342eB3d23C02ccB86312422fe0c1c17E94'; // token0 wTAO (9 decimals), token1 USDC (6 decimals)
+const NODES = ['https://ethereum-rpc.publicnode.com', 'https://eth.drpc.org', 'https://1rpc.io/eth'];
 const ECB = 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml';
-const MIN_LIQUIDITY = 250000; // US dollars; a thinner pool is no price for the whole market
+const SLOT0 = '0x3850c7bd';
+const DAY = 86400000;
 
-/** The deepest pool that sells wTAO, or null. */
-export function dexPrice(data) {
-  const pools = (data?.pairs || []).filter(p => p.baseToken?.address?.toLowerCase() === WTAO.toLowerCase()
-    && Number(p.priceUsd) > 0 && Number(p.liquidity?.usd) >= MIN_LIQUIDITY);
-  if (!pools.length) return null;
-  const pool = pools.reduce((a, b) => (b.liquidity.usd > a.liquidity.usd ? b : a));
-  return { price: Number(pool.priceUsd), change24h: Number.isFinite(pool.priceChange?.h24) ? pool.priceChange.h24 : null };
+/** Price and block time from the answers to slot0() and the latest block, or null. */
+export function poolPrice(answers) {
+  const by = id => (Array.isArray(answers) ? answers : []).find(a => a.id === id)?.result;
+  const slot = by(1);
+  const time = Number(by(2)?.timestamp) * 1000;
+  if (!/^0x[0-9a-f]{64}/i.test(slot || '') || !(time > 0)) return null;
+  const root = Number(BigInt(slot.slice(0, 66))) / 2 ** 96;
+  const price = root * root * 1000;
+  return price > 0 ? { price: Math.round(price * 100) / 100, time } : null;
+}
+
+/** Change in percent against the stored price a day before, or null when none lies within half an hour. */
+export function dayChange(price, time, series) {
+  const near = (series || []).reduce((a, p) => (!a || Math.abs(p[0] - time + DAY) < Math.abs(a[0] - time + DAY) ? p : a), null);
+  return near && near[1] > 0 && Math.abs(near[0] - time + DAY) <= DAY / 48 ? (price / near[1] - 1) * 100 : null;
 }
 
 /** Dollars per euro and the day of the rate, or null. */
@@ -21,42 +30,49 @@ export function ecbRate(xml) {
   return day && rate > 0 ? { rate, day } : null;
 }
 
-async function load(url, read) {
+async function load(url, read, init = {}) {
   try {
-    const res = await fetch(url, { headers: { 'User-Agent': 'bittensor-labs' }, signal: globalThis.AbortSignal.timeout(8000) });
+    const res = await fetch(url, { ...init, signal: globalThis.AbortSignal.timeout(5000) });
     if (!res.ok) console.warn(`live_price: ${new URL(url).hostname} answered ${res.status}`);
     return res.ok ? await read(res) : null;
   } catch { return null; }
 }
 
+async function fromChain() {
+  const body = JSON.stringify([
+    { jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: POOL, data: SLOT0 }, 'latest'] },
+    { jsonrpc: '2.0', id: 2, method: 'eth_getBlockByNumber', params: ['latest', false] }
+  ]);
+  for (const node of NODES) {
+    const found = await load(node, async r => poolPrice(await r.json()), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+    if (found) return { ...found, node };
+  }
+  return null;
+}
+
 export async function onRequestGet(context) {
   const cache = globalThis.caches?.default;
-  const key = new Request('https://live-price.cache/v1');
-  const lastKey = new Request('https://live-price.cache/last');
+  const key = new Request('https://live-price.cache/v2');
   const hit = await cache?.match(key);
   if (hit) return hit;
 
-  const [now, eur] = await Promise.all([
-    load(DEX, async r => dexPrice(await r.json())),
-    load(ECB, async r => ecbRate(await r.text()))
+  const [chain, eur, stored] = await Promise.all([
+    fromChain(),
+    load(ECB, async r => ecbRate(await r.text())),
+    context.env?.METRICS_KV?.get('price_history', 'json').catch(() => null)
   ]);
-  // DexScreener reports the price at the time of the request. When it stays silent for a moment,
-  // the last answer counts for up to ten minutes, with its own time.
-  const fresh = now && { ...now, last_updated: new Date().toISOString() };
-  const dex = fresh ?? await (await cache?.match(lastKey))?.json() ?? null;
   const body = {
-    price: dex?.price ?? null,
-    change24h: dex?.change24h ?? null,
-    last_updated: dex?.last_updated ?? null,
-    _source: 'DexScreener (wTAO)',
+    price: chain?.price ?? null,
+    change24h: chain ? dayChange(chain.price, chain.time, stored?.data?.['3']) : null,
+    last_updated: chain ? new Date(chain.time).toISOString() : null,
+    _source: 'Uniswap (wTAO)',
     usd_per_eur: eur?.rate ?? null,
-    eur_day: eur?.day ?? null
+    eur_day: eur?.day ?? null, debug: chain?.node
   };
   const res = new Response(JSON.stringify(body), {
-    status: dex || eur ? 200 : 502,
+    status: chain || eur ? 200 : 502,
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60' }
   });
-  if (cache && fresh) context.waitUntil(cache.put(lastKey, new Response(JSON.stringify(fresh), { headers: { 'Cache-Control': 'public, max-age=600' } })));
-  if (cache && fresh && eur) context.waitUntil(cache.put(key, res.clone()));
+  if (cache && chain && eur) context.waitUntil(cache.put(key, res.clone()));
   return res;
 }
