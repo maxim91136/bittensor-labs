@@ -1,7 +1,7 @@
 // ===== Newcomers Display Module (ES6) =====
 // Talent Scouting: Rising subnets with strong momentum
 
-import { esc, formatCompact, formatUsd, updatedText, fetchAgo, rankMap, rankDelta } from './shared.js';
+import { esc, formatCompact, formatUsd, updatedText, fetchAgo, rankMap, rankDelta, subnetLink } from './shared.js';
 
 /**
  * Zone of a subnet by its share of the daily emission. The limits are our own reading aid:
@@ -203,7 +203,7 @@ function renderNewcomers(displayList, prospects, fallenAngels, taoPrice, isColle
 
     html += `<tr class="${rowClass}${item.isDeepUnderdog ? ' deep-underdog-row' : ''}${item.hasWarningDump ? ' has-dump-warning' : ''}">
       <td class="rank-col">${item.rank}</td>
-      <td class="subnet-col"><span class="sn-id">SN${item.netuid}</span> ${esc(item.name)}${dumpWarning}</td>
+      <td class="subnet-col">${subnetLink(item.netuid, `<span class="sn-id">SN${item.netuid}</span> ${esc(item.name)}`)}${dumpWarning}</td>
       <td class="share-col ${healthClass}"><span class="health-icon" title="${trendTooltip}">${healthIcon}${trendArrow}</span>${item.share}%</td>
       <td class="momentum-col">${momentumDisplay}</td>
       <td class="pool-col">${poolDisplay}τ</td>
@@ -252,7 +252,7 @@ function renderNewcomers(displayList, prospects, fallenAngels, taoPrice, isColle
 
       html += `<tr class="${rowClass}${giantClass}">
         <td class="rank-col">${item.ranked ? item.rank : '–'}</td>
-        <td class="subnet-col"><span class="sn-id">SN${item.netuid}</span> ${esc(item.name)}${item.isFallenGiant ? ' <span class="giant-badge" title="Former Top 10">ex-top 10</span>' : ''}</td>
+        <td class="subnet-col">${subnetLink(item.netuid, `<span class="sn-id">SN${item.netuid}</span> ${esc(item.name)}`)}${item.isFallenGiant ? ' <span class="giant-badge" title="Former Top 10">ex-top 10</span>' : ''}</td>
         <td class="share-col ${healthClass}"><span class="health-icon" title="${trendTooltip}">${healthIcon}${trendArrow}</span>${item.share}%</td>
         <td class="momentum-col">${momentumDisplay}</td>
         <td class="pool-col">${poolDisplay}τ</td>

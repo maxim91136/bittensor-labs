@@ -1,7 +1,7 @@
 // ===== Alpha Pressure Display Module (ES6) =====
 // Shows subnet alpha token buying/selling pressure with filters and favorites
 
-import { esc, updatedText } from './shared.js';
+import { esc, updatedText, subnetLink } from './shared.js';
 
 const FAVORITES_KEY = 'alphaPressure_favorites';
 const DISPLAY_LIMIT_KEY = 'alphaPressure_limit';
@@ -255,7 +255,7 @@ function renderTable(subnets, filter = 'all', expanded = false, timestamp = null
         </button>
       </td>
       <td class="subnet-col">
-        <span class="subnet-name">${esc(s.name)}</span>
+        ${subnetLink(s.netuid, `<span class="subnet-name">${esc(s.name)}</span>`)}
         <span class="subnet-id">SN${s.netuid}</span>
       </td>
       <td class="flow-col ${flow7dClass}">${flow7dFormatted}</td>

@@ -1,7 +1,7 @@
 // ===== Top Subnets Display Module (ES6) =====
 // Display card showing top 10 subnets with toggle views: Emissions, Market Cap, Hybrid
 
-import { esc, formatCompact, formatUsd, updatedText, fetchAgo, rankMap, rankDelta, rankArrow } from './shared.js';
+import { esc, formatCompact, formatUsd, updatedText, fetchAgo, rankMap, rankDelta, rankArrow, subnetLink } from './shared.js';
 
 // Module state
 let currentView = 'emissions';
@@ -255,7 +255,7 @@ function renderTable(displayList) {
 
     return `${championRow}<tr class="${rowClass}">
       <td class="rank-col">${item.rank}${changeHtml}${rank7dHtml}</td>
-      <td class="subnet-col"><span class="sn-id">SN${item.netuid}</span> ${esc(item.name)}${emissionWarning}</td>
+      <td class="subnet-col">${subnetLink(item.netuid, `<span class="sn-id">SN${item.netuid}</span> ${esc(item.name)}`)}${emissionWarning}</td>
       <td class="${thirdColClass}">${thirdColValue}</td>
       <td class="daily-col">${isZeroEmission ? '<span class="zero-emission">0.00τ</span>' : item.daily + 'τ'}</td>
       <td class="price-col">${alphaPrice === '-' ? '-' : alphaPrice + 'τ'}</td>

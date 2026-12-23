@@ -70,6 +70,9 @@ export function rankArrow(delta) {
   return '';
 }
 
+/** Link to the profile page of a subnet; pageLinks.js adds the language. `inner` is finished HTML. */
+export const subnetLink = (netuid, inner) => `<a class="sn-link" href="/subnet/${Number(netuid)}" data-page="/subnet/${Number(netuid)}">${inner}</a>`;
+
 /**
  * Days with a real decentralization score. Before 28 November 2026 the emission shares behind it were
  * frozen or missing and a fixed 50 took their place: the jump on that day is no change in the network.

@@ -3,6 +3,14 @@
   "title": "Bittensor-Labs: What's new",
   "entries": [
     {
+      "date": "2026-12-23",
+      "title": "The race of the subnets, the next halving",
+      "text": "Two new pages: /race/ plays the top 10 by daily emission day by day, /halving/ shows the projected date, all steps and the calculation. Every subnet page now has a history, and all of them exist in German under /de/.",
+      "title_de": "Das Rennen der Subnets, das nächste Halving",
+      "text_de": "Zwei neue Seiten: /de/race/ spielt die Top 10 nach täglicher Emission Tag für Tag ab, /de/halving/ zeigt den voraussichtlichen Termin, alle Stufen und den Rechenweg. Jede Subnetz-Seite hat jetzt einen Verlauf, alle gibt es auch auf Deutsch unter /de/.",
+      "link": "https://bittensor-labs.com/race/"
+    },
+    {
       "date": "2026-12-20",
       "title": "Subnet moves of the week",
       "title_de": "Subnetz-Bewegungen der Woche",
