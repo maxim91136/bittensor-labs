@@ -69,3 +69,9 @@ export function rankArrow(delta) {
   if (delta < 0) return ` <span class="rank-down">▼${-delta}</span>`;
   return '';
 }
+
+/**
+ * Days with a real decentralization score. Before 28 November 2026 the emission shares behind it were
+ * frozen or missing and a fixed 50 took their place: the jump on that day is no change in the network.
+ */
+export const scoredDays = entries => (Array.isArray(entries) ? entries : []).filter(e => e?.date >= '2026-11-28');
