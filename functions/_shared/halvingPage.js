@@ -4,6 +4,9 @@ import { SITE, esc, num, href, formats, shell, timeChart } from './page.js';
 
 const DAY = 24 * 3600 * 1000;
 const CAP = 21e6;
+// From the source of the chain: 1 τ per block, halved with every step; one block every 12 seconds.
+const BLOCK_SECONDS = 12;
+const SOURCE = 'https://github.com/opentensor/subtensor/blob/main/pallets/subtensor/src/coinbase/block_emission.rs';
 
 /**
  * The plan from the stored network metrics: supply, measured emission and one step per threshold.
@@ -34,7 +37,8 @@ export function halvingPlan(metrics) {
   const next = steps.find(s => !s.done);
   if (!next) return null;
   const start = CAP * (1 - 1 / 2 ** (next.n - 1));
-  return { at, issued, rate, steps, next, start, progress: (issued - start) / (next.threshold - start) };
+  const full = 86400 / BLOCK_SECONDS / 2 ** (next.n - 1);
+  return { at, issued, rate, full, steps, next, start, progress: (issued - start) / (next.threshold - start) };
 }
 
 /** Points for the two charts, from the last halving on. */
@@ -57,9 +61,12 @@ export function renderHalving(metrics, lang = 'en') {
   const year = t => String(new Date(t).getUTCFullYear());
   const { supply, pace } = curves(plan);
   const million = v => `${f.n(v / 1e6, v % 1e6 ? 1 : 0)}${de ? '\u00a0Mio.' : 'M'}`;
-  const left = Math.max(0, next.at - plan.at);
-  const unit = de ? ['Tage', 'Stunden', 'Minuten', 'Sekunden'] : ['days', 'hours', 'minutes', 'seconds'];
-  const parts = [Math.floor(left / DAY), Math.floor(left / 3600e3) % 24, Math.floor(left / 60e3) % 60, Math.floor(left / 1e3) % 60];
+  const days = de ? 'Tage' : 'days';
+  const missing = next.threshold - plan.issued;
+  const ways = [
+    { name: de ? 'Bei vollem Tempo' : 'At full pace', rate: plan.full },
+    { name: de ? 'Wie in den letzten 30 Tagen' : 'As in the last 30 days', rate: plan.rate }
+  ].map(w => ({ ...w, days: missing / w.rate, at: plan.at + missing / w.rate * DAY }));
   const rows = steps.map(s => `<tr><td>${s.n}</td><td>${s.done ? `${s.at ? f.day(s.at) : f.none} · ${de ? 'geschehen' : 'done'}` : `${de ? 'etwa ' : 'about '}${f.month(s.at)}`}</td><td>${f.n(s.threshold)} τ</td><td class="opt">${s.done ? '–' : `${f.n(s.before)} → ${f.n(s.after)} τ`}</td></tr>`).join('');
   const past = steps.filter(s => s.done && s.at).pop();
 
@@ -67,8 +74,8 @@ export function renderHalving(metrics, lang = 'en') {
 <p class="kicker">${de ? 'Das nächste Halving' : 'The next halving'}</p>
 <h1>${de ? `Etwa ${f.month(next.at)}` : `About ${f.month(next.at)}`}</h1>
 <p class="lead">${de ? `Bei <strong>${f.n(next.threshold)} τ</strong> halbiert Bittensor die Zahl neuer TAO. Es fehlen noch <strong>${f.n(next.threshold - plan.issued)} τ</strong>, zuletzt kamen <strong>${f.n(plan.rate)} τ</strong> pro Tag dazu.` : `At <strong>${f.n(next.threshold)} τ</strong> Bittensor halves the number of new TAO. <strong>${f.n(next.threshold - plan.issued)} τ</strong> are still missing, and lately <strong>${f.n(plan.rate)} τ</strong> were added per day.`}</p>
-<div class="count" data-until="${Math.round(next.at)}" role="timer" aria-label="${de ? 'Countdown bis zum geschätzten Halving' : 'Countdown to the estimated halving'}">${parts.map((v, i) => `<div><b>${f.n(v)}</b>${unit[i]}</div>`).join('')}</div>
-<p class="note">${de ? 'Der Countdown läuft auf eine Hochrechnung zu, nicht auf einen festen Termin. Stand der Daten' : 'The countdown runs towards a projection, not a fixed date. Data as of'} ${f.time(plan.at)}.</p>
+<div class="count">${ways.map(w => `<div>${w.name}<b>${f.day(w.at)}</b>${f.n(w.days)} ${days}</div>`).join('')}</div>
+<p class="note">${de ? 'Beides sind Hochrechnungen, kein fester Termin. Werden mehr TAO zurückgegeben als zuletzt, wird es später. Stand der Daten' : 'Both are projections, not a fixed date. If more TAO are recycled than lately, it gets later. Data as of'} ${f.time(plan.at)}.</p>
 </div>
 <svg class="ring" viewBox="0 0 200 200" role="img" aria-label="${de ? 'Fortschritt bis zum nächsten Halving' : 'Progress to the next halving'}: ${f.pct(progress * 100, 1)}"><circle class="bg" cx="100" cy="100" r="80"/><circle class="fg" cx="100" cy="100" r="80" transform="rotate(-90 100 100)" stroke-dasharray="${(round * progress).toFixed(1)} ${round.toFixed(1)}"/><text x="100" y="103">${f.pct(progress * 100, 1)}</text><text class="s" x="100" y="120">${de ? 'des Weges geschafft' : 'of the way done'}</text></svg></div>
 <section class="golden" aria-label="${de ? 'Verlauf und Hochrechnung' : 'History and projection'}">
@@ -77,12 +84,13 @@ ${timeChart({ points: pace, title: de ? 'Neue TAO pro Tag' : 'New TAO per day', 
 </section>
 <section class="card"><h2>${de ? 'Alle Stufen' : 'All steps'}</h2><div class="scroll"><table><thead><tr><th>#</th><th>${de ? 'Zeitpunkt' : 'When'}</th><th>${de ? 'Bei ausgegebenen' : 'At a supply of'}</th><th class="opt">${de ? 'Neue TAO pro Tag' : 'New TAO per day'}</th></tr></thead><tbody>${rows}</tbody></table></div></section>
 <section class="golden"><div class="card"><h2>${de ? 'So entsteht das Datum' : 'How the date comes about'}</h2>
-<p>${de ? 'Bittensor kennt kein festes Halving-Datum. Entscheidend ist, wie viele TAO es gibt. Deshalb wird gerechnet: fehlende TAO geteilt durch die gemessene Menge pro Tag.' : 'Bittensor has no fixed halving date. What counts is how many TAO exist. So the date is worked out: TAO still missing, divided by the measured amount per day.'}</p>
-<p><strong>${f.n(next.threshold - plan.issued)} ÷ ${f.n(plan.rate, 1)} = ${f.n((next.threshold - plan.issued) / plan.rate)} ${unit[0]}</strong></p>
-<p class="note">${de ? 'Gemessen wird der Durchschnitt der letzten 30 Tage aus der Blockchain. Jede weitere Stufe rechnet mit der Hälfte der Stufe davor. Je weiter weg, desto ungenauer: Schon 1 % weniger Emission verschiebt den nächsten Termin um etwa' : 'The measure is the average of the last 30 days from the blockchain. Every further step uses half of the step before. The farther away, the less certain: just 1% less emission moves the next date by about'} ${f.n((next.threshold - plan.issued) / plan.rate / 99)} ${unit[0]}.</p></div>
+<p>${de ? `Bittensor kennt kein festes Halving-Datum. Entscheidend ist, wie viele TAO es gibt: Es fehlen ${f.n(missing)}. Geteilt durch die neuen TAO pro Tag ergibt das die Tage.` : `Bittensor has no fixed halving date. What counts is how many TAO exist: ${f.n(missing)} are missing. Divided by the new TAO per day, that gives the days.`}</p>
+<p><strong>${f.n(missing)} ÷ ${f.n(plan.full)} = ${f.n(ways[0].days)} ${days}</strong><br>${de ? `Volles Tempo laut <a href="${SOURCE}" rel="noopener">Quellcode der Kette</a>: alle 12 Sekunden ein Block mit ${f.n(plan.full * BLOCK_SECONDS / 86400, 1)} τ.` : `Full pace according to the <a href="${SOURCE}" rel="noopener">source code of the chain</a>: one block of ${f.n(plan.full * BLOCK_SECONDS / 86400, 1)} τ every 12 seconds.`}</p>
+<p><strong>${f.n(missing)} ÷ ${f.n(plan.rate)} = ${f.n(ways[1].days)} ${days}</strong><br>${de ? 'Gemessen in den letzten 30 Tagen. Das ist weniger, weil zurückgegebene TAO (Recycling) wieder abgezogen werden.' : 'Measured over the last 30 days. It is less because recycled TAO are subtracted again.'}</p>
+<p class="note">${de ? 'Jede weitere Stufe rechnet mit der Hälfte des gemessenen Tempos davor. Je weiter weg, desto ungenauer: Schon 1 % weniger Emission verschiebt den nächsten Termin um etwa' : 'Every further step uses half of the measured pace before it. The farther away, the less certain: just 1% less emission moves the next date by about'} ${f.n((next.threshold - plan.issued) / plan.rate / 99)} ${days}.</p></div>
 <div class="card proof"><h2>${de ? 'Schon einmal gelungen' : 'It worked before'}</h2><p>${past ? (de ? `Das erste Halving kam am ${f.time(past.at)}${past.block ? `, Block ${f.n(past.block)}` : ''}. Die Minute wurde vorab veröffentlicht.` : `The first halving came on ${f.time(past.at)}${past.block ? `, block ${f.n(past.block)}` : ''}. The minute had been published in advance.`) : ''}</p>
 <div class="chips"><a href="https://www.reddit.com/r/bittensor_/comments/1pn6jwx/halving_is_arriving_1331_utc_about_41_minutes_to/" rel="noopener">${de ? 'Vorhersage auf Reddit' : 'Prediction on Reddit'}</a><a href="https://www.reddit.com/r/bittensor_/comments/1pni7j2/bittensorlabscom_called_the_tao_halving_to_the/" rel="noopener">${de ? 'Ergebnis auf Reddit' : 'Result on Reddit'}</a></div></div></section>`;
   const title = `${de ? `Bittensor-Halving: etwa ${f.month(next.at)}` : `Bittensor halving: about ${f.month(next.at)}`} | Bittensor-Labs`;
-  const description = de ? `Countdown zum nächsten TAO-Halving bei ${f.n(next.threshold)} τ, berechnet aus gemessener Emission. Mit allen Stufen und Rechenweg.` : `Countdown to the next TAO halving at ${f.n(next.threshold)} τ, worked out from measured emission. With all steps and the method.`;
-  return shell({ lang, path: '/halving/', title, description, body, script: '/pages/halving.js?v=1' });
+  const description = de ? `Wann das nächste TAO-Halving bei ${f.n(next.threshold)} τ kommt, auf zwei Wegen gerechnet. Mit allen Stufen und Rechenweg.` : `When the next TAO halving at ${f.n(next.threshold)} τ is due, worked out in two ways. With all steps and the method.`;
+  return shell({ lang, path: '/halving/', title, description, body });
 }

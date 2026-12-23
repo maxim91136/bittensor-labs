@@ -46,8 +46,11 @@ def pick_pair(history):
 
 
 def ranks(snap):
+    """{id: (Rang, Name)}. Ohne Emission kein Rang: Der Platz ist dann nur die Reihenfolge der Liste."""
     out = {}
     for e in snap["entries"]:
+        if not e.get("value", 1):
+            continue
         try:
             out[str(e["id"])] = (int(e["rank"]), str(e.get("name") or f"SN{e['id']}"))
         except (KeyError, TypeError, ValueError):
@@ -62,7 +65,8 @@ def review(old, new):
     steiger = max(both, key=lambda x: x[1] - x[2], default=None)
     faller = max(both, key=lambda x: x[2] - x[1], default=None)
     rein = sorted((k for k in b if b[k][0] <= TOP and (k not in a or a[k][0] > TOP)), key=lambda k: b[k][0])
-    raus = sorted((k for k in a if a[k][0] <= TOP and (k not in b or b[k][0] > TOP)), key=lambda k: a[k][0])
+    weg = sorted((k for k in a if a[k][0] <= TOP and k not in b), key=lambda k: a[k][0])
+    raus = sorted((k for k in a if a[k][0] <= TOP and k in b and b[k][0] > TOP), key=lambda k: a[k][0])
     teile_en, teile_de, link_id = [], [], None
     if steiger and steiger[1] - steiger[2] >= MIN_MOVE:
         n = steiger[1] - steiger[2]
@@ -81,6 +85,10 @@ def review(old, new):
     if raus:
         teile_en.append("left the top 10: " + ", ".join(f"SN{k}" for k in raus))
         teile_de.append("aus den Top 10 gefallen: " + ", ".join(f"SN{k}" for k in raus))
+    for k in weg:
+        teile_en.append(f"SN{k} {a[k][1]} (was #{a[k][0]}) no longer receives emission")
+        teile_de.append(f"SN{k} {a[k][1]} (war #{a[k][0]}) bekommt keine Emission mehr")
+        link_id = link_id or k
     if not teile_en:
         return None
     return {"text": _gross("; ".join(teile_en)) + ".", "text_de": _gross("; ".join(teile_de)) + ".",

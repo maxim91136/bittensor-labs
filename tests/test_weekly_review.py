@@ -37,6 +37,14 @@ class WeeklyTest(unittest.TestCase):
         self.assertIn("Plätze", e["text_de"])
         self.assertTrue(e["link"].startswith("https://bittensor-labs.com/subnet/"))
 
+    def test_ohne_emission_kein_rang(self):
+        def s(werte):
+            return {"entries": [{"rank": i + 1, "id": k, "name": k.upper(), "value": w} for i, (k, w) in enumerate(werte)]}
+        r = wr.review(s([("a", 9), ("b", 8), ("c", 7), ("d", 0), ("e", 0), ("f", 0), ("g", 0)]),
+                      s([("g", 9), ("b", 8), ("c", 7), ("d", 0), ("e", 0), ("f", 0), ("a", 0)]))
+        self.assertEqual(r["text"], "New in the top 10: SNg; SNa A (was #1) no longer receives emission.")
+        self.assertIn("bekommt keine Emission mehr", r["text_de"])
+
     def test_nur_einmal_je_woche(self):
         d = {"entries": []}
         self.assertTrue(wr.eintragen(d, [ALT, NEU]))

@@ -27,7 +27,7 @@ Beside the dashboard there are three kinds of pages, rendered on the server, eac
 
 - `/subnet/` and `/subnet/<number>`: list and profile of every subnet, with history
 - `/race/`: the top 10 by daily emission as a moving race
-- `/halving/`: countdown, all steps and the calculation
+- `/halving/`: the date worked out in two ways, all steps and the calculation
 
  News are in the "What's new" block and in the feed `/feed.xml`.
 

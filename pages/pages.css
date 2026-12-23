@@ -125,9 +125,9 @@ tbody tr:hover { background: var(--raised); }
 .ring circle { fill: none; stroke-width: 9; } .ring .bg { stroke: var(--line); } .ring .fg { stroke: var(--brand); stroke-linecap: round; }
 .ring text { text-anchor: middle; fill: var(--text); font: 600 34px var(--head); letter-spacing: -.03em; }
 .ring text.s { fill: var(--text-2); font: 400 9.5px var(--sans); letter-spacing: 0; }
-.count { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 470px; margin: 21px 0; }
-.count div { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; padding: 13px 5px; text-align: center; color: var(--text-2); font-size: 13px; }
-.count b { display: block; font: 600 clamp(26px, 4vw, 34px)/1.1 var(--head); color: var(--text); font-variant-numeric: tabular-nums; }
+.count { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; max-width: 520px; margin: 21px 0; }
+.count div { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; padding: 13px 8px; text-align: center; color: var(--text-2); font-size: 14px; }
+.count b { display: block; font: 600 clamp(20px, 3vw, 28px)/1.5 var(--head); color: var(--text); font-variant-numeric: tabular-nums; }
 .proof { border-color: color-mix(in srgb, var(--brand) 45%, transparent); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
 .chips a { border: 1px solid var(--line-2); border-radius: 999px; padding: 8px 16px; color: var(--text); text-decoration: none; font-size: 14px; } .chips a:hover { border-color: var(--brand); }
@@ -143,7 +143,7 @@ footer a { color: var(--text-2); }
   .top nav { order: 5; width: 100%; justify-content: space-between; margin: 0; gap: 8px; } .top nav a { font-size: 14px; padding: 10px 0 8px; }
   main { padding-top: 26px; } .card { padding: 16px; } .lead { font-size: 17px; }
   .chart text { font-size: 17px; } .opt, .chart text.opt { display: none; } th, td { padding: 10px 6px; }
-  .left td a small { display: none; } .count b { font-size: 24px; } .count div { font-size: 12px; }
+  .left td a small { display: none; } .count div { font-size: 13px; }
   #subnets td:nth-child(2) { white-space: normal; overflow-wrap: anywhere; } #subnets td small { display: block; margin: 0; line-height: 1.3; }
   .stage { height: 480px; } .racer { height: 40px; } .racer .who { font-size: 14px; margin-left: 13px; } .racer .pos { width: 21px; } .racer i { left: 28px; width: calc((100% - 104px) * var(--w, 0)); } .racer .val { left: calc(28px + (100% - 104px) * var(--w, 0) + 6px); font-size: 13px; }
   .racer .who small { display: none; }

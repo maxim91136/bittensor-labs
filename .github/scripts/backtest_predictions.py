@@ -243,7 +243,9 @@ def main():
     for snapshot in history:
         try:
             timestamp = datetime.fromisoformat(snapshot['_timestamp'].replace('Z', '+00:00'))
-            history_with_time.append((timestamp, snapshot))
+            # Stored emissions before 28 November 2026 were frozen or zero, see functions/_shared/history.js
+            if timestamp.date().isoformat() >= '2026-11-28':
+                history_with_time.append((timestamp, snapshot))
         except:
             continue
 

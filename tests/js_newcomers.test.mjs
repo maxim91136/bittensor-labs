@@ -16,7 +16,7 @@ const top = Array.from({ length: 40 }, (_, i) => ({ netuid: i + 1, subnet_name: 
 const alpha = top.map(s => ({ netuid: s.netuid, tao_in_pool: s.netuid === 14 ? 4999 : 5000 + s.netuid * 100, market_cap_tao: (5000 + s.netuid * 100) * 3 }));
 // Ranking a week ago; the values add up to 3,600 (SN1 is the rest)
 const week = (moves, values = {}) => {
-  const entries = Object.entries(moves).map(([id, d]) => ({ id, rank: Number(id) + d, value: values[id] ?? 0 }));
+  const entries = Object.entries(moves).map(([id, d]) => ({ id, rank: Number(id) + d, value: values[id] ?? 1 }));
   const rest = 3600 - entries.reduce((s, e) => s + e.value, 0);
   return { ago: { '7d': { entries: [...entries, { id: '1', rank: 1, value: rest }] } }, peaks: { 35: 3, 15: 16 } };
 };
@@ -56,7 +56,7 @@ test('newcomers with 7-day data: rising ones scored (deep underdogs weigh 1.5x),
   assert.match(html, /<span class="momentum-badge rising">\+5<\/span>/);
   assert.match(html, /deep-underdog-row/);
   assert.match(html, /has-dump-warning/);
-  assert.match(html, /Owner sold 80% of the 18% emission share \(90 days\)/);
+  assert.match(html, /Owner sold 80% of the 18% emission share \(90 days, estimated at today's emission\)/);
   assert.match(html, /newcomer-row blurred-row/, 'ranks below the first are hidden until unlocked');
   assert.match(html, /newcomersProOverlayBtn/);
   assert.match(html, /SN15<\/span> N15/);
@@ -78,6 +78,19 @@ test('newcomers: fallen angels are former top-10 subnets first, then the ones lo
   assert.match(angels, /title="Was rank #3">↓32<\/span>/);
   assert.match(angels, /<span class="momentum-badge falling">-2<\/span>/);
   assert.match(html, /prospect-title-row prospect-fallen blurred-row/);
+}));
+
+test('newcomers: a place without emission is no rank, neither today nor a week ago', run(async () => {
+  const subnets = top.map(s => (s.netuid === 36 ? { ...s, taostats_emission_share: 0 } : s));
+  const ago = week({ 31: 9, 25: 5, 36: -9 });
+  ago.ago['7d'].entries.find(e => e.id === '31').value = 0;
+  globalThis.fetch = fakeFetch({ ...API, '/api/top_subnets': { top_subnets: subnets }, '/api/top_subnets_history': ago });
+  const list = new FakeElement('list');
+  await loadNewcomersDisplay(list);
+  const html = list.innerHTML;
+  assert.ok(!html.includes('SN31<'), 'came from a place without emission: no jump of 9 places');
+  assert.match(html, /SN25</);
+  assert.match(html, /<td class="rank-col">–<\/td>\s*<td class="subnet-col">.*SN36<.*no emission<\/span>/s);
 }));
 
 test('newcomers: emission health zones and trend arrows follow the share thresholds', run(async () => {

@@ -71,7 +71,9 @@ test('halving page: German and English', () => {
   assert.match(renderHalving(metrics, 'de'), /Etwa Dezember 2029/);
   const en = renderHalving(metrics);
   assert.match(en, /About December 2029/);
-  assert.match(en, /data-until="\d{13}"/);
+  assert.match(en, /At full pace<b>7 Dec 2029<\/b>1,081 days/);
+  assert.match(en, /As in the last 30 days<b>11 Dec 2029<\/b>1,085 days/);
+  assert.match(en, /÷ 3,600 = 1,081 days/);
   assert.match(en, /block 7,103,976/);
 });
 

@@ -186,7 +186,7 @@
 <!-- Pages beside the dashboard -->
 <nav class="cx-doors" aria-label="More pages">
   <a class="cx-door" href="/race/" data-page="/race/"><svg viewBox="0 0 34 34" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h22M5 17h14M5 25h8"/></svg><span><strong>The race of the subnets</strong><span class="cx-door-text">Watch who led when</span></span></a>
-  <a class="cx-door" href="/halving/" data-page="/halving/"><svg viewBox="0 0 34 34" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="17" cy="17" r="12" opacity=".35"/><path d="M17 5a12 12 0 0 1 12 12"/></svg><span><strong>The next halving</strong><span class="cx-door-text">Countdown, all steps, the method</span></span></a>
+  <a class="cx-door" href="/halving/" data-page="/halving/"><svg viewBox="0 0 34 34" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="17" cy="17" r="12" opacity=".35"/><path d="M17 5a12 12 0 0 1 12 12"/></svg><span><strong>The next halving</strong><span class="cx-door-text">The date, all steps, the method</span></span></a>
   <a class="cx-door" href="/subnet/" data-page="/subnet/"><svg viewBox="0 0 34 34" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 25l7-9 6 4 11-13"/></svg><span><strong>Every subnet</strong><span class="cx-door-text">A profile with history for each</span></span></a>
 </nav>
 
@@ -920,6 +920,7 @@ Higher score = more decentralized.">i</span>
           <div class="chart-container">
             <canvas id="decentralizationChart"></canvas>
           </div>
+          <p class="history-note">The curve starts on 28 November 2026. The emission data stored before that day was unusable, so the values up to then are left out.</p>
         </div>
 
         <!-- Detailed Metrics Grid -->
@@ -1035,6 +1036,7 @@ EDS (economic): who owns the tokens. Higher = broader ownership.">i</span>
           <div class="chart-container">
             <canvas id="decentralizationExpChart"></canvas>
           </div>
+          <p class="history-note">The curve starts on 28 November 2026. The emission data stored before that day was unusable, so the values up to then are left out.</p>
         </div>
 
         <!-- Details Grid -->
@@ -1236,8 +1238,8 @@ EDS (economic): who owns the tokens. Higher = broader ownership.">i</span>
 <section id="whatsnew" class="whatsnew" aria-labelledby="whatsnewH">
   <h2 id="whatsnewH">What's new</h2>
   <ul>
-      <li><time datetime="2026-12-20">2026-12-20</time> <strong><a href="subnet/136"><span lang="en">Subnet moves of the week</span><span lang="de">Subnetz-Bewegungen der Woche</span></a></strong> <span><span lang="en">SN136 Livedreams rose 87 places to #50; SN35 TTedu fell 134 places to #135; new in the top 10: SN4; left the top 10: SN35.</span><span lang="de">SN136 Livedreams stieg um 87 Plätze auf #50; SN35 TTedu fiel um 134 Plätze auf #135; neu in den Top 10: SN4; aus den Top 10 gefallen: SN35.</span></span></li>
-      <li><time datetime="2026-12-14">2026-12-14</time> <strong><a href="subnet/130"><span lang="en">Subnet moves of the week</span><span lang="de">Subnetz-Bewegungen der Woche</span></a></strong> <span><span lang="en">SN130 Atlas rose 116 places to #18; SN124 Swarm fell 91 places to #134; new in the top 10: SN135; left the top 10: SN84.</span><span lang="de">SN130 Atlas stieg um 116 Plätze auf #18; SN124 Swarm fiel um 91 Plätze auf #134; neu in den Top 10: SN135; aus den Top 10 gefallen: SN84.</span></span></li>
+      <li><time datetime="2026-12-20">2026-12-20</time> <strong><a href="subnet/4"><span lang="en">Subnet moves of the week</span><span lang="de">Subnetz-Bewegungen der Woche</span></a></strong> <span><span lang="en">New in the top 10: SN4; SN35 TTedu (was #1) no longer receives emission. Corrected on 23 December: places of subnets without emission are no longer counted as ranks.</span><span lang="de">Neu in den Top 10: SN4; SN35 TTedu (war #1) bekommt keine Emission mehr. Korrigiert am 23. Dezember: Plätze von Subnetzen ohne Emission zählen nicht mehr als Rang.</span></span></li>
+      <li><time datetime="2026-12-14">2026-12-14</time> <strong><a href="subnet/135"><span lang="en">Subnet moves of the week</span><span lang="de">Subnetz-Bewegungen der Woche</span></a></strong> <span><span lang="en">New in the top 10: SN135; left the top 10: SN84. Corrected on 23 December: places of subnets without emission are no longer counted as ranks.</span><span lang="de">Neu in den Top 10: SN135; aus den Top 10 gefallen: SN84. Korrigiert am 23. Dezember: Plätze von Subnetzen ohne Emission zählen nicht mehr als Rang.</span></span></li>
       <li><time datetime="2026-12-10">2026-12-10</time> <strong><a href="subnet/"><span lang="en">Short pages for every subnet</span><span lang="de">Kurzseiten für jedes Subnetz</span></a></strong> <span><span lang="en">Each subnet now has its own page at /subnet/&lt;number&gt; with rank, emission and the time of the data; the list is at /subnet/.</span><span lang="de">Jedes Subnetz hat jetzt eine eigene Seite unter /subnet/&lt;Nummer&gt; mit Rang, Emission und Datenzeit; die Liste steht unter /subnet/.</span></span></li>
       <li><time datetime="2026-12-07">2026-12-07</time> <strong><span lang="en">v0.9.5: one grid, one rhythm</span><span lang="de">v0.9.5: ein Raster, ein Rhythmus</span></strong> <span><span lang="en">Price chart stays open; everything below is a collapsible card, closed by default.</span><span lang="de">Der Kurs-Chart bleibt offen; alles darunter sind einklappbare Karten, standardmäßig geschlossen.</span></span></li>
       <li><time datetime="2026-12-07">2026-12-07</time> <strong><span lang="en">v0.9.4: language switch EN / DE</span><span lang="de">v0.9.4: Sprachumschalter EN / DE</span></strong> <span><span lang="en">The header has a switch; German translates all visible texts and uses German date and number formats.</span><span lang="de">Im Kopf sitzt ein Schalter; Deutsch übersetzt alle sichtbaren Texte und nutzt deutsche Datums- und Zahlenformate.</span></span></li>

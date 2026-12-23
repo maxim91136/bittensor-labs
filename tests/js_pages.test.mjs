@@ -53,23 +53,6 @@ test('pages.js: theme and language are kept, the table filters, the chart reads 
   } finally { b.restore(); }
 });
 
-test('halving.js: counts down and stops at zero', async () => {
-  const cells = [new El(), new El(), new El(), new El()];
-  const box = Object.assign(new El('box'), { dataset: { until: String(Date.now() + 2 * 86400000 + 3 * 3600000 + 4 * 60000 + 5500) } });
-  box.found.b = cells;
-  const b = setup({ '[data-until]': box });
-  let tick;
-  Object.defineProperty(globalThis, 'setInterval', { value: fn => { tick = fn; }, configurable: true, writable: true });
-  const now = Date.now;
-  try {
-    await import('../pages/halving.js');
-    assert.deepEqual(cells.map(c => c.textContent), ['2', '3', '4', '5']);
-    Date.now = () => now() + 1e10;
-    tick();
-    assert.deepEqual(cells.map(c => c.textContent), ['0', '0', '0', '0']);
-  } finally { Date.now = now; b.restore(); }
-});
-
 test('race.js: plays from the start to the end, a stop rests on a whole day, the slider moves the day', async () => {
   const names = { 1: [[0, 'One']], 2: [[0, 'Two'], [2, 'Zwei']], 3: [[1, 'Three']] };
   const day = (d, list) => [Date.parse('2026-12-01T12:00:00Z') + d * 86400000, list];

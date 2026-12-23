@@ -13,7 +13,7 @@ All notable changes to this project will be documented in this file.
 ## v0.10.0 (2026-12-23)
 ### Added
 - **The race of the subnets** (`/race/`): the top 10 by daily emission as a moving race over the stored history, with a strip and a table of who led when. Play, speed and a slider; without scripts and with reduced motion the page shows the last day.
-- **The next halving** (`/halving/`): countdown, progress ring, supply and emission curves with measured and projected parts, all steps, and the calculation in plain words.
+- **The next halving** (`/halving/`): the date worked out in two ways (full pace from the source code of the chain, measured pace of the last 30 days), progress ring, supply and emission curves with measured and projected parts, all steps, and the calculation in plain words.
 - **Subnet profiles**: `/subnet/<number>` now shows the history of emission and rank, best rank, days in the top 10, alpha price, pool, TAO flow and Owner Sell Ratio, former names of the slot and the neighbours in the ranking. The list has a search field and a small history line per subnet.
 - **German versions** of all these pages under `/de/`, linked with hreflang; language and light mode are shared with the dashboard.
 - Subnet names in the dashboard tables lead to the profile.
@@ -24,7 +24,9 @@ All notable changes to this project will be documented in this file.
 - **Rank arrows compare with about 24 hours ago** (by time, not by number of snapshots), and the market cap view compares market cap ranks with each other. No arrow when there is no snapshot close enough.
 - **Two buttons without effect**: "Show more" in Alpha Pressure and the documentary were blocked by the site's own security policy. Both work again, without inline scripts.
 - **Emission history starts on 28 November 2026**: before that the source repeated the same 20 shares day after day (until 13 November) and then delivered only zeros (until 27 November). These snapshots no longer count for best ranks ("Fallen Giants"), rank arrows and the projection model. From now on a list of zeros or an exact repetition is not stored as a new reading.
-- **Dreier TAO Score, history**: the two score charts start on 28 November 2026. The jump from 54 to 60 to 70 before that came from the missing emission data, not from the network. When a part of the score has no data, there is no new score that day instead of an assumed 50.
+- **Dreier TAO Score, history**: the two score charts start on 28 November 2026. The jump from 54 to 60 to 70 before that came from the missing emission data, not from the network. A note under the charts says so. When a part of the score has no data, there is no new score that day instead of an assumed 50.
+- **No rank without emission**: subnets without emission stand at the end of the list, and that place was treated as a rank. Talent Scouting and the weekly "Subnet moves" therefore reported jumps of up to 134 places that were none. Such places no longer count; a subnet that loses its emission is shown as "no emission". The two published weekly entries (14 and 20 December) are corrected.
+- **Owner Sell Ratio** says that it is estimated at today's emission.
 - **History protection**: when the stored history cannot be read, the run stops instead of starting a new, empty history.
 - **No invented values**: the network data returns "no value" instead of 7,200 TAO per day or 0; without an exchange rate prices stay in dollars. A Fear & Greed value of 0 counts as a value.
 - **Data time**: rankings and prices show the time of the source, not the time of the request.
