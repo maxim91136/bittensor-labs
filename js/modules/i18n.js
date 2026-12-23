@@ -174,7 +174,7 @@ const DICT = {
   'Validators (30%)': 'Validatoren (30 %)',
   'Subnets (40%)': 'Subnets (40 %)',
   'no emission': 'ohne Emission',
-  'Estimated at today\'s emission': 'Geschätzt mit der heutigen Emission',
+  'Estimated at the current emission': 'Geschätzt mit der heutigen Emission',
   'The curve starts on 28 November 2026. The emission data stored before that day was unusable, so the values up to then are left out.': 'Die Kurve beginnt am 28. November 2026. Die davor gespeicherten Emissionsdaten waren unbrauchbar, deshalb fehlen die Werte bis dahin.',
   'Score History (30 days)': 'Verlauf (30 Tage)',
   'Score History (7 days)': 'Verlauf (7 Tage)',
