@@ -79,6 +79,13 @@ test('fetchPriceHistory: candle mode skips Taostats lines, falls back to Taostat
   assert.equal(week.source, 'coingecko');
 }));
 
+test('fetchPriceHistory: max shows the stored year while Binance refuses', run(async () => {
+  globalThis.fetch = fakeFetch({ [`${BIN}/klines`]: 403, [CG]: 429, '/api/price_history?range=365': { prices: [[1, 2], [3, 4]] } });
+  const h = await P.fetchPriceHistory('max');
+  assert.equal(h.source, 'taostats');
+  assert.equal(h.prices.length, 2);
+}));
+
 test('fetchPriceHistory: nothing available is null', run(async () => {
   globalThis.fetch = fakeFetch({});
   assert.equal(await P.fetchPriceHistory('14'), null);

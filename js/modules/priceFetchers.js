@@ -182,6 +182,21 @@ export async function fetchPriceHistory(range = '7', options = {}) {
     }
   }
 
+  // Max without Binance: our own stored year, as long as what CoinGecko's free tier would give
+  if (isMax) {
+    try {
+      const res = await fetchT(`${API_BASE}/price_history?range=365${needsOHLCV ? '&ohlcv=1' : ''}`, { cache: 'no-store' });
+      const data = res.ok ? await res.json() : null;
+      if (data?.prices?.length) {
+        const result = { prices: data.prices, ohlcv: data.ohlcv || null, volume: data.volume || null, source: 'taostats' };
+        setCachedPrice?.(cacheKey, result);
+        return result;
+      }
+    } catch (e) {
+      if (window._debug) console.debug('Stored year failed, trying CoinGecko:', e);
+    }
+  }
+
   // Fallback to CoinGecko (limited to 365 days on free tier)
   if (days && days > 0) {
     const cgDays = Math.min(days, 365); // CoinGecko free tier limit

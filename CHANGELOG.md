@@ -17,6 +17,8 @@ All notable changes to this project will be documented in this file.
 - **Subnet profiles**: `/subnet/<number>` now shows the history of emission and rank, best rank, days in the top 10, alpha price, pool, TAO flow and Owner Sell Ratio, former names of the slot and the neighbours in the ranking. The list has a search field and a small history line per subnet.
 - **German versions** of all these pages under `/de/`, linked with hreflang; language and light mode are shared with the dashboard.
 - Subnet names in the dashboard tables lead to the profile.
+### Fixed
+- Price chart, range Max: stayed empty while Binance refused the request; now shows the stored year instead.
 
 ## v0.9.7 (2026-12-23)
 ### Fixed
