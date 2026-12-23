@@ -40,7 +40,7 @@ export async function fetchTaoPrice() {
           price: parseFloat(ticker.lastPrice),
           change24h: parseFloat(ticker.priceChangePercent),
           volume_24h: parseFloat(ticker.quoteVolume), // USDT volume
-          last_updated: new Date().toISOString(),
+          last_updated: new Date(ticker.closeTime || Date.now()).toISOString(),
           _source: 'binance'
         };
       }
@@ -371,8 +371,8 @@ export async function fetchSolPriceHistory(range = '7') {
 }
 
 /**
- * Fetch EUR/USD exchange rate from Binance
- * @returns {Promise<number>}
+ * Fetch EUR/USD exchange rate from Binance (dollars per euro)
+ * @returns {Promise<number|null>}
  */
 export async function fetchEurUsdRate() {
   if (_eurUsdRate) return _eurUsdRate;
@@ -387,9 +387,8 @@ export async function fetchEurUsdRate() {
   } catch (e) {
     if (window._debug) console.debug('EUR/USD rate fetch failed:', e);
   }
-  // Fallback rate if API fails
-  _eurUsdRate = 0.92;
-  return _eurUsdRate;
+  // No rate: prices stay in dollars and are labelled as such. The next call tries again.
+  return null;
 }
 
 /**

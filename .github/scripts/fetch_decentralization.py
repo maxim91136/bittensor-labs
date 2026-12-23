@@ -25,8 +25,12 @@ from datetime import datetime, timezone
 from typing import List, Dict, Optional
 
 
-def get_from_kv(account: str, token: str, namespace: str, key: str) -> Optional[Dict]:
-    """Fetch a value from Cloudflare KV."""
+class KvReadError(Exception):
+    """The value may exist, but it could not be read (timeout, 5xx, broken JSON)."""
+
+
+def get_from_kv(account: str, token: str, namespace: str, key: str, strict: bool = False) -> Optional[Dict]:
+    """Fetch a value from Cloudflare KV. strict=True raises KvReadError on anything but a clean 404."""
     url = f'https://api.cloudflare.com/client/v4/accounts/{account}/storage/kv/namespaces/{namespace}/values/{key}'
     req = urllib.request.Request(url, method='GET', headers={
         'Authorization': f'Bearer {token}',
@@ -38,7 +42,27 @@ def get_from_kv(account: str, token: str, namespace: str, key: str) -> Optional[
                 return json.loads(resp.read())
     except Exception as e:
         print(f"⚠️ Failed to fetch {key} from KV: {e}", file=sys.stderr)
+        if strict and getattr(e, 'code', None) != 404:
+            raise KvReadError(f"{key}: {e}") from e
     return None
+
+
+def save_daily(account: str, token: str, namespace: str, key: str, entry: Dict, now_iso: str, source: str) -> int:
+    """Add today's entry to a daily history (365 days) and store it. Returns the number of entries.
+
+    If the stored history cannot be read, nothing is written: a failed read must never
+    replace a year of history with a single day. Returns 0 in that case.
+    """
+    try:
+        history = get_from_kv(account, token, namespace, key, strict=True) or {"entries": []}
+    except KvReadError as e:
+        print(f"❌ {key} not changed: reading the stored history failed ({e})", file=sys.stderr)
+        return 0
+    entries = [e for e in history.get("entries", []) if e.get("date") != entry["date"]] + [entry]
+    entries = sorted(entries, key=lambda x: x.get("date", ""), reverse=True)[:365]
+    data = {"entries": entries, "last_updated": now_iso, "_source": source}
+    put_to_kv(account, token, namespace, key, json.dumps(data).encode('utf-8'))
+    return len(entries)
 
 
 def put_to_kv(account: str, token: str, namespace: str, key: str, data: bytes) -> bool:
@@ -247,6 +271,10 @@ def analyze_wallets(distribution_data: Dict) -> Dict:
         "percentage": whale_pct
     }
 
+    if bracket_10k.get("percentage") is None:
+        result["wallet_score"] = None  # no data, no score
+        return result
+
     # Estimate a "wallet concentration score" based on available data
     # Lower whale concentration = more decentralized
     # If 0.07% hold >10k TAO, that's fairly concentrated
@@ -271,7 +299,7 @@ def analyze_validators(validator_data: Dict) -> Dict:
     }
 
     if not validators:
-        result["validator_score"] = 50.0  # Neutral if no data
+        result["validator_score"] = None  # no data, no score
         return result
 
     # Extract stakes
@@ -295,7 +323,7 @@ def analyze_validators(validator_data: Dict) -> Dict:
         validator_score = (nakamoto_score * 0.55 + gini_score * 0.45)
         result["validator_score"] = round(validator_score, 1)
     else:
-        result["validator_score"] = 50.0
+        result["validator_score"] = None
 
     return result
 
@@ -303,7 +331,8 @@ def analyze_validators(validator_data: Dict) -> Dict:
 def analyze_subnets(subnet_data: Dict) -> Dict:
     """Analyze subnet emission distribution for decentralization metrics."""
 
-    all_subnets = subnet_data.get("all_subnets", [])
+    # SN0 is the root network, not a subnet (it receives no emission, so the score does not change)
+    all_subnets = [s for s in subnet_data.get("all_subnets", []) if str(s.get("netuid")) != "0"]
     total_neurons = subnet_data.get("total_neurons", 0)
 
     result = {
@@ -313,7 +342,7 @@ def analyze_subnets(subnet_data: Dict) -> Dict:
     }
 
     if not all_subnets:
-        result["subnet_score"] = 50.0
+        result["subnet_score"] = None
         return result
 
     # Extract emission shares
@@ -337,7 +366,7 @@ def analyze_subnets(subnet_data: Dict) -> Dict:
         subnet_score = (hhi_score * 0.35 + nakamoto_score * 0.35 + conc_score * 0.30)
         result["subnet_score"] = round(subnet_score, 1)
     else:
-        result["subnet_score"] = 50.0
+        result["subnet_score"] = None
 
     return result
 
@@ -352,9 +381,9 @@ def calculate_composite_score(wallet_analysis: Dict, validator_analysis: Dict, s
     - Subnets: 25% (economic activity distribution)
     """
 
-    wallet_score = wallet_analysis.get("wallet_score", 50)
-    validator_score = validator_analysis.get("validator_score", 50)
-    subnet_score = subnet_analysis.get("subnet_score", 50)
+    wallet_score = wallet_analysis["wallet_score"]
+    validator_score = validator_analysis["validator_score"]
+    subnet_score = subnet_analysis["subnet_score"]
 
     # Weighting: Subnets are TAO's core differentiator
     composite = (
@@ -562,6 +591,14 @@ def main():
     if subnet_analysis.get('emission_hhi'):
         print(f"   HHI: {subnet_analysis['emission_hhi']}, Nakamoto: {subnet_analysis.get('nakamoto_coefficient')}", file=sys.stderr)
 
+    # A missing part is not "average": without all three there is no new score, the last one keeps its time
+    missing = [name for name, score in (("wallets", wallet_analysis["wallet_score"]),
+                                        ("validators", validator_analysis["validator_score"]),
+                                        ("subnets", subnet_analysis["subnet_score"])) if score is None]
+    if missing:
+        print(f"❌ No score today, no usable data for: {', '.join(missing)}", file=sys.stderr)
+        sys.exit(1)
+
     # Calculate composite score
     print("\n📈 Calculating composite score...", file=sys.stderr)
     composite = calculate_composite_score(wallet_analysis, validator_analysis, subnet_analysis)
@@ -619,27 +656,8 @@ def main():
         "subnet_nakamoto": subnet_analysis.get("nakamoto_coefficient"),
     }
 
-    # Fetch existing history
-    history = get_from_kv(cf_acc, cf_token, cf_ns, 'decentralization_history') or {"entries": []}
-    entries = history.get("entries", [])
-
-    # Update or append today's entry (avoid duplicates)
-    existing_dates = {e.get("date") for e in entries}
-    if today in existing_dates:
-        entries = [e if e.get("date") != today else history_entry for e in entries]
-    else:
-        entries.append(history_entry)
-
-    # Keep last 365 days
-    entries = sorted(entries, key=lambda x: x.get("date", ""), reverse=True)[:365]
-
-    history_data = {
-        "entries": entries,
-        "last_updated": now_iso,
-        "_source": "decentralization_calculator"
-    }
-    put_to_kv(cf_acc, cf_token, cf_ns, 'decentralization_history', json.dumps(history_data).encode('utf-8'))
-    print(f"   History: {len(entries)} entries", file=sys.stderr)
+    count = save_daily(cf_acc, cf_token, cf_ns, 'decentralization_history', history_entry, now_iso, 'decentralization_calculator')
+    print(f"   History: {count} entries", file=sys.stderr)
 
     # Save experimental decentralization history (TDS/EDS/Hybrid)
     print("📜 Updating experimental history (Dec 2.0)...", file=sys.stderr)
@@ -650,27 +668,8 @@ def main():
         "hybrid": exp_scores.get("hybrid"),
     }
 
-    # Fetch existing experimental history
-    exp_history = get_from_kv(cf_acc, cf_token, cf_ns, 'decentralization_exp_history') or {"entries": []}
-    exp_entries = exp_history.get("entries", [])
-
-    # Update or append today's entry (avoid duplicates)
-    exp_existing_dates = {e.get("date") for e in exp_entries}
-    if today in exp_existing_dates:
-        exp_entries = [e if e.get("date") != today else exp_history_entry for e in exp_entries]
-    else:
-        exp_entries.append(exp_history_entry)
-
-    # Keep last 365 days
-    exp_entries = sorted(exp_entries, key=lambda x: x.get("date", ""), reverse=True)[:365]
-
-    exp_history_data = {
-        "entries": exp_entries,
-        "last_updated": now_iso,
-        "_source": "decentralization_calculator_experimental"
-    }
-    put_to_kv(cf_acc, cf_token, cf_ns, 'decentralization_exp_history', json.dumps(exp_history_data).encode('utf-8'))
-    print(f"   Experimental History: {len(exp_entries)} entries", file=sys.stderr)
+    count = save_daily(cf_acc, cf_token, cf_ns, 'decentralization_exp_history', exp_history_entry, now_iso, 'decentralization_calculator_experimental')
+    print(f"   Experimental History: {count} entries", file=sys.stderr)
 
     # Archive to R2 (long-term storage, opt-in)
     if enable_r2 and r2_bucket:

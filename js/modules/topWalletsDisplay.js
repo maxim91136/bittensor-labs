@@ -1,6 +1,8 @@
 // ===== Top Wallets Display Module (ES6) =====
 // Display cards for top wallets, TAO distribution, and decentralization score
 
+import { esc, updatedText, fetchAgo, rankMap, rankDelta, rankArrow } from './shared.js';
+
 /**
  * Load and display top 10 wallets with ranking changes
  * @param {HTMLElement} displayList - The tbody element to populate
@@ -10,9 +12,9 @@ export async function loadTopWalletsDisplay(displayList) {
 
   try {
     // Fetch current data and history in parallel
-    const [currentRes, historyRes] = await Promise.all([
+    const [currentRes, history] = await Promise.all([
       fetch('/api/top_wallets'),
-      fetch('/api/top_wallets_history?limit=96')  // ~24h of history
+      fetchAgo('/api/top_wallets_history', ['1d'])
     ]);
 
     if (!currentRes.ok) throw new Error('Failed to fetch top wallets');
@@ -24,51 +26,16 @@ export async function loadTopWalletsDisplay(displayList) {
       return;
     }
 
-    // Build previous ranking map from history
-    let prevRankMap = {}; // address/id -> previous rank (1-based)
-    try {
-      if (historyRes.ok) {
-        const historyData = await historyRes.json();
-        const history = historyData.history || [];
-        // Get the oldest snapshot in history (for 24h comparison)
-        if (history.length >= 1) {
-          const prevSnapshot = history[0];  // First = oldest
-          // History stores in 'entries' or 'top_wallets' array
-          const prevWallets = prevSnapshot.entries || prevSnapshot.top_wallets || [];
-          prevWallets.forEach((w, idx) => {
-            // Use 'id' (address) from history snapshot
-            const key = w.id || w.address;
-            if (key) prevRankMap[key] = idx + 1;
-          });
-        }
-      }
-    } catch (e) {
-      console.warn('Could not load wallet history for ranking:', e);
-    }
+    const yesterday = rankMap(history.ago['1d']);
 
     // Display TOP 10 with ranking changes
     const rows = wallets.slice(0, 10).map((w, idx) => {
       const rank = idx + 1;
-      const address = w.address;
-      const identity = w.identity || null;
-      const addressShort = w.address_short || 'Unknown';
+      const identity = esc(w.identity || '');
+      const addressShort = esc(w.address_short || 'Unknown');
       const balance = w.balance_total != null ? `${w.balance_total.toLocaleString('en-US', {maximumFractionDigits: 0})} τ` : '—';
       const dominance = w.dominance != null ? `${w.dominance.toFixed(2)}%` : '—';
       const stakedPercent = w.staked_percent != null ? `${w.staked_percent.toFixed(2)}%` : '—';
-
-      // Calculate rank change
-      let changeHtml = '';
-      const prevRank = prevRankMap[address];
-
-      if (prevRank === undefined && Object.keys(prevRankMap).length > 0) {
-        changeHtml = ' <span class="rank-new">NEW</span>';
-      } else if (prevRank > rank) {
-        const diff = prevRank - rank;
-        changeHtml = ` <span class="rank-up">▲${diff}</span>`;
-      } else if (prevRank < rank) {
-        const diff = rank - prevRank;
-        changeHtml = ` <span class="rank-down">▼${diff}</span>`;
-      }
 
       // Show identity if available, otherwise just address
       const walletDisplay = identity
@@ -76,7 +43,7 @@ export async function loadTopWalletsDisplay(displayList) {
         : `<span class="wallet-address wallet-address-only">${addressShort}</span>`;
 
       return `<tr>
-        <td class="rank-col">${rank}${changeHtml}</td>
+        <td class="rank-col">${rank}${rankArrow(rankDelta(yesterday, w.address, rank))}</td>
         <td class="wallet-col">${walletDisplay}</td>
         <td class="balance-col">${balance}</td>
         <td class="dominance-col">${dominance}</td>
@@ -88,10 +55,7 @@ export async function loadTopWalletsDisplay(displayList) {
 
     // Update timestamp from API data
     const updateEl = document.getElementById('walletsUpdate');
-    if (updateEl && data.last_updated) {
-      const date = new Date(data.last_updated);
-      updateEl.textContent = `Updated: ${date.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`;
-    }
+    if (updateEl) updateEl.textContent = updatedText(data.last_updated);
   } catch (err) {
     console.error('Error loading top wallets:', err);
     displayList.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;">Error loading wallet data</td></tr>';
@@ -111,56 +75,35 @@ export async function loadDistribution() {
     const data = await res.json();
     if (!data || !data.percentiles) return;
 
-    // Update percentile values
-    const percentiles = data.percentiles;
-    if (percentiles['1']) {
-      const el = document.getElementById('percentile1');
-      if (el) el.textContent = `≥ ${percentiles['1'].threshold.toLocaleString('en-US', { maximumFractionDigits: 0 })} τ`;
-    }
-    if (percentiles['3']) {
-      const el = document.getElementById('percentile3');
-      if (el) el.textContent = `≥ ${percentiles['3'].threshold.toLocaleString('en-US', { maximumFractionDigits: 0 })} τ`;
-    }
-    if (percentiles['5']) {
-      const el = document.getElementById('percentile5');
-      if (el) el.textContent = `≥ ${percentiles['5'].threshold.toLocaleString('en-US', { maximumFractionDigits: 0 })} τ`;
-    }
-    if (percentiles['10']) {
-      const el = document.getElementById('percentile10');
-      if (el) el.textContent = `≥ ${percentiles['10'].threshold.toLocaleString('en-US', { maximumFractionDigits: 0 })} τ`;
+    const whole = n => n.toLocaleString('en-US', { maximumFractionDigits: 0 });
+    const setEl = (id, text) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    };
+
+    for (const p of ['1', '3', '5', '10']) {
+      if (data.percentiles[p]) setEl(`percentile${p}`, `≥ ${whole(data.percentiles[p].threshold)} τ`);
     }
 
-    // Update bracket counts
-    const brackets = data.brackets;
-    if (brackets) {
-      const bracket10000 = document.getElementById('bracket10000');
-      if (bracket10000 && brackets['10000']) {
-        bracket10000.textContent = `${brackets['10000'].count.toLocaleString('en-US')} (${brackets['10000'].percentage}%)`;
-      }
-      const bracket1000 = document.getElementById('bracket1000');
-      if (bracket1000 && brackets['1000']) {
-        bracket1000.textContent = `${brackets['1000'].count.toLocaleString('en-US')} (${brackets['1000'].percentage}%)`;
-      }
-      const bracket100 = document.getElementById('bracket100');
-      if (bracket100 && brackets['100']) {
-        bracket100.textContent = `${brackets['100'].count.toLocaleString('en-US')} (${brackets['100'].percentage}%)`;
-      }
-      const bracket10 = document.getElementById('bracket10');
-      if (bracket10 && brackets['10']) {
-        bracket10.textContent = `${brackets['10'].count.toLocaleString('en-US')} (${brackets['10'].percentage}%)`;
-      }
+    for (const b of ['10000', '1000', '100', '10']) {
+      const bracket = data.brackets?.[b];
+      if (!bracket) continue;
+      // Every wallet of the sample is in this bracket: the real number is higher and unknown.
+      const capped = data.sample_size && bracket.count >= data.sample_size;
+      setEl(`bracket${b}`, capped
+        ? `≥ ${bracket.count.toLocaleString('en-US')}`
+        : `${bracket.count.toLocaleString('en-US')} (${bracket.percentage}%)`);
     }
 
-    // Update meta info
-    const metaEl = document.getElementById('distributionMeta');
-    if (metaEl && data.sample_size) {
-      metaEl.textContent = `Sample: ${data.sample_size.toLocaleString('en-US')} wallets`;
+    // The total comes from Taostats only if it reports one. The round 200,000 is our own assumption.
+    if (data.sample_size) {
+      const assumed = data.total_wallets_source === 'estimate' || data.total_wallets === 200000;
+      const total = data.total_wallets
+        ? ` of ${assumed ? 'about ' : ''}${data.total_wallets.toLocaleString('en-US')}${assumed ? ' (assumed)' : ''}` : '';
+      setEl('distributionMeta', `Largest ${data.sample_size.toLocaleString('en-US')} wallets${total}`);
     }
     const updateEl = document.getElementById('distributionUpdate');
-    if (updateEl && data.last_updated) {
-      const date = new Date(data.last_updated);
-      updateEl.textContent = `Updated: ${date.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`;
-    }
+    if (updateEl) updateEl.textContent = updatedText(data.last_updated);
   } catch (err) {
     console.warn('Failed to load distribution:', err);
   }
@@ -264,10 +207,7 @@ export async function loadDecentralization() {
 
     // Update timestamp
     const updateEl = document.getElementById('decentralizationUpdate');
-    if (updateEl && data.last_updated) {
-      const date = new Date(data.last_updated);
-      updateEl.textContent = `Updated: ${date.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`;
-    }
+    if (updateEl) updateEl.textContent = updatedText(data.last_updated);
   } catch (err) {
     console.warn('Failed to load decentralization:', err);
   }
@@ -447,10 +387,7 @@ export async function loadExperimentalDecentralization() {
 
     // Update timestamp from API data
     const updateEl = document.getElementById('expDecentralizationUpdate');
-    if (updateEl && decData.last_updated) {
-      const date = new Date(decData.last_updated);
-      updateEl.textContent = `Updated: ${date.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`;
-    }
+    if (updateEl) updateEl.textContent = updatedText(decData.last_updated);
 
   } catch (err) {
     console.warn('Failed to load experimental decentralization:', err);

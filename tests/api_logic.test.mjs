@@ -281,7 +281,8 @@ test('network: block height is taken live when newer, KV values pass through, is
 
     const none = await json(await onRequest(ctx()));
     assert.equal(none._source, 'kv-cache');
-    assert.equal(none.emission, '7,200');
+    assert.equal(none.emission, null, 'no invented emission');
+    assert.equal(none.emission_7d, null);
 
     globalThis.fetch = async () => ({ ok: false, json: async () => ({ error: { message: 'x' } }) });
     const fallback = await json(await onRequest(ctx({ store: kv({ metrics: new Error('x') }) })));

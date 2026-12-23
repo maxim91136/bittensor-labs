@@ -38,35 +38,3 @@ export function initSoundToggle(MatrixSound) {
     }
   });
 }
-
-/**
- * Initialize Fear & Greed badge responsive positioning
- */
-export function initFngBadgePosition() {
-  function repositionFngBadge() {
-    const badge = document.querySelector('.fng-side-status');
-    if (!badge) return;
-
-    if (window.innerWidth >= 800) {
-      badge.style.left = '50%';
-      badge.style.top = 'auto';
-      badge.style.bottom = '20px';
-      badge.style.transform = 'translateX(-50%)';
-    } else {
-      badge.style.left = '';
-      badge.style.top = '';
-      badge.style.bottom = '';
-      badge.style.transform = '';
-    }
-  }
-
-  // Initial positioning
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', repositionFngBadge);
-  } else {
-    repositionFngBadge();
-  }
-
-  // Reposition on resize
-  window.addEventListener('resize', repositionFngBadge);
-}

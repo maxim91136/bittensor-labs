@@ -1,6 +1,8 @@
 // ===== Price Chart Module (ES6) =====
 // TAO price chart with comparison overlays (BTC, ETH, SOL), candlestick, and volume
 
+import { chartInk } from './chartInk.js';
+
 // Module-level chart config (updated via setChartConfig)
 let _chartConfig = {
   showBtcComparison: false,
@@ -246,7 +248,7 @@ export function createPriceChart(priceHistoryData, range, comparisonData = {}) {
   } else {
     // Standard TAO price chart (USD or EUR)
     const conversionRate = showEurPrices && eurUsdRate ? (1 / eurUsdRate) : 1;
-    const currencyLabel = showEurPrices ? 'TAO Price (EUR)' : 'TAO Price (USD)';
+    const currencyLabel = showEurPrices && eurUsdRate ? 'TAO Price (EUR)' : 'TAO Price (USD)';
 
     // Check if candlestick mode and OHLCV data available
     if (showCandleChart && ohlcvData?.length) {
@@ -288,7 +290,7 @@ export function createPriceChart(priceHistoryData, range, comparisonData = {}) {
   }
 
   const showLegend = hasAnyComparison;
-  const currencySymbol = (!showLegend && showEurPrices) ? '€' : '$';
+  const currencySymbol = (!showLegend && showEurPrices && eurUsdRate) ? '€' : '$';
 
   // Determine chart type
   const useCandlestick = showCandleChart && ohlcvData?.length && !hasAnyComparison;
@@ -338,6 +340,8 @@ export function createPriceChart(priceHistoryData, range, comparisonData = {}) {
     });
   }
 
+  const ink = chartInk();
+
   // Configure scales based on chart type
   const scales = useCandlestick ? {
     x: {
@@ -345,7 +349,7 @@ export function createPriceChart(priceHistoryData, range, comparisonData = {}) {
       grid: { display: false },
       ticks: {
         source: 'data',
-        color: '#888',
+        color: ink.text,
         maxRotation: 0,
         autoSkip: true,
         maxTicksLimit: isMax ? 12 : (rangeNum <= 7 ? 7 : 15),
@@ -358,9 +362,9 @@ export function createPriceChart(priceHistoryData, range, comparisonData = {}) {
     y: {
       display: true,
       position: 'left',
-      grid: { color: '#222' },
+      grid: { color: ink.grid },
       ticks: {
-        color: '#888',
+        color: ink.text,
         callback: function(value) {
           return `${currencySymbol}${value.toLocaleString('en-US')}`;
         }
@@ -371,7 +375,7 @@ export function createPriceChart(priceHistoryData, range, comparisonData = {}) {
       display: true,
       grid: { display: false },
       ticks: {
-        color: '#888',
+        color: ink.text,
         maxTicksLimit: isMax ? 12 : (rangeNum <= 7 ? 7 : 15),
         autoSkip: true,
         maxRotation: 0
@@ -379,9 +383,9 @@ export function createPriceChart(priceHistoryData, range, comparisonData = {}) {
     },
     y: {
       display: true,
-      grid: { color: '#222' },
+      grid: { color: ink.grid },
       ticks: {
-        color: '#888',
+        color: ink.text,
         callback: function(value) {
           if (showLegend) return `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`;
           return `${currencySymbol}${value.toLocaleString('en-US')}`;
@@ -411,7 +415,7 @@ export function createPriceChart(priceHistoryData, range, comparisonData = {}) {
         legend: {
           display: showLegend || (showVolume && volumeData?.length),
           position: 'top',
-          labels: { color: '#aaa', font: { size: 11 } }
+          labels: { color: ink.text, font: { size: 11 } }
         },
         tooltip: {
           callbacks: {

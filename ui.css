@@ -585,9 +585,7 @@ html #marketConditionsCard .ma-title { font-size: 12px !important; letter-spacin
 
 /* Subnet league: keep the championship idea, lose the terminal costume */
 html #topSubnetsCard td, html #topSubnetsCard th { border-color: var(--r-border) !important; }
-html #topSubnetsCard tr[class*="champion"] td,
-html #topSubnetsCard .champion-row td,
-html #topSubnetsCard .belt-row td { font-family: var(--r-head) !important; letter-spacing: 0.08em !important; }
+html #topSubnetsCard tr[class*="champion"] td { font-family: var(--r-head) !important; letter-spacing: 0.08em !important; }
 
 /* Header: compact on phones */
 @media (max-width: 560px) {
@@ -905,9 +903,7 @@ html body .fold-card > .fold-head::after { flex: none !important; margin-left: a
    vitals on phones, newcomers table, market notes
    ========================================================================== */
 /* Fear & Greed: plain gauge instead of the spoon/barometer */
-html #fngCard .fng-side-status, html #fngCard .matrix-quote, html #fngCard .fng-spoon-bg,
-html #fngCard .fng-barometer, html #fngCard #fngTimelineText { display: none !important; }
-html #fngCard .fng-card-body { background: none !important; min-height: 0 !important; height: auto !important; padding: 0 !important; margin: 0 !important; display: block !important; border: 0 !important; box-shadow: none !important; }
+html #fngCard.is-open .fng-card-body { background: none !important; min-height: 0 !important; height: auto !important; padding: 0 !important; margin: 0 !important; display: block !important; border: 0 !important; box-shadow: none !important; }
 html #fngCard, html #fngCard.fng-red, html #fngCard.fng-yellow, html #fngCard.fng-green { box-shadow: none !important; }
 html #fngCard.is-open { border-color: var(--r-border) !important; }
 .cx-fng { display: flex; flex-direction: column; gap: var(--f2); }
@@ -977,3 +973,97 @@ html #newcomersCard .momentum-col, html #newcomersCard .pool-col, html #newcomer
   .cx-fng-history { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cx-fng-value { font-size: 44px; }
 }
+
+/* ==========================================================================
+   Details (0.9.7)
+   ========================================================================== */
+html #marketConditionsCard.is-open > .market-header.fold-head { margin-bottom: var(--f3) !important; }
+html #topSubnetsCard .champion-medal-icon { width: 1.25em; height: 1.25em; }
+.yt-frame { display: block; border: 0; border-radius: var(--r-radius-sm); }
+.dev-repo-archived { margin-left: 4px; font-size: 11px; font-weight: 400; color: var(--r-muted); }
+
+@media (max-width: 560px) {
+  /* Chart: all ranges fit side by side, nothing starts outside the card */
+  html .chart-controls { min-width: 0; padding-right: 0 !important; margin-right: 0 !important; }
+  html .chart-controls > div { width: 100% !important; max-width: 100% !important; min-width: 0 !important; margin-left: 0 !important; margin-right: 0 !important; box-sizing: border-box; }
+  html .chart-controls .time-btn { flex: 1 1 auto !important; min-width: 0 !important; padding: 0 4px !important; }
+
+  /* Tables: the columns that matter fit without sideways scrolling */
+  html #topSubnetsCard .price-col, html #newcomersCard .mcap-col, html #alphaPressureTable .flow-col:nth-child(3), html #alphaPressureTable .trend-col { display: none !important; }
+  html #topSubnetsCard table, html #newcomersCard table.newcomers-display-table, html #alphaPressureTable,
+  html #topValidatorsCard table, html #topWalletsCard table { min-width: 0 !important; width: 100% !important; table-layout: auto !important; }
+  html #topSubnetsCard .subnet-col, html #newcomersCard .subnet-col, html #alphaPressureTable .subnet-col { white-space: normal !important; overflow-wrap: anywhere; }
+  html #alphaPressureTable .fav-col.fav-col { width: 32px !important; padding: 0 !important; }
+  html #alphaPressureTable .fav-btn { min-width: 32px; width: 32px; padding: 0 !important; }
+  html #alphaPressureTable .owner-30d { display: none; }
+  html #alphaPressureTable th, html #alphaPressureTable td { padding-left: 3px !important; padding-right: 3px !important; }
+  html #alphaPressureTable .pressure-col, html #alphaPressureTable .owner-col, html #newcomersCard .share-col { white-space: nowrap !important; }
+  html #topValidatorsCard th, html #topWalletsCard th { letter-spacing: 0 !important; }
+  html #topValidatorsCard th, html #topValidatorsCard td, html #topWalletsCard th, html #topWalletsCard td { padding-left: 2px !important; padding-right: 2px !important; }
+  html .pro-overlay { flex-wrap: wrap; }
+  html .pro-overlay .pro-joke { white-space: normal !important; }
+
+  html .distribution-footer { flex-direction: column !important; align-items: center !important; gap: 4px !important; text-align: center; }
+  html .dev-repo-item { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px !important; }
+  html .dev-repo-name { max-width: none !important; width: auto !important; overflow: visible !important; }
+  html .dev-repo-bar-container { grid-column: 1 / -1; grid-row: 2; width: 100% !important; }
+}
+
+/* ==========================================================================
+   Light mode (0.9.7): one palette from the tokens. Legacy rules painted a grey
+   page, left half of the cards grey and kept white text from the dark mode.
+   ========================================================================== */
+html body.light-bg { --lg-amber: #a16207; --lg-orange: #c2410c; --lg-violet: #7c3aed; background: var(--r-bg) !important; background-image: none !important; }
+html body.light-bg .site-header, html body.light-bg header.site-header.light-bg { background: var(--r-header) !important; }
+html body.light-bg .site-footer, html body.light-bg footer { background: transparent !important; color: var(--r-text-2) !important; }
+html body.light-bg .exp-badge { color: var(--lg-orange) !important; }
+html body.light-bg .site-footer a { color: var(--r-sky-soft) !important; }
+html body.light-bg .site-footer :is(p, span) { color: var(--r-text-2) !important; -webkit-text-fill-color: currentColor !important; opacity: 1 !important; }
+html body.light-bg :is(.dashboard-card, .market-conditions-card, .disclaimer-card, .card-learn-more) { background: var(--r-surface) !important; background-image: none !important; border: 1px solid var(--r-border) !important; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important; }
+html body.light-bg .dashboard-card :is(table, thead, tbody, tr, .pressure-table-wrapper, .validators-table-wrapper, .wallets-table-wrapper, [class*="table-wrapper"]) { background-color: transparent !important; }
+html body.light-bg .dashboard-card th { background: var(--r-subtle) !important; color: var(--r-text-2) !important; }
+html body.light-bg .dashboard-card :is(td, tr) { border-color: var(--r-border) !important; }
+html body.light-bg :is(.dev-repo-item, .bracket-item, .exp-column, .score-component, .metric-group, .dev-repo-row, .bracket-row) { background: var(--r-elevated) !important; }
+/* text levels */
+html body.light-bg :is(.dev-repo-name, .bracket-threshold, .subnet-name) { color: var(--r-text) !important; }
+html body.light-bg :is(.dev-section-title, .dev-repo-commits, .dev-github-link, .dev-metric-sub, .dev-update, .dev-repo-archived, .distribution-subtitle, .percentile-label, .bracket-count, .distribution-meta, .distribution-credit, .distribution-update, .leaderboard-update, .decentralization-update, .exp-update, .score-description, .subnet-id, td.pool-col, .mcap-usd, .ma-label, .metric-value-sub, .cx-small, .whatsnew h2, .whatsnew time, .whatsnew p, .whatsnew li a, .whatsnew li span, .hero figcaption) { color: var(--r-text-2) !important; opacity: 1 !important; }
+html body.light-bg .toggle-separator { color: var(--r-border-strong) !important; }
+/* states */
+html body.light-bg .dashboard-card :is(.positive, .rank-up, .flow-positive, .pressure-buying, .owner-healthy, .owner-healthy .owner-30d, .emission-healthy, .sn-id, .dev-metric-value, .dev-metric-trend, .percentile-value, td.stake-col, td.balance-col),
+html body.light-bg :is(.price-change-7d.positive, #athPill, #athPill span) { color: var(--r-green) !important; opacity: 1 !important; }
+html body.light-bg .dashboard-card :is(.negative, .rank-down, .flow-negative, .pressure-selling, .owner-aggressive, .owner-30d, .emission-critical),
+html body.light-bg :is(.price-change-7d.negative, #atlPill, #atlPill span) { color: var(--r-red) !important; opacity: 1 !important; }
+html body.light-bg .dashboard-card :is(.owner-healthy .owner-30d) { color: var(--r-green) !important; }
+html body.light-bg .dashboard-card :is(.emission-rising, .rank-col.top-rank, .fav-btn, .cx-trend.warn, .metric-context.moderate, .champion-first td, td.rank-col:is(tr:first-child > *), td.stake-col:is(tr:first-child > *), td.balance-col:is(tr:first-child > *)) { color: var(--lg-amber) !important; }
+html body.light-bg .dashboard-card :is(.emission-struggling, td.mcap-col, .rank-7d, .metric-context.low, .exp-badge) { color: var(--lg-orange) !important; }
+html body.light-bg .dashboard-card .mcap-col .mcap-usd { color: var(--r-text-2) !important; }
+html body.light-bg #newcomersCard :is(.sn-id, td.rank-col, .pro-text), html body.light-bg #hybridScore { color: var(--lg-violet) !important; }
+html body.light-bg #newcomersCard :is(.momentum-badge.rising) { color: #14532d !important; }
+html body.light-bg #newcomersCard :is(.momentum-badge.falling) { color: #7f1d1d !important; }
+html body.light-bg #newcomersCard .prospect-row td[colspan] { color: var(--lg-orange) !important; }
+html body.light-bg .score-rating.good { color: #3f6212 !important; }
+html body.light-bg :is(.cx-fng-value, .cx-fng-h-val):is(.cx-fng-xfear, .cx-fng-fear) { color: var(--r-red) !important; }
+html body.light-bg :is(.cx-proof-label, .taotensor-consent-title, .cx-learn-kicker, .cx-learn-play, .site-footer strong, #dl360-marke span) { color: var(--lg-orange) !important; -webkit-text-fill-color: currentColor !important; }
+html body.light-bg .disclaimer-card a { color: var(--r-green) !important; -webkit-text-fill-color: currentColor !important; }
+html body.light-bg #alphaPressureTable .expand-btn { background: var(--r-elevated) !important; border: 1px solid var(--r-border-strong) !important; color: var(--r-text) !important; }
+/* dark mode: the same small print was too dark to read */
+html :is(.dev-metric-sub, .dev-update, .distribution-meta, .distribution-credit, .distribution-credit span, .distribution-update, .whatsnew time) { color: var(--r-text-2) !important; opacity: 1 !important; }
+html body.light-bg :is(#marketConditionsCard .positive, #marketConditionsCard #marketSignal.positive, #marketConditionsCard .ma-change.positive) { color: var(--r-green) !important; }
+html body.light-bg #topSubnetsCard .rank-7d { color: var(--lg-orange) !important; opacity: 1 !important; }
+html body.light-bg #disclaimerCard a, html body.light-bg .disclaimer-card a { color: var(--r-green) !important; }
+html :is(#atlDate, #athDate, .owner-30d) { opacity: 1 !important; }
+html #newcomersCard .mcap-usd { color: var(--r-text-2) !important; }
+html body:not(.light-bg) #newcomersCard .sn-id, html body:not(.light-bg) #newcomersCard td.rank-col { color: #c084fc !important; }
+html body.light-bg .stat-card, html body.light-bg .stat-card.light-bg { background: var(--r-elevated) !important; border: 1px solid var(--r-border) !important; box-shadow: none !important; }
+html body.light-bg .info-badge, html body.light-bg .info-badge.light-bg { background: var(--r-elevated) !important; color: var(--r-text-2) !important; }
+html body.light-bg #disclaimerCard.disclaimer-card.light-bg .source-item a { color: var(--r-green) !important; -webkit-text-fill-color: currentColor !important; }
+@media (max-width: 900px) { html body.light-bg .dashboard-card :is(table) td:is(:first-child, [colspan]):not(.pro-overlay-cell) { background-color: var(--r-surface) !important; } }
+html body.light-bg #marketSignal .metric-value[style*="22"], html body.light-bg #marketSignal .metric-value { filter: saturate(1.1) brightness(0.86); }
+html body.light-bg .price-pill.light-bg { border: 0 !important; }
+html body.light-bg :is(.whitepaper-btn, #refresh-indicator, .pill-currency-toggle) { background: transparent !important; }
+@media (max-width: 560px) { html body.light-bg #soundToggleBtn.light-bg, html body.light-bg .whitepaper-btn.light-bg { display: none !important; } }
+html body.light-bg .site-header .price-pill.light-bg:is(.price-up, .price-down, .price-neutral, *) { background: transparent !important; box-shadow: none !important; }
+html body.light-bg .site-header .price-pill::before, html body.light-bg .site-header .price-pill::after { display: none !important; }
+html body.light-bg .site-header .whitepaper-btn.light-bg { border: 0 !important; color: var(--r-text-2) !important; }
+html body.light-bg .site-header .whitepaper-btn svg, html body.light-bg .site-header .whitepaper-btn svg * { fill: currentColor !important; }
+.history-note { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--r-text-2); }

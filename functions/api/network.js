@@ -35,7 +35,7 @@ export async function onRequest(context) {
     } catch {}
 
     if (!m) {
-      m = { blockHeight: null, validators: 0, subnets: 0, emission: '7,200', totalNeurons: 0, _fallback: true };
+      m = { blockHeight: null, validators: null, subnets: null, emission: null, totalNeurons: null, _fallback: true };
     }
 
     // compute a halvingThresholds fallback if KV doesn't contain it
@@ -50,25 +50,25 @@ export async function onRequest(context) {
 
     const halvingThresholds = m?.halvingThresholds ?? generateHalvingThresholds();
     // normalize emission values
-    const emission7 = m?.emission_7d ? Number(m.emission_7d) : (m?.emission ? Number(String(m.emission).replace(/,/g, '')) : 7200);
+    const emission7 = m?.emission_7d ? Number(m.emission_7d) : (m?.emission ? Number(String(m.emission).replace(/,/g, '')) : null);
     const emission30 = m?.emission_30d ? Number(m.emission_30d) : emission7;
     const supplyUsed = m?.supplyUsed ?? (m?.circulatingSupply ? 'circulating' : 'total');
     const circulatingSupply = m?.circulatingSupply ?? null;
 
     return new Response(JSON.stringify({
       blockHeight: m.blockHeight ?? null,
-      validators: m.validators ?? 0,
-      subnets: m.subnets ?? 0,
-      emission: m.emission ?? '7,200',
+      validators: m.validators ?? null,
+      subnets: m.subnets ?? null,
+      emission: m.emission ?? null,
       emission_daily: m.emission_daily ?? null,
-      emission_7d: Number.isFinite(emission7) ? emission7 : 7200,
+      emission_7d: Number.isFinite(emission7) ? emission7 : null,
       emission_30d: Number.isFinite(emission30) ? emission30 : emission7,
       emission_sd_7d: m.emission_sd_7d ?? null,
       emission_samples: m.emission_samples ?? 0,
       last_issuance_ts: m.last_issuance_ts ?? null,
       supplyUsed: supplyUsed,
       circulatingSupply: circulatingSupply,
-      totalNeurons: m.totalNeurons ?? 0,
+      totalNeurons: m.totalNeurons ?? null,
       halvingThresholds: halvingThresholds,
       halving_estimates: m.halving_estimates ?? null,
       avg_emission_for_projection: m.avg_emission_for_projection ?? null,
@@ -86,7 +86,7 @@ export async function onRequest(context) {
     }), { status: 200, headers: { ...cors, 'Content-Type': 'application/json' } });
   } catch {
     return new Response(JSON.stringify({
-      blockHeight: null, validators: 0, subnets: 0, emission: '7,200', totalNeurons: 0, _fallback: true
+      blockHeight: null, validators: null, subnets: null, emission: null, totalNeurons: null, _fallback: true
     }), { status: 200, headers: { ...cors, 'Content-Type': 'application/json' } });
   }
 }

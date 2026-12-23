@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { rankedList, rankWeekAgo, renderSubnet, renderIndex, renderSitemap, esc } from '../functions/_shared/subnetPage.js';
+import { rankedList, rankWeekAgo, timeText, renderSubnet, renderIndex, renderSitemap, esc } from '../functions/_shared/subnetPage.js';
 
 const raw = {
   last_updated: '2026-12-10T12:00:00+00:00',
@@ -49,4 +49,21 @@ test('no scripts and no external hosts in pages', () => {
   assert.ok(!/<script/i.test(h));
   assert.ok(!/src=/i.test(h));
   assert.equal(esc('<&"\'>'), '&lt;&amp;&quot;&#39;&gt;');
+});
+
+test('root network is left out, a subnet without emission has no rank, names fill in from the prices', () => {
+  const r = { ...raw, all_subnets: [...raw.all_subnets, { netuid: 0, taostats_name: 'root', estimated_emission_daily: 0 }, { netuid: 109, estimated_emission_daily: 0 }] };
+  const l = rankedList(r, { 109: 'armeni', 64: 'other' });
+  assert.deepEqual(l.map(x => [x.netuid, x.rank]), [[64, 1], [9, 2], [3, 3], [109, null]]);
+  assert.equal(l[3].name, 'armeni');
+  assert.match(l[0].name, /^Chutes/);
+  assert.equal(renderSubnet(r, history, 0), null);
+  assert.match(renderSubnet(r, history, 109), /No emission at the moment, therefore no rank/);
+  assert.match(renderSubnet(r, history, 64), /of 3 subnets with emission/);
+  assert.match(renderIndex(r), /4 subnets, 3 of them with emission/);
+});
+test('times read as text, a broken time is "no data"', () => {
+  assert.match(timeText('2026-12-22T20:50:03+00:00'), />22 Dec 2026, 20:50 UTC</);
+  assert.equal(timeText('x'), 'no data');
+  assert.equal(timeText(null), 'no data');
 });

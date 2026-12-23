@@ -35,34 +35,23 @@ function themePage(b, store = {}) {
   return { disclaimer, child, link, price, halving, footer, para, card };
 }
 
-test('themeToggle: light mode paints inline fallbacks, dark mode clears them, the click flips and stores', run(async b => {
+test('themeToggle: colours stay in the stylesheet, charts are repainted, the click flips and stores', run(async b => {
   const { initThemeToggle } = await fresh('js/modules/themeToggle.js');
   assert.equal(initThemeToggle(), null);              // buttons missing
   const p = themePage(b, { bgMode: 'light' });
   const ctl = initThemeToggle();
   assert.equal(ctl.isLightMode(), true);
   assert.ok(p.card.classes.has('light-bg'));
-  assert.equal(b.els.fngSpoonImage.src, 'assets/fng-spoon-white.png');
-  assert.equal(p.disclaimer.style.background, '#fff');
-  assert.equal(p.child.style.webkitTextFillColor, '#000');
-  assert.equal(p.link.style.color, '#22c55e');
-  assert.equal(p.price.style.borderLeft, '4px solid #22c55e');
-  assert.equal(p.halving.style.borderLeft, '4px solid #ff6b35');
-  assert.equal(p.footer.style.background, '#dadada');
-  assert.equal(p.para.style.color, '#222');
+  assert.equal(p.disclaimer.style.background, undefined);
+  assert.equal(p.footer.style.background, undefined);
   assert.equal(b.els.mapThumb.src, 'assets/miner-map-thumb-light.png');
   b.els.mapThumb.onerror();
   assert.equal(b.els.mapThumb.src, 'assets/miner-map-thumb.png');
-  assert.equal(b.els.hdr.style.background, '#dadada');
   assert.deepEqual([b.els.moonIcon.style.display, b.els.sunIcon.style.display], ['none', 'inline']);
 
   b.els.bgToggleBtn.click();                          // light -> dark
   assert.equal(ctl.isLightMode(), false);
   assert.equal(localStorage.getItem('bgMode'), 'dark');
-  assert.equal(p.disclaimer.style.background, '');
-  assert.equal(p.link.style.color, undefined);
-  assert.equal(p.footer.style.background, '');
-  assert.equal(b.els.fngSpoonImage.src, 'assets/fng-spoon-black.png');
   assert.deepEqual([b.els.moonIcon.style.display, b.els.sunIcon.style.display], ['inline', 'none']);
   b.els.bgToggleBtn.click();                          // dark -> light
   assert.equal(localStorage.getItem('bgMode'), 'light');
@@ -94,3 +83,22 @@ test('halving: preflight, KV missing, empty, array and object formats, and error
   const bad = await onRequest(ctx({ store: kv({ halving_history: '{nope' }) }));
   assert.equal(bad.status, 500);
 });
+
+test('chartInk: colours follow the page and drawn charts are repainted', run(async b => {
+  const { chartInk, recolorCharts } = await fresh('js/modules/chartInk.js');
+  const dark = chartInk();
+  document.body.classList.add('light-bg');
+  const light = chartInk();
+  assert.notEqual(dark.text, light.text);
+  const chart = { options: { scales: { x: { ticks: {}, grid: { display: false } }, y: { ticks: {}, title: {}, grid: {} } }, plugins: { legend: { labels: {} } } }, updates: 0, update() { this.updates++; } };
+  globalThis.Chart = { instances: { 0: chart } };
+  recolorCharts();
+  assert.equal(chart.options.scales.x.ticks.color, light.text);
+  assert.equal(chart.options.scales.x.grid.color, undefined);
+  assert.equal(chart.options.scales.y.grid.color, light.grid);
+  assert.equal(chart.options.scales.y.title.color, light.text);
+  assert.equal(chart.options.plugins.legend.labels.color, light.text);
+  assert.equal(chart.updates, 1);
+  delete globalThis.Chart;
+  recolorCharts();
+}));

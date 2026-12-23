@@ -12,10 +12,10 @@ const run = fn => async () => {
 };
 const w = (address, extra = {}) => ({ address, address_short: `${address.slice(0, 3)}…`, balance_total: 1_234_567.8, dominance: 3.14159, staked_percent: 88.8, ...extra });
 
-test('top wallets: rows, identity, number formats and rank changes against the oldest snapshot', run(async b => {
+test('top wallets: rows, identity, number formats and rank changes against the snapshot of a day ago', run(async b => {
   const list = new FakeElement('list'), upd = b.el('walletsUpdate');
   globalThis.fetch = fakeFetch({
-    '/api/top_wallets_history': { history: [{ entries: [{ id: 'aaa' }, { address: 'bbb' }, { id: 'ccc' }] }] },
+    '/api/top_wallets_history': { ago: { '1d': { entries: [{ id: 'aaa' }, { id: 'bbb' }, { id: 'ccc' }] } } },
     '/api/top_wallets': { last_updated: '2026-12-10T10:00:00Z', wallets: [w('ccc', { identity: 'Foundation' }), w('aaa'), w('bbb'), w('new', { balance_total: null, dominance: null, staked_percent: null, address_short: null })] }
   });
   await loadTopWalletsDisplay(list);
@@ -58,8 +58,15 @@ test('distribution: thresholds, brackets, sample size and time', run(async b => 
   assert.equal(b.els.percentile10.textContent, '≥ 120 τ');
   assert.equal(b.els.bracket10000.textContent, '1,500 (0.5%)');
   assert.equal(b.els.bracket10.textContent, '4 (5%)');
-  assert.equal(b.els.distributionMeta.textContent, 'Sample: 123,456 wallets');
+  assert.equal(b.els.distributionMeta.textContent, 'Largest 123,456 wallets');
   assert.match(b.els.distributionUpdate.textContent, /^Updated: /);
+  globalThis.fetch = fakeFetch({ '/api/distribution': {
+    percentiles: {}, brackets: { 10: { count: 20000, percentage: 10 }, 100: { count: 6757, percentage: 3.38 } },
+    sample_size: 20000, total_wallets: 200000, total_wallets_source: 'taostats' } });
+  await loadDistribution();
+  assert.equal(b.els.bracket10.textContent, '≥ 20,000', 'the whole sample is above the limit: the real number is unknown');
+  assert.equal(b.els.bracket100.textContent, '6,757 (3.38%)');
+  assert.equal(b.els.distributionMeta.textContent, 'Largest 20,000 wallets of about 200,000 (assumed)');
   b.els.percentile1.textContent = 'keep';
   globalThis.fetch = fakeFetch({ '/api/distribution': { nothing: true } });
   await loadDistribution();

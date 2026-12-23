@@ -26,7 +26,7 @@ Environment Variables:
   CF_API_TOKEN            Cloudflare API Token
   CF_KV_NAMESPACE_ID      KV Namespace ID (or CF_METRICS_NAMESPACE_ID)
   API_BASE_URL            Base URL for API (default: https://bittensor-labs.pages.dev)
-  MAX_HISTORY_ENTRIES     Max entries to keep per collection (default: 672 = 4 weeks @ 6h)
+  MAX_HISTORY_ENTRIES     Max entries to keep per collection (default: 672, about 4 months at the real pace of 5 to 6 a day)
 
 Usage:
   python .github/scripts/publish_top_history.py
@@ -42,7 +42,7 @@ from typing import Dict, List, Optional, Any
 
 # Configuration
 API_BASE_URL = os.getenv('API_BASE_URL', 'https://bittensor-labs.pages.dev')
-MAX_HISTORY_ENTRIES = int(os.getenv('MAX_HISTORY_ENTRIES', '672'))  # 4 weeks @ 6h intervals
+MAX_HISTORY_ENTRIES = int(os.getenv('MAX_HISTORY_ENTRIES', '672'))
 
 # Cloudflare credentials
 CF_ACCOUNT_ID = os.getenv('CF_ACCOUNT_ID')
@@ -50,8 +50,16 @@ CF_API_TOKEN = os.getenv('CF_API_TOKEN')
 CF_KV_NAMESPACE_ID = os.getenv('CF_KV_NAMESPACE_ID') or os.getenv('CF_METRICS_NAMESPACE_ID')
 
 
-def get_from_kv(key: str) -> Optional[Any]:
-    """Fetch a value from Cloudflare KV."""
+class KvReadError(Exception):
+    """The value may exist, but it could not be read (timeout, 5xx, broken JSON)."""
+
+
+def get_from_kv(key: str, strict: bool = False) -> Optional[Any]:
+    """Fetch a value from Cloudflare KV. None: the key does not exist.
+
+    strict=True raises KvReadError if the read itself failed. Needed before every
+    read-append-write: otherwise one failed read replaces the whole history with one entry.
+    """
     if not all([CF_ACCOUNT_ID, CF_API_TOKEN, CF_KV_NAMESPACE_ID]):
         return None
     
@@ -69,9 +77,13 @@ def get_from_kv(key: str) -> Optional[Any]:
         if e.code == 404:
             return None  # Key doesn't exist yet
         print(f"⚠️ KV GET failed for {key}: HTTP {e.code}", file=sys.stderr)
+        if strict:
+            raise KvReadError(f"{key}: HTTP {e.code}") from e
     except Exception as e:
         print(f"⚠️ KV GET failed for {key}: {e}", file=sys.stderr)
-    
+        if strict:
+            raise KvReadError(f"{key}: {e}") from e
+
     return None
 
 
@@ -296,8 +308,18 @@ def process_alpha_pressure(data: Dict) -> List[Dict]:
 
 def append_to_history(history_key: str, new_entry: Dict) -> bool:
     """Append a new entry to a history collection and store it."""
+    values = [e.get('value') for e in new_entry.get('entries', []) if 'value' in e]
+    if values and not any(v and v > 0 for v in values):
+        # A list of zeros is an outage of the source, not a ranking
+        print(f"❌ {history_key} not changed: every value is zero", file=sys.stderr)
+        return False
+
     # Get existing history
-    history = get_from_kv(history_key)
+    try:
+        history = get_from_kv(history_key, strict=True)
+    except KvReadError as e:
+        print(f"❌ {history_key} not changed: reading the stored history failed ({e})", file=sys.stderr)
+        return False
     if history is None:
         history = []
     
@@ -305,6 +327,13 @@ def append_to_history(history_key: str, new_entry: Dict) -> bool:
         print(f"⚠️ Invalid history format for {history_key}, resetting", file=sys.stderr)
         history = []
     
+    # Exactly the same values as last time: the source repeats itself, which is no new reading
+    def reading(entry):
+        return [(e.get('id'), e.get('value', e.get('pressure'))) for e in entry.get('entries', [])]
+    if history and reading(new_entry) and reading(history[-1]) == reading(new_entry):
+        print(f"⏸️ {history_key}: unchanged since the last snapshot, not stored again")
+        return True
+
     # Append new entry
     history.append(new_entry)
     

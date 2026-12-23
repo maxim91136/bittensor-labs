@@ -172,6 +172,33 @@ export function rotateToThreshold(thresholds, index, currentSupply, emissionPerD
 }
 
 /**
+ * Date of the next halving from /api/network. The backend estimate is used only if its remaining
+ * amount fits the current issuance; otherwise the date is computed here from the same numbers
+ * (remaining ÷ daily emission, counted from the time of the measurement).
+ * @param {Object} net - /api/network payload
+ * @returns {Date|null}
+ */
+export function nextHalvingDate(net) {
+  const issued = Number(net?.totalIssuanceHuman);
+  const estimates = Array.isArray(net?.halving_estimates) ? net.halving_estimates : [];
+  if (!Number.isFinite(issued) || issued <= 0) {
+    const e = estimates.find(x => x.remaining > 0 && x.eta);
+    return e ? new Date(e.eta) : null;
+  }
+  const thresholds = (net?.halvingThresholds?.length ? net.halvingThresholds : generateHalvingThresholds()).map(Number);
+  const next = thresholds.filter(t => t > issued).sort((a, b) => a - b)[0];
+  if (!next) return null;
+  const remaining = next - issued;
+  const est = estimates.find(x => Number(x.threshold) === next);
+  const fits = est?.eta && Math.abs(Number(est.remaining) - remaining) <= remaining * 0.01;
+  if (fits) return new Date(est.eta);
+  const rate = Number(est?.emission_used) || Number(net?.avg_emission_for_projection);
+  if (!(rate > 0)) return null;
+  const from = net?.last_issuance_ts ? net.last_issuance_ts * 1000 : Date.now();
+  return new Date(from + remaining / rate * 86400000);
+}
+
+/**
  * Update the halving countdown display
  * Reads from window.halvingDate, window._lastHalving, window._showSinceMs
  */

@@ -1,6 +1,8 @@
 // ===== Alpha Pressure Display Module (ES6) =====
 // Shows subnet alpha token buying/selling pressure with filters and favorites
 
+import { esc, updatedText } from './shared.js';
+
 const FAVORITES_KEY = 'alphaPressure_favorites';
 const DISPLAY_LIMIT_KEY = 'alphaPressure_limit';
 
@@ -91,11 +93,12 @@ export function initAlphaPressureCard() {
     renderTable(allData, currentFilter, showExpanded, apiTimestamp, searchQuery);
   });
 
-  // Make renderTable accessible for expand toggle
-  window._alphaPressureRender = (expanded) => {
-    showExpanded = expanded;
+  // Show more / less. One listener on the table body: the row is rebuilt on every render.
+  document.getElementById('alphaPressureList')?.addEventListener('click', (e) => {
+    if (!e.target.closest?.('.expand-btn')) return;
+    showExpanded = !showExpanded;
     renderTable(allData, currentFilter, showExpanded, apiTimestamp, searchQuery);
-  };
+  });
 }
 
 /**
@@ -108,7 +111,7 @@ async function loadAlphaPressureData() {
     const data = await res.json();
     return {
       subnets: data.subnets || [],
-      timestamp: data._timestamp || null
+      timestamp: data.flow_updated || null
     };
   } catch (err) {
     console.error('Error loading alpha pressure:', err);
@@ -172,8 +175,8 @@ function renderTable(subnets, filter = 'all', expanded = false, timestamp = null
       .filter(s => s.alpha_pressure_30d < 0)
       .sort((a, b) => a.alpha_pressure_30d - b.alpha_pressure_30d)
       .slice(0, limit);
-  } else if (filter === 'dumpers') {
-    // Dumpers: Owner dump score > 30% (moderate, high, aggressive)
+  } else if (filter === 'sales') {
+    // Owners who sold more than 30% of their emission share (moderate, high, aggressive)
     displayData = searchedSubnets
       .filter(s => s.owner_dump_score !== null && s.owner_dump_score > 30)
       .sort((a, b) => b.owner_dump_score - a.owner_dump_score);
@@ -181,9 +184,9 @@ function renderTable(subnets, filter = 'all', expanded = false, timestamp = null
 
   if (displayData.length === 0) {
     let emptyMsg = 'No data available';
-    if (searchQuery) emptyMsg = `No subnets matching "${searchQuery}"`;
+    if (searchQuery) emptyMsg = `No subnets matching "${esc(searchQuery)}"`;
     else if (filter === 'favorites') emptyMsg = 'No favorites yet. Click ★ to add.';
-    else if (filter === 'dumpers') emptyMsg = 'No aggressive dumpers detected.';
+    else if (filter === 'sales') emptyMsg = 'No notable owner sales.';
     displayList.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:20px;">${emptyMsg}</td></tr>`;
     return;
   }
@@ -191,7 +194,7 @@ function renderTable(subnets, filter = 'all', expanded = false, timestamp = null
   const rows = displayData.map(s => {
     // Separator row
     if (s.separator) {
-      return `<tr class="separator-row"><td colspan="7">─── Best Performers ───</td></tr>`;
+      return `<tr class="separator-row"><td colspan="7">─── Most buying ───</td></tr>`;
     }
 
     const isFavorite = favorites.includes(s.netuid);
@@ -213,7 +216,6 @@ function renderTable(subnets, filter = 'all', expanded = false, timestamp = null
     const ownerDumpScore = s.owner_dump_score;  // Primary (90d based)
     const ownerDumpScore30d = s.owner_dump_score_30d;
     const ownerDumpScore90d = s.owner_dump_score_90d || ownerDumpScore;
-    const ownerDumpEmoji = s.owner_dump_emoji || '';
     const ownerDumpStatus = s.owner_dump_status || '';
     let ownerDumpClass = 'owner-unknown';
     let ownerDumpDisplay = '—';
@@ -243,7 +245,7 @@ function renderTable(subnets, filter = 'all', expanded = false, timestamp = null
     const outflow30d = s.owner_outflow_30d_tao || 0;
     const outflow90d = s.owner_outflow_90d_tao || 0;
     const ownerTooltip = ownerDumpScore !== null
-      ? `Owner Sell Ratio:\n• 90d: ${Math.round(score90d)}% (${Math.round(outflow90d)}τ)\n• 30d: ${Math.round(score30d || 0)}% (${Math.round(outflow30d)}τ)\nTo CEX: ${s.owner_to_exchange_90d_tao || s.owner_to_exchange_tao || 0}τ${exchangesUsed.length ? '\nExchanges: ' + exchangesUsed.join(', ') : ''}`
+      ? `Owner Sell Ratio:\nEstimated at the current emission\n• 90d: ${Math.round(score90d)}% (${Math.round(outflow90d)}τ)\n• 30d: ${Math.round(score30d || 0)}% (${Math.round(outflow30d)}τ)\nTo CEX: ${s.owner_to_exchange_90d_tao || s.owner_to_exchange_tao || 0}τ${exchangesUsed.length ? '\nExchanges: ' + exchangesUsed.join(', ') : ''}`
       : 'Owner data not available';
 
     return `<tr data-netuid="${s.netuid}">
@@ -253,13 +255,13 @@ function renderTable(subnets, filter = 'all', expanded = false, timestamp = null
         </button>
       </td>
       <td class="subnet-col">
-        <span class="subnet-name">${s.name}</span>
+        <span class="subnet-name">${esc(s.name)}</span>
         <span class="subnet-id">SN${s.netuid}</span>
       </td>
       <td class="flow-col ${flow7dClass}">${flow7dFormatted}</td>
       <td class="flow-col ${flow30dClass}">${flow30dFormatted}</td>
       <td class="pressure-col ${pressureClass}"><span class="cx-dot ${pressure >= 0 ? 'up' : 'down'}" aria-hidden="true"></span> ${pressureFormatted}</td>
-      <td class="owner-col ${ownerDumpClass}" title="${ownerTooltip}">${ownerDumpDisplay}</td>
+      <td class="owner-col ${ownerDumpClass}" title="${esc(ownerTooltip)}">${ownerDumpDisplay}</td>
       <td class="trend-col">${({ improving: '<span class="cx-trend up" title="Improving">↗</span>', declining: '<span class="cx-trend down" title="Declining">↘</span>', reversing: '<span class="cx-trend warn" title="Reversing">⟲</span>' })[s.trend] || ''}</td>
     </tr>`;
   }).join('');
@@ -270,7 +272,7 @@ function renderTable(subnets, filter = 'all', expanded = false, timestamp = null
   const expandRow = totalCount > limit ? `
     <tr class="expand-row">
       <td colspan="7" style="text-align:center;padding:8px;">
-        <button class="expand-btn" onclick="window._alphaPressureRender(${!expanded})">
+        <button type="button" class="expand-btn" aria-expanded="${expanded}">
           ${expanded ? '▲ Show Less' : `▼ Show More (${totalCount} total)`}
         </button>
       </td>
@@ -303,10 +305,7 @@ function renderTable(subnets, filter = 'all', expanded = false, timestamp = null
   }
 
   // Update timestamp
-  if (updateEl && timestamp) {
-    const date = new Date(timestamp);
-    updateEl.textContent = `Updated: ${date.toLocaleTimeString('en-US', { timeStyle: 'short' })}`;
-  }
+  if (updateEl) updateEl.textContent = updatedText(timestamp);
 
   updateFavoritesCount(subnets);
 }

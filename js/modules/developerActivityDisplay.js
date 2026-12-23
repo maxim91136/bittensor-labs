@@ -4,6 +4,11 @@
  * Data source: KV key "github_activity" (updated every 6h by workflow)
  */
 
+import { esc } from './shared.js';
+
+// Read-only since 10 July 2026: the SDK moved into opentensor/subtensor (sdk/python)
+const ARCHIVED = new Set(['opentensor/bittensor']);
+
 /**
  * Fetch GitHub activity data from API
  */
@@ -104,7 +109,7 @@ function updateDeveloperActivityCard(data) {
 
       return `
         <div class="dev-repo-item">
-          <span class="dev-repo-name" title="${repo.repo}">${repoName}</span>
+          <span class="dev-repo-name" title="${esc(repo.repo)}">${esc(repoName)}${ARCHIVED.has(repo.repo) ? ' <span class="dev-repo-archived">archived</span>' : ''}</span>
           <div class="dev-repo-bar-container">
             <div class="dev-repo-bar" style="width: ${barWidth}%"></div>
           </div>

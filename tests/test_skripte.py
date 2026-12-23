@@ -38,6 +38,9 @@ taostats = lade("fetch_taostats")
 wallets = lade("fetch_top_wallets")
 flow = lade("fetch_tao_flow")
 owner = lade("fetch_owner_dump_score")
+if importlib.util.find_spec("bittensor") is None:  # das SDK gibt es im Prüflauf nicht; die Rechnung braucht es nicht
+    sys.modules["bittensor"] = types.ModuleType("bittensor")
+netz = lade("fetch_network")
 
 
 def verlauf(stunden, volumen=100.0, preis=10.0, schritt_std=1):
@@ -50,6 +53,37 @@ def verlauf(stunden, volumen=100.0, preis=10.0, schritt_std=1):
         out.append({"_timestamp": t.isoformat().replace("+00:00", "Z"), "volume_24h": volumen, "price": preis})
         t += timedelta(hours=schritt_std)
     return out
+
+
+class HalvingVorhersageTests(unittest.TestCase):
+    """Echte Werte vom 22.12.2026: 11,86 Mio. TAO ausgegeben, 3.586 TAO am Tag, Schwelle 2 bei 15,75 Mio."""
+    SCHWELLEN = [10_500_000, 15_750_000, 18_375_000]
+    HALVING_1 = 1765805460000
+
+    def rechne(self, ausgegeben=11_859_639.06, rate=3586.376):
+        return netz.compute_halving_estimates(ausgegeben, self.SCHWELLEN, rate, "emission_30d",
+                                              emission_7d_val=3599.29, emission_30d_val=rate,
+                                              last_halving_ts=self.HALVING_1)
+
+    def test_rest_zaehlt_ab_der_echten_menge_nicht_ab_der_letzten_schwelle(self):
+        zwei = self.rechne()[1]
+        self.assertAlmostEqual(zwei["remaining"], 15_750_000 - 11_859_639.06, places=2)
+        self.assertAlmostEqual(zwei["days"], 1084.76, places=1)
+
+    def test_danach_gilt_die_halbe_rate_ab_der_schwelle(self):
+        zwei, drei = self.rechne()[1:]
+        self.assertAlmostEqual(drei["remaining"], 2_625_000)
+        self.assertAlmostEqual(drei["emission_used"], 3586.376 / 2, places=3)
+        abstand = datetime.fromisoformat(drei["eta"]) - datetime.fromisoformat(zwei["eta"])
+        self.assertAlmostEqual(abstand.total_seconds() / 86400, 2_625_000 / (3586.376 / 2), places=1)
+
+    def test_erreichte_schwelle_traegt_den_echten_zeitpunkt(self):
+        eins = self.rechne()[0]
+        self.assertEqual(eins["remaining"], 0.0)
+        self.assertEqual(eins["eta"], "2025-12-15T13:31:00+00:00")
+
+    def test_je_mehr_ausgegeben_desto_naeher(self):
+        self.assertLess(self.rechne(12_500_000)[1]["days"], self.rechne()[1]["days"])
 
 
 class MittelwertTests(unittest.TestCase):

@@ -6,17 +6,17 @@
       "date": "2026-12-20",
       "title": "Subnet moves of the week",
       "title_de": "Subnetz-Bewegungen der Woche",
-      "text": "SN136 Livedreams rose 87 places to #50; SN35 TTedu fell 134 places to #135; new in the top 10: SN4; left the top 10: SN35.",
-      "text_de": "SN136 Livedreams stieg um 87 Plätze auf #50; SN35 TTedu fiel um 134 Plätze auf #135; neu in den Top 10: SN4; aus den Top 10 gefallen: SN35.",
-      "link": "https://bittensor-labs.com/subnet/136"
+      "text": "New in the top 10: SN4; SN35 TTedu (was #1) no longer receives emission. Corrected on 23 December: places of subnets without emission are no longer counted as ranks.",
+      "text_de": "Neu in den Top 10: SN4; SN35 TTedu (war #1) bekommt keine Emission mehr. Korrigiert am 23. Dezember: Plätze von Subnetzen ohne Emission zählen nicht mehr als Rang.",
+      "link": "https://bittensor-labs.com/subnet/4"
     },
     {
       "date": "2026-12-14",
       "title": "Subnet moves of the week",
       "title_de": "Subnetz-Bewegungen der Woche",
-      "text": "SN130 Atlas rose 116 places to #18; SN124 Swarm fell 91 places to #134; new in the top 10: SN135; left the top 10: SN84.",
-      "text_de": "SN130 Atlas stieg um 116 Plätze auf #18; SN124 Swarm fiel um 91 Plätze auf #134; neu in den Top 10: SN135; aus den Top 10 gefallen: SN84.",
-      "link": "https://bittensor-labs.com/subnet/130"
+      "text": "New in the top 10: SN135; left the top 10: SN84. Corrected on 23 December: places of subnets without emission are no longer counted as ranks.",
+      "text_de": "Neu in den Top 10: SN135; aus den Top 10 gefallen: SN84. Korrigiert am 23. Dezember: Plätze von Subnetzen ohne Emission zählen nicht mehr als Rang.",
+      "link": "https://bittensor-labs.com/subnet/135"
     },
     {
       "date": "2026-12-10",

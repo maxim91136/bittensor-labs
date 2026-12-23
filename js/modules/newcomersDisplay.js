@@ -1,61 +1,31 @@
 // ===== Newcomers Display Module (ES6) =====
 // Talent Scouting: Rising subnets with strong momentum
 
-/**
- * Format large numbers with K/M suffix
- */
-function formatCompact(num) {
-  if (!num || num === 0) return '-';
-  if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
-  if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
-  return num.toFixed(1);
-}
+import { esc, formatCompact, formatUsd, updatedText, fetchAgo, rankMap, rankDelta } from './shared.js';
 
 /**
- * Format USD value compactly
- */
-function formatUsd(num) {
-  if (!num || num === 0) return '';
-  if (num >= 1000000) return '$' + (num / 1000000).toFixed(1) + 'M';
-  if (num >= 1000) return '$' + (num / 1000).toFixed(0) + 'K';
-  return '$' + num.toFixed(0);
-}
-
-/**
- * Get emission health zone based on share percentage
- * Thresholds per Gemini analysis:
- * - >= 1.0%: Healthy (miners profitable)
- * - 0.5-1.0%: Rising (approaching milestone)
- * - 0.2-0.5%: Struggling (miner attrition risk)
- * - < 0.2%: Death zone (miners leaving)
+ * Zone of a subnet by its share of the daily emission. The limits are our own reading aid:
+ * from 1.0 % high, from 0.5 % medium, from 0.2 % low, below that very low.
  */
 function getEmissionHealth(sharePct) {
   const share = parseFloat(sharePct) || 0;
-  if (share >= 1.0) return { zone: 'healthy', icon: '<span class="cx-dot healthy" aria-hidden="true"></span>', label: 'Healthy', class: 'emission-healthy' };
-  if (share >= 0.5) return { zone: 'rising', icon: '<span class="cx-dot rising" aria-hidden="true"></span>', label: 'Rising', class: 'emission-rising' };
-  if (share >= 0.2) return { zone: 'struggling', icon: '<span class="cx-dot struggling" aria-hidden="true"></span>', label: 'Struggling', class: 'emission-struggling' };
-  return { zone: 'critical', icon: '<span class="cx-dot critical" aria-hidden="true"></span>', label: 'Critical', class: 'emission-critical' };
+  if (share >= 1.0) return { zone: 'healthy', icon: '<span class="cx-dot healthy" aria-hidden="true"></span>', label: 'High share', class: 'emission-healthy' };
+  if (share >= 0.5) return { zone: 'rising', icon: '<span class="cx-dot rising" aria-hidden="true"></span>', label: 'Medium share', class: 'emission-rising' };
+  if (share >= 0.2) return { zone: 'struggling', icon: '<span class="cx-dot struggling" aria-hidden="true"></span>', label: 'Low share', class: 'emission-struggling' };
+  return { zone: 'critical', icon: '<span class="cx-dot critical" aria-hidden="true"></span>', label: 'Very low share', class: 'emission-critical' };
 }
 
-// Newcomer criteria thresholds - Katniss comes from outside Top 10
+// Newcomer criteria thresholds
 const NEWCOMER_CRITERIA = {
   minRank: 11,               // Only subnets ranked 11+ (outside top 10)
   minRankImprovement: 1,     // >= 1 rank improvement in 7d
   minPoolLiquidity: 5000     // > 5K TAO in pool (real traction)
 };
 
-// Subnets marked "For Sale" - excluded from Talent Scouting
-// These are subnets where owner is actively trying to sell/exit
-// TODO: Fetch dynamically from KV (for_sale_subnets) when available
-const FOR_SALE_NETUIDS = [
-  21,  // OMEGA Any-to-Any - listed for sale on Taostats
-];
-
-// Owner dump score thresholds for Katniss principle
-// A true prospect has a trustworthy owner who doesn't dump
+// Owner sales: share of the owner's 18 % emission share that was sold (90 days)
 const DUMP_SCORE_THRESHOLDS = {
-  aggressive: 100,  // >100% = exclude from prospects (dumps more than 18% take)
-  warning: 70       // >70% = show warning badge (high dumping activity)
+  aggressive: 100,  // above 100 %: left out of the list
+  warning: 70       // above 70 %: marked
 };
 
 // PRO unlock state
@@ -76,256 +46,88 @@ const prospectTitles = {
 };
 
 /**
- * Build emission trend map from history
- * Compares oldest emission to current to determine direction
- * Returns: { netuid: { oldShare, delta, trend: 'rising'|'falling'|'stable' } }
+ * Share of the daily emission seven days ago, from the snapshot itself: value / sum of all values.
+ * Returns { netuid: { oldShare, delta, trend } } in percentage points.
  */
-function buildEmissionTrendMap(history, currentSubnets) {
-  const trendMap = {};
+function buildEmissionTrendMap(weekAgo, subnets) {
+  const entries = weekAgo?.entries || [];
+  const total = entries.reduce((sum, e) => sum + (Number(e.value) || 0), 0);
+  if (!total) return {};
+  const old = Object.fromEntries(entries.map(e => [String(e.id), (Number(e.value) || 0) / total * 100]));
 
-  if (!history || history.length < 2) return trendMap;
-
-  // Get oldest snapshot for baseline
-  const oldest = history[0];
-  const oldEntries = oldest?.entries || [];
-
-  // Build old emission map (value = daily emission τ)
-  // Daily emission ~3600τ total, so share = value/3600
-  const DAILY_TOTAL = 3600;
-  const oldEmissions = {};
-  oldEntries.forEach(e => {
-    const netuid = parseInt(e.id || e.netuid);
-    if (netuid && e.value) {
-      oldEmissions[netuid] = e.value / DAILY_TOTAL; // Convert to share
-    }
-  });
-
-  // Calculate trend for each current subnet
-  currentSubnets.forEach(subnet => {
-    const netuid = parseInt(subnet.netuid);
-    const currentShare = subnet.taostats_emission_share || 0;
-    const oldShare = oldEmissions[netuid];
-
-    if (oldShare !== undefined && currentShare > 0) {
-      const delta = currentShare - oldShare;
-      const deltaPct = delta * 100; // Convert to percentage points
-
-      // Threshold: ±0.05% is considered significant movement
-      let trend = 'stable';
-      if (deltaPct >= 0.05) trend = 'rising';
-      else if (deltaPct <= -0.05) trend = 'falling';
-
-      trendMap[netuid] = {
-        oldShare: oldShare * 100,  // Store as percentage
-        delta: deltaPct,
-        trend: trend
-      };
-    }
-  });
-
-  return trendMap;
-}
-
-/**
- * Build peak rank map from ALL history
- * Returns the best (lowest) rank each subnet ever achieved
- * Used to detect "fallen giants" - subnets that were once Top 10
- */
-function buildPeakRankMap(history) {
-  const peakMap = {};
-
-  if (!history || history.length === 0) return peakMap;
-
-  // Scan all snapshots to find the best rank for each subnet
-  history.forEach(snapshot => {
-    const entries = snapshot?.entries || [];
-    entries.forEach(e => {
-      const netuid = parseInt(e.id || e.netuid);
-      const rank = e.rank;
-      if (netuid && rank) {
-        // Lower rank number = better position
-        if (!peakMap[netuid] || rank < peakMap[netuid]) {
-          peakMap[netuid] = rank;
-        }
-      }
-    });
-  });
-
-  return peakMap;
-}
-
-/**
- * Build 7d rank change map from history
- * Compares oldest snapshot to current rankings
- */
-function build7dRankChangeMap(history, currentSubnets) {
-  const changeMap = {};
-
-  if (!history || history.length < 2) return changeMap;
-
-  // Build current rank map from topSubnets
-  const currentRanks = {};
-  currentSubnets.forEach((s, idx) => {
-    currentRanks[parseInt(s.netuid)] = idx + 1;
-  });
-
-  // Get oldest snapshot (~7 days ago)
-  const oldest = history[0];
-  const oldEntries = oldest?.entries || [];
-
-  // Build old rank map
-  const oldRanks = {};
-  oldEntries.forEach((e) => {
-    const netuid = parseInt(e.id || e.netuid);
-    if (netuid) oldRanks[netuid] = e.rank;
-  });
-
-  // Calculate delta for each subnet in current rankings
-  for (const netuid of Object.keys(currentRanks)) {
-    const nid = parseInt(netuid);
-    const currRank = currentRanks[nid];
-    const oldRank = oldRanks[nid];
-
-    if (oldRank !== undefined) {
-      // Delta: positive = improved (was lower rank, now higher)
-      changeMap[nid] = oldRank - currRank;
-    }
+  const map = {};
+  for (const subnet of subnets) {
+    const oldShare = old[String(subnet.netuid)];
+    const share = (subnet.taostats_emission_share || 0) * 100;
+    if (oldShare === undefined || !share) continue;
+    const delta = share - oldShare;
+    map[subnet.netuid] = { oldShare, delta, trend: delta >= 0.05 ? 'rising' : delta <= -0.05 ? 'falling' : 'stable' };
   }
-
-  return changeMap;
+  return map;
 }
 
 /**
- * Identify newcomers based on criteria
- * Uses PREDICTIONS API for 7d rank changes (has data for 50+ subnets)
- * Uses HISTORY for fallen giant detection (peak rank tracking)
- * Uses OWNER DUMP SCORES for Katniss trust filter (excludes aggressive dumpers)
- * Returns { prospects: [], fallenAngels: [], isCollectingData: boolean }
+ * Sort the subnets outside the top 10 into rising and falling ones.
+ * weekAgo: snapshot of the emission ranking seven days ago (null = not available)
+ * peaks:   best rank of every subnet over the stored history
+ * sales:   { netuid: owner sell ratio over 90 days in percent }
+ * forSale: netuids whose owner has scheduled a transfer
  */
-function identifyNewcomers(topSubnets, alphaPrices, predictions, fullHistory, ownerDumpScores = {}) {
+export function identifyNewcomers({ subnets, alphaPrices, weekAgo, peaks, sales = {}, forSale = [] }) {
+  const oldRanks = rankMap(weekAgo);
+  const trends = buildEmissionTrendMap(weekAgo, subnets);
   const prospects = [];
   const fallenAngels = [];
 
-  // Build prediction map by netuid for quick lookup
-  const predictionMap = {};
-  predictions.forEach(p => {
-    predictionMap[p.netuid] = p;
-  });
-
-  // Build peak rank map from ALL history (for fallen giant detection)
-  const peakRankMap = buildPeakRankMap(fullHistory);
-
-  // Build emission trend map from history
-  const emissionTrendMap = buildEmissionTrendMap(fullHistory, topSubnets);
-
-  // Check if we have prediction data for subnets outside top 10
-  const hasPredictionData = predictions.some(p => {
-    const rank = topSubnets.findIndex(s => s.netuid == p.netuid) + 1;
-    return rank >= NEWCOMER_CRITERIA.minRank && p.trend_indicators?.rank_delta_7d !== undefined;
-  });
-
-  // Collect all eligible subnets (underdogs with liquidity)
-  topSubnets.forEach((subnet, idx) => {
-    const currentRank = idx + 1;
-    const emissionShare = subnet.taostats_emission_share || 0;
-    const alpha = alphaPrices[subnet.netuid] || {};
-    const prediction = predictionMap[subnet.netuid] || {};
-    const rank7dDelta = prediction.trend_indicators?.rank_delta_7d;
+  subnets.forEach((subnet, idx) => {
+    const { netuid } = subnet;
+    const rank = idx + 1;
+    const alpha = alphaPrices[netuid] || {};
     const poolLiquidity = alpha.tao_in_pool || 0;
+    const sold = sales[netuid] ?? null;
+    if (rank < NEWCOMER_CRITERIA.minRank || poolLiquidity < NEWCOMER_CRITERIA.minPoolLiquidity) return;
+    if (forSale.includes(Number(netuid))) return;
+    if (sold !== null && sold > DUMP_SCORE_THRESHOLDS.aggressive) return;
 
-    // Check basic criteria: underdogs (outside top 10) with liquidity, not for sale
-    const isUnderdog = currentRank >= NEWCOMER_CRITERIA.minRank;
-    const hasLiquidity = poolLiquidity >= NEWCOMER_CRITERIA.minPoolLiquidity;
-    const isForSale = FOR_SALE_NETUIDS.includes(parseInt(subnet.netuid));
+    const share = ((subnet.taostats_emission_share || 0) * 100).toFixed(2);
+    const peakRank = peaks?.[netuid];
+    const ranked = Number(subnet.taostats_emission_share) > 0; // without emission the place is only the order of the list
+    const entry = {
+      rank,
+      ranked,
+      netuid,
+      name: subnet.subnet_name || subnet.taostats_name || `SN${netuid}`,
+      share,
+      emissionHealth: getEmissionHealth(share),
+      emissionTrend: trends[netuid] || null,
+      rank7dDelta: rankDelta(oldRanks, netuid, rank) ?? null,
+      poolLiquidity,
+      marketCapTao: alpha.market_cap_tao || 0,
+      isDeepUnderdog: rank >= 30,
+      isFallenGiant: Boolean(peakRank && peakRank <= 10 && rank >= 30),
+      peakRank,
+      ownerDumpScore: sold,
+      hasWarningDump: sold !== null && sold > DUMP_SCORE_THRESHOLDS.warning
+    };
 
-    // Skip subnets that are for sale - owner wants to exit, not a prospect
-    if (isForSale) return;
-
-    // Katniss Trust Filter: Check owner dump score
-    const ownerDump = ownerDumpScores[subnet.netuid] || null;
-    const dumpScore90d = ownerDump?.dump_score_90d ?? ownerDump?.dump_score ?? null;
-    const isAggressiveDumper = dumpScore90d !== null && dumpScore90d > DUMP_SCORE_THRESHOLDS.aggressive;
-    const hasWarningDump = dumpScore90d !== null && dumpScore90d > DUMP_SCORE_THRESHOLDS.warning;
-
-    // Skip aggressive dumpers - Katniss wouldn't dump on her community
-    if (isAggressiveDumper) return;
-    const hasRankData = rank7dDelta !== undefined;
-    const isRising = hasRankData && rank7dDelta >= NEWCOMER_CRITERIA.minRankImprovement;
-    const isFalling = hasRankData && rank7dDelta <= -NEWCOMER_CRITERIA.minRankImprovement;
-
-    // Fallen Giant Detection: was once Top 10, now ranked 30+
-    const peakRank = peakRankMap[subnet.netuid];
-    const isFallenGiant = peakRank && peakRank <= 10 && currentRank >= 30;
-
-    if (isUnderdog && hasLiquidity) {
-      const sharePct = (emissionShare * 100).toFixed(2);
-      const emissionTrend = emissionTrendMap[subnet.netuid] || null;
-      const entry = {
-        rank: currentRank,
-        netuid: subnet.netuid,
-        name: subnet.subnet_name || subnet.taostats_name || `SN${subnet.netuid}`,
-        share: sharePct,
-        emissionHealth: getEmissionHealth(sharePct),
-        emissionTrend: emissionTrend,  // { oldShare, delta, trend }
-        rank7dDelta: hasRankData ? rank7dDelta : null,
-        poolLiquidity: poolLiquidity,
-        marketCapTao: alpha.market_cap_tao || 0,
-        alpha: alpha,
-        isDeepUnderdog: currentRank >= 30,
-        isFallenGiant: isFallenGiant,
-        peakRank: peakRank,
-        // Owner dump score for trust indicator
-        ownerDumpScore: dumpScore90d,
-        hasWarningDump: hasWarningDump,
-        ownerDumpEmoji: ownerDump?.dump_emoji || null
-      };
-
-      if (hasPredictionData) {
-        // Fallen giants go to Fallen Angels regardless of recent momentum
-        if (isFallenGiant) {
-          fallenAngels.push(entry);
-        } else if (isRising) {
-          prospects.push(entry);
-        } else if (isFalling) {
-          fallenAngels.push(entry);
-        }
-      } else {
-        // No prediction data: show all as watch list
-        prospects.push(entry);
-      }
-    }
+    if (!oldRanks) { if (ranked) prospects.push(entry); }       // no comparison yet: show as a watch list
+    else if (entry.isFallenGiant) fallenAngels.push(entry);     // regardless of the last week
+    else if (ranked && entry.rank7dDelta >= NEWCOMER_CRITERIA.minRankImprovement) prospects.push(entry);
+    else if (entry.rank7dDelta <= -NEWCOMER_CRITERIA.minRankImprovement) fallenAngels.push(entry);
   });
 
-  // Sort prospects by momentum (or liquidity if no data)
-  if (hasPredictionData) {
-    prospects.sort((a, b) => {
-      const aScore = (a.rank7dDelta || 0) * (a.isDeepUnderdog ? 1.5 : 1);
-      const bScore = (b.rank7dDelta || 0) * (b.isDeepUnderdog ? 1.5 : 1);
-      return bScore - aScore;
-    });
-    // Sort fallen angels: fallen giants first (by how far they fell from peak), then by 7d momentum
-    fallenAngels.sort((a, b) => {
-      // Fallen giants get priority (sorted by total fall from peak)
-      if (a.isFallenGiant && !b.isFallenGiant) return -1;
-      if (!a.isFallenGiant && b.isFallenGiant) return 1;
-      if (a.isFallenGiant && b.isFallenGiant) {
-        // Both fallen giants: sort by total fall (current - peak)
-        const aFall = a.rank - (a.peakRank || a.rank);
-        const bFall = b.rank - (b.peakRank || b.rank);
-        return bFall - aFall;  // Bigger fall first
-      }
-      // Regular fallen angels: sort by 7d momentum (most negative first)
-      return (a.rank7dDelta || 0) - (b.rank7dDelta || 0);
-    });
+  if (oldRanks) {
+    const score = e => e.rank7dDelta * (e.isDeepUnderdog ? 1.5 : 1);
+    prospects.sort((a, b) => score(b) - score(a));
+    // Former top-10 subnets first, the deepest fall on top; then the largest loss within the week
+    const fall = e => e.rank - e.peakRank;
+    fallenAngels.sort((a, b) => (b.isFallenGiant - a.isFallenGiant)
+      || (a.isFallenGiant ? fall(b) - fall(a) : a.rank7dDelta - b.rank7dDelta));
   } else {
     prospects.sort((a, b) => b.poolLiquidity - a.poolLiquidity);
   }
 
-  return {
-    prospects: prospects.slice(0, 5),
-    fallenAngels: fallenAngels.slice(0, 3),  // Show up to 3 fallen angels (including giants)
-    isCollectingData: !hasPredictionData
-  };
+  return { prospects: prospects.slice(0, 5), fallenAngels: fallenAngels.slice(0, 3), isCollectingData: !oldRanks };
 }
 
 /**
@@ -352,7 +154,6 @@ function renderNewcomers(displayList, prospects, fallenAngels, taoPrice, isColle
   </tr>`;
 
   let html = '';
-  let totalIdx = 0;
 
   // Intro header when COLLECTING data - we don't know yet if they're prospects or fallen angels
   if (isCollectingData && prospects.length > 0) {
@@ -365,7 +166,6 @@ function renderNewcomers(displayList, prospects, fallenAngels, taoPrice, isColle
   // Only show graded titles when we have momentum data (not during collection)
   prospects.forEach((item, idx) => {
     const listRank = idx + 1;
-    totalIdx++;
     const poolDisplay = formatCompact(item.poolLiquidity);
     const mcapDisplay = formatCompact(item.marketCapTao);
     const mcapUsd = taoPrice ? formatUsd(item.marketCapTao * taoPrice) : '';
@@ -394,17 +194,16 @@ function renderNewcomers(displayList, prospects, fallenAngels, taoPrice, isColle
     const trend = item.emissionTrend;
     const trendArrow = trend ? (trend.trend === 'rising' ? '↗' : trend.trend === 'falling' ? '↘' : '') : '';
     const trendDelta = trend && trend.delta ? (trend.delta > 0 ? `+${trend.delta.toFixed(2)}` : trend.delta.toFixed(2)) : '';
-    const trendTooltip = trend ? `${item.emissionHealth?.label || ''} (${trendDelta}% vs 7d ago)` : (item.emissionHealth?.label || '');
+    const trendTooltip = trend ? `${item.emissionHealth?.label || ''} (${trendDelta} points vs 7d ago)` : (item.emissionHealth?.label || '');
 
-    // Owner dump warning badge (for high but not aggressive dumpers)
-    // Katniss Filter: >100% excluded, 70-100% shown with warning
+    // Owner sold between 70 and 100 % of the emission share: marked (above 100 % is left out)
     const dumpWarning = item.hasWarningDump
-      ? ` <span class="dump-warning" title="Underdog Trust Filter Warning\n\nOwner Sell Ratio: ${Math.round(item.ownerDumpScore)}% (90d)\n\nThis owner transfers ${Math.round(item.ownerDumpScore)}% of their 18% emission take.\n70-100% = high activity, shown with warning.\n>100% = heavy sellers are excluded.\n\nUse as one indicator among many.">!</span>`
+      ? ` <span class="dump-warning" title="Owner sold ${Math.round(item.ownerDumpScore)}% of the 18% emission share (90 days, estimated at today's emission)">!</span>`
       : '';
 
     html += `<tr class="${rowClass}${item.isDeepUnderdog ? ' deep-underdog-row' : ''}${item.hasWarningDump ? ' has-dump-warning' : ''}">
       <td class="rank-col">${item.rank}</td>
-      <td class="subnet-col"><span class="sn-id">SN${item.netuid}</span> ${item.name}${dumpWarning}</td>
+      <td class="subnet-col"><span class="sn-id">SN${item.netuid}</span> ${esc(item.name)}${dumpWarning}</td>
       <td class="share-col ${healthClass}"><span class="health-icon" title="${trendTooltip}">${healthIcon}${trendArrow}</span>${item.share}%</td>
       <td class="momentum-col">${momentumDisplay}</td>
       <td class="pool-col">${poolDisplay}τ</td>
@@ -425,7 +224,6 @@ function renderNewcomers(displayList, prospects, fallenAngels, taoPrice, isColle
     </tr>`;
 
     fallenAngels.forEach((item) => {
-      totalIdx++;
       const poolDisplay = formatCompact(item.poolLiquidity);
       const mcapDisplay = formatCompact(item.marketCapTao);
       const mcapUsd = taoPrice ? formatUsd(item.marketCapTao * taoPrice) : '';
@@ -433,7 +231,9 @@ function renderNewcomers(displayList, prospects, fallenAngels, taoPrice, isColle
 
       // Fallen giants show total fall from peak, regular fallen angels show 7d momentum
       let momentumDisplay;
-      if (item.isFallenGiant && item.peakRank) {
+      if (!item.ranked) {
+        momentumDisplay = `<span class="momentum-badge falling"${item.peakRank ? ` title="Was rank #${item.peakRank}"` : ''}>no emission</span>`;
+      } else if (item.isFallenGiant && item.peakRank) {
         const totalFall = item.rank - item.peakRank;
         momentumDisplay = `<span class="momentum-badge fallen-giant" title="Was rank #${item.peakRank}">↓${totalFall}</span>`;
       } else {
@@ -448,11 +248,11 @@ function renderNewcomers(displayList, prospects, fallenAngels, taoPrice, isColle
       const trend = item.emissionTrend;
       const trendArrow = trend ? (trend.trend === 'rising' ? '↗' : trend.trend === 'falling' ? '↘' : '') : '';
       const trendDelta = trend && trend.delta ? (trend.delta > 0 ? `+${trend.delta.toFixed(2)}` : trend.delta.toFixed(2)) : '';
-      const trendTooltip = trend ? `${item.emissionHealth?.label || ''} (${trendDelta}% vs 7d ago)` : (item.emissionHealth?.label || '');
+      const trendTooltip = trend ? `${item.emissionHealth?.label || ''} (${trendDelta} points vs 7d ago)` : (item.emissionHealth?.label || '');
 
       html += `<tr class="${rowClass}${giantClass}">
-        <td class="rank-col">${item.rank}</td>
-        <td class="subnet-col"><span class="sn-id">SN${item.netuid}</span> ${item.name}${item.isFallenGiant ? ' <span class="giant-badge" title="Former Top 10">ex-top 10</span>' : ''}</td>
+        <td class="rank-col">${item.ranked ? item.rank : '–'}</td>
+        <td class="subnet-col"><span class="sn-id">SN${item.netuid}</span> ${esc(item.name)}${item.isFallenGiant ? ' <span class="giant-badge" title="Former Top 10">ex-top 10</span>' : ''}</td>
         <td class="share-col ${healthClass}"><span class="health-icon" title="${trendTooltip}">${healthIcon}${trendArrow}</span>${item.share}%</td>
         <td class="momentum-col">${momentumDisplay}</td>
         <td class="pool-col">${poolDisplay}τ</td>
@@ -475,85 +275,32 @@ function renderNewcomers(displayList, prospects, fallenAngels, taoPrice, isColle
 
 /**
  * Load and display newcomers
- * Uses PREDICTIONS API for 7d rank changes (has data for 50+ subnets)
- * Uses HISTORY for fallen giant detection (peak rank tracking)
  */
 export async function loadNewcomersDisplay(displayList) {
   if (!displayList) return;
 
   try {
-    // Fetch required data
-    // - predictions API for momentum (has 50+ subnets with rank7dDelta)
-    // - full history for fallen giant detection (peak rank tracking)
-    // - owner dump scores for Katniss trust filter
-    const [subnetsRes, alphaRes, predictionsRes, fullHistoryRes, taostatsRes, dumpScoresRes] = await Promise.all([
-      fetch('/api/top_subnets'),
-      fetch('/api/alpha_prices'),
-      fetch('/api/subnet_predictions?top_n=100'),    // Predictions with rank7dDelta for ALL subnets
-      fetch('/api/top_subnets_history?limit=1000'),  // Full history for fallen giant detection
-      fetch('/api/taostats'),
-      fetch('/api/alpha_pressure?limit=150')         // Owner dump scores for trust filter
+    const body = async res => (res.ok ? res.json() : {});
+    const [current, alpha, taostats, pressure, history] = await Promise.all([
+      fetch('/api/top_subnets').then(body),
+      fetch('/api/alpha_prices').then(body),
+      fetch('/api/taostats').then(body),
+      fetch('/api/alpha_pressure?limit=150').then(body),   // owner sales, scheduled transfers
+      fetchAgo('/api/top_subnets_history', ['7d'], { peaks: true })
     ]);
 
-    let topSubnets = [];
-    let alphaPrices = {};
-    let predictions = [];
-    let fullHistory = [];
-    let taoPrice = 0;
-    let ownerDumpScores = {};
+    const { prospects, fallenAngels, isCollectingData } = identifyNewcomers({
+      subnets: (current.top_subnets || []).filter(s => Number(s.netuid) !== 0),
+      alphaPrices: Object.fromEntries((alpha.subnets || []).map(s => [s.netuid, s])),
+      weekAgo: history.ago['7d'],
+      peaks: history.peaks,
+      sales: Object.fromEntries((pressure.subnets || []).map(s => [s.netuid, s.owner_dump_score_90d ?? s.owner_dump_score ?? null])),
+      forSale: pressure.for_sale_netuids || []
+    });
+    renderNewcomers(displayList, prospects, fallenAngels, taostats.price || 0, isCollectingData);
 
-    if (subnetsRes.ok) {
-      const data = await subnetsRes.json();
-      topSubnets = data.top_subnets || [];
-    }
-
-    if (alphaRes.ok) {
-      const data = await alphaRes.json();
-      (data.subnets || []).forEach(s => {
-        alphaPrices[s.netuid] = s;
-      });
-    }
-
-    if (predictionsRes.ok) {
-      const data = await predictionsRes.json();
-      predictions = data.predictions || [];
-    }
-
-    if (fullHistoryRes.ok) {
-      const data = await fullHistoryRes.json();
-      fullHistory = data.history || [];
-    }
-
-    if (taostatsRes.ok) {
-      const data = await taostatsRes.json();
-      taoPrice = data.price || 0;
-    }
-
-    if (dumpScoresRes.ok) {
-      const data = await dumpScoresRes.json();
-      // Build map by netuid for quick lookup
-      (data.subnets || []).forEach(s => {
-        ownerDumpScores[s.netuid] = {
-          dump_score: s.owner_dump_score,
-          dump_score_90d: s.owner_dump_score_90d,
-          dump_score_30d: s.owner_dump_score_30d,
-          dump_status: s.owner_dump_status,
-          dump_emoji: s.owner_dump_emoji
-        };
-      });
-    }
-
-    // Identify and render newcomers
-    // predictions for 7d momentum, fullHistory for fallen giant detection, ownerDumpScores for trust filter
-    const { prospects, fallenAngels, isCollectingData } = identifyNewcomers(topSubnets, alphaPrices, predictions, fullHistory, ownerDumpScores);
-    renderNewcomers(displayList, prospects, fallenAngels, taoPrice, isCollectingData);
-
-    // Update timestamp
     const updateEl = document.getElementById('newcomersUpdate');
-    if (updateEl) {
-      updateEl.textContent = `Updated: ${new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`;
-    }
-
+    if (updateEl) updateEl.textContent = updatedText(current.last_updated);
   } catch (err) {
     console.error('Error loading newcomers:', err);
     displayList.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;">Error loading newcomers</td></tr>';

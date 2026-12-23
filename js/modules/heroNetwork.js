@@ -2,6 +2,9 @@
 // Reads the same APIs as the rest of the page; renders the constellation (hero),
 // the emission streams and folds the deep-dive cards. No external requests.
 
+import { nextHalvingDate } from './halvingCountdown.js';
+import { esc } from './shared.js';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const ORANGE = '#fb923c';
 const SKY = '#38bdf8';
@@ -9,9 +12,6 @@ const FOLD_KEY = 'bl_open_cards_v2';
 // Cards that always stay open
 const ALWAYS_OPEN = new Set(['priceChartCard']);
 
-function esc(v) {
-  return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
 function fmt(n, d = 0) {
   return Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 }
@@ -59,8 +59,7 @@ function halvingProgress(net) {
   if (!next) return null;
   const prevs = thresholds.filter(t => t <= issued);
   const prev = prevs.length ? prevs[prevs.length - 1] : 0;
-  const est = (net?.halving_estimates || []).find(h => Number(h.threshold) === next);
-  return { issued, next, prev, pct: (issued - prev) / (next - prev), eta: est?.eta ? new Date(est.eta) : null };
+  return { issued, next, prev, pct: (issued - prev) / (next - prev), eta: nextHalvingDate(net) };
 }
 
 // ---------- constellation ----------

@@ -1,6 +1,9 @@
 // ===== Decentralization Score History Chart Module =====
 // Displays historical Network Decentralization Score trends
 
+import { chartInk } from './chartInk.js';
+import { scoredDays } from './shared.js';
+
 let _chartInstance = null;
 
 /**
@@ -16,6 +19,8 @@ export function createDecentralizationChart(history, days = 30) {
   }
 
   const ctx = canvas.getContext('2d');
+
+  const ink = chartInk();
 
   // Destroy existing chart
   if (_chartInstance) {
@@ -108,7 +113,7 @@ export function createDecentralizationChart(history, days = 30) {
           display: true,
           position: 'top',
           labels: {
-            color: 'rgba(255, 255, 255, 0.8)',
+            color: ink.text,
             font: {
               family: "'JetBrains Mono', 'Courier New', monospace",
               size: 11
@@ -147,11 +152,11 @@ export function createDecentralizationChart(history, days = 30) {
         x: {
           type: 'category',
           grid: {
-            color: 'rgba(255, 255, 255, 0.05)',
+            color: ink.grid,
             drawBorder: false
           },
           ticks: {
-            color: 'rgba(255, 255, 255, 0.6)',
+            color: ink.text,
             font: {
               family: "'JetBrains Mono', monospace",
               size: 10
@@ -166,11 +171,11 @@ export function createDecentralizationChart(history, days = 30) {
           min: 0,
           max: 100,
           grid: {
-            color: 'rgba(255, 255, 255, 0.05)',
+            color: ink.grid,
             drawBorder: false
           },
           ticks: {
-            color: 'rgba(255, 255, 255, 0.6)',
+            color: ink.text,
             font: {
               family: "'JetBrains Mono', monospace",
               size: 10
@@ -182,7 +187,7 @@ export function createDecentralizationChart(history, days = 30) {
           title: {
             display: true,
             text: 'Dreier TAO Score',
-            color: 'rgba(255, 255, 255, 0.7)',
+            color: ink.text,
             font: {
               family: "'JetBrains Mono', monospace",
               size: 11,
@@ -205,7 +210,7 @@ export async function loadDecentralizationHistory(days = 30) {
     const kvRes = await fetch('/api/decentralization_history');
     if (kvRes.ok) {
       const data = await kvRes.json();
-      const entries = data.entries || [];
+      const entries = scoredDays(data.entries);
 
       // Take last N days
       const filtered = entries.slice(0, days).reverse();
@@ -222,7 +227,7 @@ export async function loadDecentralizationHistory(days = 30) {
     const r2Res = await fetch(`/api/decentralization_r2_history?days=${days}`);
     if (r2Res.ok) {
       const data = await r2Res.json();
-      const entries = data.entries || [];
+      const entries = scoredDays(data.entries);
 
       if (entries.length > 0) {
         createDecentralizationChart(entries, days);

@@ -1,6 +1,9 @@
 // ===== Experimental Decentralization Score History Chart Module =====
 // Displays historical TDS/EDS/Hybrid score trends
 
+import { chartInk } from './chartInk.js';
+import { scoredDays } from './shared.js';
+
 let _chartInstance = null;
 
 /**
@@ -17,6 +20,8 @@ export function createDecentralizationExpChart(history, days = 30) {
 
   const ctx = canvas.getContext('2d');
 
+  const ink = chartInk();
+
   // Destroy existing chart
   if (_chartInstance) {
     _chartInstance.destroy();
@@ -28,7 +33,7 @@ export function createDecentralizationExpChart(history, days = 30) {
     // Show placeholder message in canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.font = '14px "JetBrains Mono", monospace';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+    ctx.fillStyle = ink.text;
     ctx.textAlign = 'center';
     ctx.fillText('History tracking coming soon...', canvas.width / 2, canvas.height / 2);
     return;
@@ -100,7 +105,7 @@ export function createDecentralizationExpChart(history, days = 30) {
           display: true,
           position: 'top',
           labels: {
-            color: 'rgba(255, 255, 255, 0.8)',
+            color: ink.text,
             font: {
               family: "'JetBrains Mono', 'Courier New', monospace",
               size: 11
@@ -139,11 +144,11 @@ export function createDecentralizationExpChart(history, days = 30) {
         x: {
           type: 'category',
           grid: {
-            color: 'rgba(255, 255, 255, 0.05)',
+            color: ink.grid,
             drawBorder: false
           },
           ticks: {
-            color: 'rgba(255, 255, 255, 0.6)',
+            color: ink.text,
             font: {
               family: "'JetBrains Mono', monospace",
               size: 10
@@ -158,11 +163,11 @@ export function createDecentralizationExpChart(history, days = 30) {
           min: 0,
           max: 100,
           grid: {
-            color: 'rgba(255, 255, 255, 0.05)',
+            color: ink.grid,
             drawBorder: false
           },
           ticks: {
-            color: 'rgba(255, 255, 255, 0.6)',
+            color: ink.text,
             font: {
               family: "'JetBrains Mono', monospace",
               size: 10
@@ -174,7 +179,7 @@ export function createDecentralizationExpChart(history, days = 30) {
           title: {
             display: true,
             text: 'Dreier TAO Score 2.0',
-            color: 'rgba(255, 255, 255, 0.7)',
+            color: ink.text,
             font: {
               family: "'JetBrains Mono', monospace",
               size: 11,
@@ -197,7 +202,7 @@ export async function loadDecentralizationExpHistory(days = 30) {
     const kvRes = await fetch('/api/decentralization_exp_history');
     if (kvRes.ok) {
       const data = await kvRes.json();
-      const entries = data.entries || [];
+      const entries = scoredDays(data.entries);
 
       // Take last N days
       const filtered = entries.slice(0, days).reverse();
@@ -214,7 +219,7 @@ export async function loadDecentralizationExpHistory(days = 30) {
     const r2Res = await fetch(`/api/decentralization_exp_r2_history?days=${days}`);
     if (r2Res.ok) {
       const data = await r2Res.json();
-      const entries = data.entries || [];
+      const entries = scoredDays(data.entries);
 
       if (entries.length > 0) {
         createDecentralizationExpChart(entries, days);

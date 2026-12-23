@@ -1,6 +1,8 @@
 // ===== Top Validators Display Module (ES6) =====
 // Display card showing top 10 validators with ranking changes
 
+import { esc, updatedText, fetchAgo, rankMap, rankDelta, rankArrow } from './shared.js';
+
 /**
  * Load and display top 10 validators with ranking changes
  * @param {HTMLElement} displayList - The tbody element to populate
@@ -10,9 +12,9 @@ export async function loadTopValidatorsDisplay(displayList) {
 
   try {
     // Fetch current data and history in parallel
-    const [currentRes, historyRes] = await Promise.all([
+    const [currentRes, history] = await Promise.all([
       fetch('/api/top_validators'),
-      fetch('/api/top_validators_history?limit=96')  // ~24h of history
+      fetchAgo('/api/top_validators_history', ['1d'])
     ]);
 
     if (!currentRes.ok) throw new Error('Failed to fetch top validators');
@@ -24,55 +26,20 @@ export async function loadTopValidatorsDisplay(displayList) {
       return;
     }
 
-    // Build previous ranking map from history
-    let prevRankMap = {}; // hotkey/id -> previous rank (1-based)
-    try {
-      if (historyRes.ok) {
-        const historyData = await historyRes.json();
-        const history = historyData.history || [];
-        // Get the oldest snapshot in history (for 24h comparison)
-        if (history.length >= 1) {
-          const prevSnapshot = history[0];  // First = oldest
-          // History stores in 'entries' array with 'id' for hotkey
-          const prevValidators = prevSnapshot.entries || prevSnapshot.top_validators || [];
-          prevValidators.forEach((v, idx) => {
-            // Use 'id' (hotkey) from history snapshot
-            const key = v.id || v.hotkey;
-            if (key) prevRankMap[key] = idx + 1;
-          });
-        }
-      }
-    } catch (e) {
-      console.warn('Could not load validator history for ranking:', e);
-    }
+    const yesterday = rankMap(history.ago['1d']);
 
     // Display TOP 10 with ranking changes
     const rows = topValidators.slice(0, 10).map((v, idx) => {
       const rank = idx + 1;
-      const hotkey = v.hotkey;
       const name = v.name || `Validator ${rank}`;
       const stake = v.stake_formatted || '—';
       const dominance = v.dominance != null && isFinite(Number(v.dominance)) ? `${Number(v.dominance).toFixed(2)}%` : '—';
       const nominators = v.nominators != null ? v.nominators.toLocaleString('en-US') : '—';
 
-      // Calculate rank change
-      let changeHtml = '';
-      const prevRank = prevRankMap[hotkey];
-
-      if (prevRank === undefined && Object.keys(prevRankMap).length > 0) {
-        changeHtml = ' <span class="rank-new">NEW</span>';
-      } else if (prevRank > rank) {
-        const diff = prevRank - rank;
-        changeHtml = ` <span class="rank-up">▲${diff}</span>`;
-      } else if (prevRank < rank) {
-        const diff = rank - prevRank;
-        changeHtml = ` <span class="rank-down">▼${diff}</span>`;
-      }
-
       return `<tr>
-        <td class="rank-col">${rank}${changeHtml}</td>
-        <td class="validator-col">${name}</td>
-        <td class="stake-col">${stake}</td>
+        <td class="rank-col">${rank}${rankArrow(rankDelta(yesterday, v.hotkey, rank))}</td>
+        <td class="validator-col">${esc(name)}</td>
+        <td class="stake-col">${esc(stake)}</td>
         <td class="dominance-col">${dominance}</td>
         <td class="nominators-col">${nominators}</td>
       </tr>`;
@@ -82,10 +49,7 @@ export async function loadTopValidatorsDisplay(displayList) {
 
     // Update timestamp from API data
     const updateEl = document.getElementById('validatorsUpdate');
-    if (updateEl && data.last_updated) {
-      const date = new Date(data.last_updated);
-      updateEl.textContent = `Updated: ${date.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`;
-    }
+    if (updateEl) updateEl.textContent = updatedText(data.last_updated);
   } catch (err) {
     console.error('Error loading top validators:', err);
     displayList.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;">Error loading validator data</td></tr>';

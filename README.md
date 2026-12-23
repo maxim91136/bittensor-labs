@@ -1,339 +1,51 @@
 
 # Bittensor-Labs
 
-**Live Bittensor network terminal with Matrix aesthetics**
+**Open dashboard for the Bittensor network (TAO): [bittensor-labs.com](https://bittensor-labs.com/)**
 
-## Overview
-Started: November 3, 2025
+Price and charts, halving countdown, subnet rankings, validators, supply and network data on one page. English and German, light and dark. No account, no cookies, no tracking. Independent project, not affiliated with the Opentensor Foundation. Started on November 3, 2025.
 
-A Matrix-styled terminal for exploring Bittensor network metrics. Track TAO price, halving projections, network stats, and market conditions with a unique terminal aesthetic.
+The version is in [`VERSION`](VERSION), all changes with dates are in [`CHANGELOG.md`](CHANGELOG.md).
 
-**Latest release:** `v1.0.0-rc.40.2.0` — see [Releases](https://github.com/maxim91136/bittensor-labs/releases) for details.
+## What it shows
 
-## Features
+| Card | Content |
+|---|---|
+| **Price chart** | Candles and volume, several ranges, comparison with BTC, ETH and SOL, USD or EUR |
+| **Halving** | Countdown and date estimate from measured emission, see [below](#halving-estimate) |
+| **Emission stream** | New TAO per day (7-day or 30-day average) and the split between owners, miners and validators |
+| **Market conditions, network vitals** | Short-term price signals, moving averages, neurons, validators, supply |
+| **Subnet Champions** | Top 10 subnets by emission, market cap or projection; arrows compare with about 24 hours ago |
+| **Talent Scouting** | Subnets outside the top 10 that climbed over 7 days, plus former top 10 subnets that fell |
+| **Alpha Pressure** | Net TAO flow per subnet and the Owner Sell Ratio (owner outflow / owner take) |
+| **Validators, wallets, distribution** | Largest validators and wallets, thresholds of the TAO distribution |
+| **Dreier TAO Score** | Own network decentralization model, see [below](#dreier-tao-score) |
+| **Developer activity** | Commits and contributors in the public opentensor repositories |
+| **Fear & Greed** | CoinMarketCap (now) and Alternative.me (history) |
 
-### 🔧 Developer Activity (RC38+)
-GitHub development metrics from opentensor repositories (updated every 6h):
+Every subnet also has a short page of its own at `/subnet/<number>`. News are in the "What's new" block and in the feed `/feed.xml`.
 
-**Tracked Repositories**:
-- `opentensor/bittensor` - Main SDK
-- `opentensor/subtensor` - Blockchain layer
-- `opentensor/bittensor-subnet-template` - Subnet template
+## Principles
 
-**Metrics**:
-- **Active Developers**: Unique contributors (7d/30d)
-- **Commits**: Code changes (7d/30d)
-- **Total Contributors**: All-time contributor count
-- **Per-Repository Breakdown**: Visual bars showing activity distribution
+- **A gap rather than an estimate.** A missing value reads "no data" or "—". Where something is estimated or projected, the page says so.
+- **Real data time.** Each time on the page is the time of the source, not the time of the request.
+- **Not financial advice.** Rankings and projections describe data; they are no recommendation.
 
-**Data Source**: GitHub API (free, 5000 req/hour) - Updates every 6 hours
+## Halving estimate
 
-### 🔭 Talent Scouting - Rising Underdogs (RC33.22+)
-Hunger Games-style talent discovery for subnets outside the Top 10:
+Bittensor halves at supply thresholds (10.5M, 15.75M, 18.375M TAO …), not at fixed dates. The estimate divides the TAO still missing by the measured emission per day:
 
-**The Katniss Principle**:
-Find the next breakout subnet before it hits the mainstream. Tracks subnets ranked #11+ that show strong momentum and real traction.
+- The current emission comes from on-chain issuance (7-day average close to the event, 30-day average far away). It already contains every halving that has happened.
+- Each further threshold uses half of the emission of the one before.
+- In the first days after a halving the averages still contain the time before it; until they are clean, the last emission before the halving is halved instead ("Doug's Cheat", named after Doug from Taostats, who described the idea).
 
-**Emission Health Zones** (RC33.28+):
-Visual indicators showing subnet viability based on emission share:
-- 🟢 **Healthy** (≥1.0%) - Miners profitable, sustainable subnet
-- 🟡 **Rising** (0.5-1.0%) - Gaining momentum, approaching profitability
-- 🟠 **Struggling** (0.2-0.5%) - Needs growth, miner attrition risk
-- 🔴 **Critical** (<0.2%) - Death zone, miners leaving
+The first halving happened on December 15, 2025 at 13:31 UTC, in the minute the page had shown beforehand. Details, fields and limits: [`docs/HALVING_ESTIMATES.md`](docs/HALVING_ESTIMATES.md).
 
-**Emission Trend Arrows** (RC33.29+):
-Direction matters! Trend arrows show if emission is improving or declining:
-- 🟠↗ **Struggling + Rising** = Katniss moment (underdog climbing from danger zone)
-- 🟠↘ **Struggling + Falling** = EXIT warning (heading toward death zone)
-- 🟡↗ **Rising + Climbing** = Healthy momentum
-- Hover for exact delta (e.g., "+0.19% vs 7d ago")
+## Dreier TAO Score
 
-**Investment Strategy**:
-- Watch 🟠→🔴 transitions as EXIT signals
-- 🟢 subnets are Champion candidates
-- All Struggling subnets still have active miners (not dead yet)
+A score from 0 to 100 for how widely the network is spread: wallets 30 %, validators 30 %, subnets 40 %. It uses the Nakamoto coefficient (how few entities hold more than half), the Gini index and the HHI. Below 40 reads critical, 40 to 60 low, 60 to 80 moderate, from 80 high.
 
-**Prospect Rankings**:
-- ⭐ **Top Prospect** (#1) - Highest momentum underdog
-- 🔥 **Hot Prospects** (#2-3) - Strong risers with liquidity
-- 📈 **Prospects** (#4-5) - Worth watching
-
-**Selection Criteria**:
-- Rank #11+ (outside Top 10 champions)
-- Pool liquidity > 5K TAO (real market traction)
-- Positive 7-day rank improvement
-
-**Displayed Metrics**:
-- Current emission rank
-- 7-day momentum (rank change)
-- Pool liquidity (TAO)
-- Market cap (TAO + USD)
-
-**Watch List Mode**:
-When collecting historical data (first 7 days), shows top candidates by liquidity with "..." placeholder for momentum. Once data is available, switches to momentum-based ranking.
-
-**Deep Underdog Bonus**:
-Subnets ranked #30+ get a 1.5x multiplier in the sorting algorithm - rewarding truly unexpected risers from the bottom of the pack.
-
-**Fallen Giants Detection** (RC33.24+):
-Identifies former Top 10 subnets that have fallen from grace:
-- Scans ALL historical data (not just 7 days) to find peak rank
-- 👑 Badge marks subnets that were once in Top 10
-- Shows total fall from peak (e.g., ↓70 = fell 70 ranks from peak)
-- Fallen Giants go to "Fallen Angels" section regardless of recent momentum
-- Prevents misclassifying a +2 recovery as a "prospect" when the subnet actually fell 70 ranks total
-
-**Example**: Gradients (SN56) was rank #10 on Dec 3, fell to rank #80 by Dec 15. Even though it recovered +2 in the last 7 days, it's correctly shown as a Fallen Giant with ↓70 total fall, not as a "Top Prospect."
-
-### 🏆 Subnet Champions League (RC33.16+)
-ML-powered subnet ranking projection model with boxing-style presentation:
-
-**Boxing-Style Rankings**:
-- 🥇 **P4P World Champion** (Rank #1) - Pound-for-pound king
-- 🥊 **WBA/WBC/IBF/IBO Champions** (Ranks #2-5) - Federation title holders
-- 🥊 **Contenders** (Ranks #6-10) - Fighting for a title shot
-
-**Toggle Views**:
-- **Emissions**: Current emission share ranking (who's earning the most TAO)
-- **Market Cap**: Alpha token market capitalization ranking
-- **Hybrid**: ML prediction probability for reaching #1 position
-
-**Prediction Model Features**:
-- Calculates probability of each subnet reaching #1 emission position
-- Based on historical emission trends, momentum, and rank stability
-- Shows →#1 probability column in Hybrid view
-- "PRO" button easter egg (click to unlock - it's all open source!)
-
-**Zero-Emission Warning** ⚠️:
-In Market Cap view, subnets with high market cap but **zero emissions** are flagged:
-- Red background highlighting for at-risk rows
-- ⚠️ Warning icon next to subnet name
-- Red "0.00τ" in daily emission column
-- Tooltip: "No emissions - speculative value"
-
-This helps identify potentially overvalued subnets - high market cap with no revenue is pure speculation.
-
-**Example**: SN5 Hone has 67K τ market cap but generates 0 τ/day in emissions (due to net TAO outflows under the Taoflow model).
-
-**Data Architecture**:
-- UI shows Top 10 (Power Law: Top 3 = ~60% of emissions)
-- Backend stores Top 100 emitters for prediction coverage
-- Chain data provides all 128+ subnets for alpha prices
-
-### 🎯 Halving Projections: Doug's Cheat + Triple-Precision GPS (RC33+)
-
-**World's first implementation of "Doug's Cheat" halving projection methodology**
-
-Instead of using protocol-defined theoretical emission (7200/2^n), the **actual emission rate** is calculated from historical data BEFORE the halving and then halved. This accounts for real-world protocol variations and provides higher accuracy than theoretical approximations.
-
-**How It Works**:
-1. **Measure pre-halving emission** from chain history (7 days before halving)
-2. **Halve it** for post-halving projections: `measured_emission / (2 ^ halvings_since_last)`
-3. **Result**: Real-world accuracy using actual on-chain data
-
-**Example** (Halving #1 → #2):
-- Pre-halving measured: **7193.74 τ/day** (not theoretical 7200)
-- Post-halving: 7193.74 / 2 = **3596.87 τ/day** 🎯
-- Theoretical would be: 3600 τ/day
-- **0.09% more accurate!**
-
-**Triple-Precision GPS (Global Positioning System)**:
-Distance-adaptive emission selection methodology that ensures accurate projections across all time horizons:
-
-- **Stage 1 (0-7 days post-halving)**: Doug's Cheat for all projections
-  - Both 7d and 30d averages contaminated with pre-halving data
-  - Solution: Use real pre-halving emission (halved) - zero contamination!
-
-- **Stage 2 (7-30 days)**: Transition Period
-  - Terminal approach (<30d away): Clean 7d empirical data
-  - Long-range (>30d away): Theoretical (30d still contaminated)
-
-- **Stage 3 (30+ days)**: Full GPS Operation
-  - Terminal approach: 7d for real-time precision
-  - Long-range: 30d for stable noise-resistant forecasts
-
-**Transparency Metadata**:
-- GPS stage indicators (`post_halving_stabilization`, `terminal_approach`, `long_range`)
-- Confidence levels (`empirical_halved`, `high`, `medium`, `low`)
-- Days since halving + days until clean data
-- Exact emission rate used for each threshold
-
-**Results**:
-- ✅ Halving #1: **100% accuracy** (0 seconds error) - predicted 13:31 UTC, occurred 13:31 UTC
-- 🔮 Halving #2-4: Using Doug's Cheat (3596.87 τ/day → 1798.44 τ/day → 899.22 τ/day)
-
-Props to **Doug from Taostats** for pioneering this methodology!
-
-See [docs/HALVING_ESTIMATES.md](docs/HALVING_ESTIMATES.md) for complete technical documentation.
-
-### 🧪 Dreier TAO Score 2.0 (RC30.37+, experimental)
-Experimental model separating **Technical** vs **Economic** decentralization:
-
-**Three Scores**:
-- **TDS (Technical)**: Who controls the keys? CEX holdings + validator concentration
-- **EDS (Economic)**: Who owns the tokens? Wallet distribution + subnet strength
-- **Hybrid**: Combined score (50% TDS + 50% EDS)
-
-**Why Two Models?**
-- A protocol can be **technically centralized** (CEX custody, few validators) but **economically decentralized** (broad ownership)
-- Classic score mixes everything → hides CEX/validator risk
-- Score 2.0 exposes it: "EDS 67 but TDS 32" tells a clearer story
-
-**Technical Metrics (TDS)**:
-- CEX Holdings % (Binance, Coinbase, etc.)
-- Validator Top10 concentration
-
-**Economic Metrics (EDS)**:
-- Wallet distribution (35%)
-- Subnet score (35%)
-- Gini + Stake spread (30%)
-
-### 📊 TAO Distribution Analysis (RC30+)
-Institutional-grade wealth distribution metrics:
-
-**Percentile Rankings**:
-- Find out where you rank among all TAO holders
-- Top 1% threshold: 395 τ
-- Top 10% threshold: 25 τ
-- Top 50% threshold: 1 τ
-
-**Distribution Metrics**:
-- **Gini Coefficient**: Measures wealth inequality (0 = perfect equality, 1 = total inequality)
-- **Total Wallets**: Track the growth of the TAO holder base
-- **Decentralization Score**: Comprehensive analysis of wallet distribution
-
-**Data Quality**:
-- Based on real on-chain wallet data
-- Updated weekly from Taostats API
-- Transparent sample counts and timestamps
-
-### 🎯 Dreier TAO Score: network decentralization (RC30+)
-First institutional-grade decentralization analysis for Bittensor:
-
-**Composite Score** (0-100):
-- Combines Wallets (30%), Validators (30%), and Subnets (40%)
-- Color-coded thresholds: Critical (<40), Low (40-60), Moderate (60-80), High (80+)
-
-**Key Metrics**:
-- **Nakamoto Coefficient**: Minimum entities needed to control 51% of stake
-  - Higher is better (more decentralized)
-  - Separate calculations for Validators and Subnets
-- **Gini Index**: Inequality measure (0 = perfect equality, 1 = total inequality)
-  - Lower is better (more equal distribution)
-- **HHI (Herfindahl-Hirschman Index)**: Market concentration (0-10,000)
-  - Lower is better (less concentrated)
-
-**Three Pillars**:
-1. **Wallets**: TAO holder distribution analysis
-2. **Validators**: Stake concentration among validators
-3. **Subnets**: Emission distribution across subnets
-
-**Visual Features**:
-- Score gauge with threshold indicators
-- Historical tracking (shows trend over time)
-- Expandable details with plain-language explanations
-- Last updated timestamps
-
-### 📈 Price Chart (RC29+)
-- **Candlestick Chart**: Professional OHLC visualization with green/red candles
-- **Volume Bars**: Trading volume displayed below price chart
-- **Multiple time ranges**: 1D, 7D, 30D, 90D, Max (~600 days)
-- **Multi-asset comparison**: Compare TAO vs BTC, ETH, and SOL performance
-- **EUR currency support**: View prices in Euros with live conversion
-- **Smart Toggle Logic**: Candle/Volume and Compare modes are mutually exclusive
-- **Data sources**: Binance (primary), Taostats, CoinGecko (fallbacks)
-
-### 📈 Leaderboard Ranking System (RC26+)
-Track position changes across all Top 10 cards with visual indicators:
-- **Position Change Indicators**: ▲ (rank up), ▼ (rank down), NEW (new entry)
-- **Historical Comparison**: Compares current ranking against previous snapshot
-- **Color-Coded Signals**: Green for improvements, Red for drops, Blue for new entries
-- **Compact Display**: Rank + change indicator in single column (e.g., "1 ▲2")
-- **Supported Cards**: Subnets (netuid), Validators (hotkey), Wallets (address)
-
-### 🎯 Market Conditions Intelligence (RC25+)
-Real-time market analysis card combining multiple data sources into actionable intelligence:
-
-**Four Key Metrics** (Matrix-style 2x2 grid):
-- **Signal** 🟢 Bullish/🔴 Bearish/🟠 Watch/🟡 Caution - Multi-factor short-term signal
-- **Volume 24h** - Dollar amount ($180M) + percentage change (+145%)
-- **Price 24h** - Short-term price change percentage
-- **Trend (3d/7d)** - Medium-term price trend (3-day vs 7-day MA comparison)
-
-**Market Phase Analysis**:
-- Contextual phase detection (Bullish/Bearish/Neutral)
-- Fear & Greed Index integration (CMC current + Alternative.me historical)
-- Weekend activity context
-- Clear explanations in expandable section
-
-**Moving Averages Dashboard**:
-- MA-2h, MA-4h, MA-3d, MA-7d live tracking
-- Percentage difference from current price
-- Green (above MA) / Red (below MA) indicators
-- Trend analysis at a glance
-
-**Data Quality & Transparency**:
-- Confidence scoring (high/medium/low)
-- Sample count and hours of data displayed
-- Last updated timestamps
-- Transparent data provenance
-
-**Visual Design**:
-- Strategic color usage: Neutral values (white), conditional signals (green/red)
-- Matrix console aesthetic with monospace typography
-- Fully responsive (4 → 2 → 1 columns on mobile)
-- Complete light/dark mode support
-
-### 📊 Network Metrics
-- **TAO price** with 24h change indicator and breathing animation
-- **Live pricing** from Binance API (<1 second delay)
-- **EUR/USD toggle** on price pill and chart (synced, persisted)
-- **Circulating Supply** tracking against the 21M cap
-- **Total Issuance** from on-chain data via Bittensor SDK
-- **Active Neurons** count across all subnets
-- **Tooltip Transparency**: Every stat card shows data source + last updated timestamp
-
-### ⚡ Emission & Halving
-- **AVG. Emission/Day** calculated from on-chain issuance history
-- **Halving Countdown** with Triple-Precision GPS projections
-- **Emission curve visualization** showing TAO distribution over time
-- **GPS Metadata**: Real-time contamination tracking and confidence levels
-
-### 😱 Fear & Greed Index
-- **Hybrid data source**: CoinMarketCap (current, frequent updates) + Alternative.me (historical)
-- Spoon gauge visualization (0-100 scale)
-- Historical timeline: Now → Yesterday → Week → Month
-- Integration with Market Conditions Card for comprehensive analysis
-- Tooltip shows both sources with individual timestamps
-
-### 🏆 Leaderboards
-- **Top Validators** by stake with delegation info
-- **Top Wallets** by TAO holdings
-- **Top Subnets** by emission allocation
-
-### 🌗 Dark/Light Mode
-- Auto-detects system preference
-- Manual toggle with smooth transitions
-- Optimized color palettes for both modes
-
-### 📱 Responsive Design
-- Mobile-first layout
-- Touch-friendly tooltips
-- Optimized for all screen sizes
-
-### 🥚 Easter Eggs
-- Hidden Matrix-themed surprises - can you find them?
-
-### 🔌 API Status Card
-- Real-time health monitoring of all 7 data sources
-- Color-coded status chips: OK (green), Partial (yellow), Error (red)
-- Critical vs Non-critical API classification
-- Tooltip with detailed per-source status
-
-### ♿ Accessibility
-- `prefers-reduced-motion` support
-- High contrast text
-- Semantic HTML structure
+Version 2.0 is experimental and separates technical control (exchanges among the top wallets, top 10 validators) from economic ownership (wallet distribution, subnets, stake spread). A network can be widely owned and still be controlled by few.
 
 ## Installation
 
@@ -463,8 +175,6 @@ gh run view <run-id> --log
 
 Behavior: If R2 secrets are not provided or `ENABLE_R2` is not `true`, the workflow will still fetch `issuance_history` and write a local timestamped file, but it will skip any upload.
 
-If you want me to also back up additional KV keys or other datasets, I can add modular scripts and hook them into the same scheduled job.
-
 ### Taostats (price & volume) history backup
 
 - Price and `volume_24h` snapshots are now collected into a separate `taostats_history` JSON and stored in Cloudflare Workers KV under the key `taostats_history`.
@@ -529,8 +239,9 @@ Notes:
 
 ## Tests
 
-Die Rechenlogik der Datenskripte (`.github/scripts`) wird ohne Netzzugriff getestet:
+All tests run without network access.
 
-```
-python -m unittest discover -s tests
+```bash
+python3 -m unittest discover -s tests          # data scripts in .github/scripts
+for t in tests/*.test.*js; do node --test "$t"; done   # page modules and API functions
 ```

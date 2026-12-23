@@ -24,9 +24,9 @@ test('top validators: rows with stake, dominance, nominators and the update time
   assert.ok(!/rank-(up|down|new)/.test(list.innerHTML), 'no history, no arrows');
 }));
 
-test('top validators: rank changes against the oldest snapshot, NEW for unknown ones, at most ten rows', run(async () => {
+test('top validators: rank changes against the snapshot of a day ago, NEW for unknown ones, at most ten rows', run(async () => {
   const list = new FakeElement('list');
-  const hist = { history: [{ entries: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] }] };
+  const hist = { ago: { '1d': { entries: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] } } };
   const top = ['c', 'a', 'b', 'x'].map(k => v(k));
   globalThis.fetch = fakeFetch({ '/api/top_validators_history': hist, '/api/top_validators': { top_validators: top } });
   await loadTopValidatorsDisplay(list);
@@ -52,6 +52,9 @@ test('top validators: empty data, API errors and unreadable history are handled'
   await loadTopValidatorsDisplay(list);
   assert.match(list.innerHTML, /V-a/);
   await loadTopValidatorsDisplay(null);
+  globalThis.fetch = fakeFetch({ '/api/top_validators': { top_validators: [{ ...v('a'), name: '<img src=x onerror=1>' }] } });
+  await loadTopValidatorsDisplay(list);
+  assert.ok(!list.innerHTML.includes('<img'), 'on-chain names are escaped');
 }));
 
 test('top validators: init needs both elements and returns a refresh function', run(async b => {
@@ -84,7 +87,7 @@ test('developer activity: headline numbers, repository bars scaled to the busies
   assert.equal(b.els.devCommits30d.textContent, '4,321');
   assert.equal(b.els.devContributors.textContent, '9,876');
   const html = b.els.devReposList.innerHTML;
-  assert.match(html, /title="opentensor\/bittensor">bittensor<\/span>[\s\S]*width: 100%/);
+  assert.match(html, /title="opentensor\/bittensor">bittensor <span class="dev-repo-archived">archived<\/span><\/span>[\s\S]*width: 100%/);
   assert.match(html, /width: 50%/);
   assert.match(html, /width: 0%[\s\S]*0 commits/);
   assert.equal(b.els.devActivityUpdate.textContent, 'Updated: 5h ago');

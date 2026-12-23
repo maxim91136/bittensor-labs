@@ -25,7 +25,7 @@ subnets.push({ netuid: 99, name: 'NoFlow', alpha_pressure_30d: null });
 
 function card(b) {
   const container = b.el('alphaPressureCard');
-  const btns = ['all', 'favorites', 'buying', 'selling', 'dumpers'].map(f => { const x = new FakeElement(f); x.dataset.filter = f; return x; });
+  const btns = ['all', 'favorites', 'buying', 'selling', 'sales'].map(f => { const x = new FakeElement(f); x.dataset.filter = f; return x; });
   container.found['.filter-btn'] = btns;
   const search = new FakeElement('search');
   container.found['#alphaPressureSearch'] = search;
@@ -37,7 +37,7 @@ function card(b) {
 const names = html => [...html.matchAll(/<span class="subnet-id">SN(\d+)<\/span>/g)].map(m => Number(m[1]));
 
 test('alpha pressure: default view shows the five worst and five best, a separator, summary counts and the time', run(async b => {
-  globalThis.fetch = fakeFetch({ '/api/alpha_pressure': { _timestamp: '2026-12-10T10:00:00Z', subnets } });
+  globalThis.fetch = fakeFetch({ '/api/alpha_pressure': { _timestamp: '2026-12-11T00:00:00Z', flow_updated: '2026-12-10T10:00:00Z', subnets } });
   const c = card(b);
   initAlphaPressureCard();
   await settle();
@@ -52,7 +52,7 @@ test('alpha pressure: default view shows the five worst and five best, a separat
   assert.match(html, /<span class="cx-trend up" title="Improving">↗<\/span>/);
   assert.match(html, /<span class="cx-trend warn" title="Reversing">⟲<\/span>/);
   assert.match(c.summary.innerHTML, /summary-good[\s\S]*> 12<\/span>\s*<span class="summary-item summary-bad"[\s\S]*> 12<\/span>/);
-  assert.match(c.upd.textContent, /^Updated: /);
+  assert.match(c.upd.textContent, /^Updated: Dec 10, 2026/, 'time of the flow data, not of the request');
   assert.ok(!html.includes('NoFlow'), 'subnets without flow data are left out');
 }));
 
@@ -63,15 +63,19 @@ test('alpha pressure: expanding raises the limit to 30 and back', run(async b =>
   initAlphaPressureCard();
   await settle();
   assert.equal(names(c.list.innerHTML).length, 10);
-  window._alphaPressureRender(true);
+  const click = hit => c.list.dispatch('click', { target: { closest: s => (hit && s === '.expand-btn' ? {} : null) } });
+  assert.ok(!c.list.innerHTML.includes('onclick'), 'inline handlers are blocked by the CSP');
+  click(false);
+  assert.equal(names(c.list.innerHTML).length, 10);
+  click(true);
   assert.equal(names(c.list.innerHTML).length, 30);
   assert.match(c.list.innerHTML, /▲ Show Less/);
-  window._alphaPressureRender(false);
+  click(true);
   assert.equal(names(c.list.innerHTML).length, 10);
   assert.match(c.list.innerHTML, /▼ Show More \(40 total\)/);
 }));
 
-test('alpha pressure: filters buying, selling, dumpers, favourites and their empty messages', run(async b => {
+test('alpha pressure: filters buying, selling, owner sales, favourites and their empty messages', run(async b => {
   globalThis.fetch = fakeFetch({ '/api/alpha_pressure': { subnets } });
   const c = card(b);
   initAlphaPressureCard();
@@ -80,7 +84,7 @@ test('alpha pressure: filters buying, selling, dumpers, favourites and their emp
   assert.deepEqual(names(pick('buying')).slice(0, 3), [24, 23, 22]);
   assert.equal(names(pick('buying')).length, 10);
   assert.ok(names(pick('selling')).slice(0, 2).join() === '1,2');
-  assert.deepEqual(names(pick('dumpers')), [4, 8], 'owner dump score above 30, highest first');
+  assert.deepEqual(names(pick('sales')), [4, 8], 'owner dump score above 30, highest first');
   assert.match(pick('favorites'), /No favorites yet/);
   assert.ok(c.btns[2].classList.contains('active') === false);
   assert.ok(c.btns.find(x => x.dataset.filter === 'favorites').classList.contains('active'));
@@ -124,6 +128,9 @@ test('alpha pressure: search by name or number after a short pause, Escape clear
   c.search.dispatch('input', { target: { value: 'nothing' } });
   mock.timers.tick(150);
   assert.match(c.list.innerHTML, /No subnets matching "nothing"/);
+  c.search.dispatch('input', { target: { value: '<img src=x>' } });
+  mock.timers.tick(150);
+  assert.ok(!c.list.innerHTML.includes('<img'), 'the search text is escaped');
   c.search.dispatch('keydown', { key: 'a' });
   assert.match(c.list.innerHTML, /No subnets matching/);
   c.search.dispatch('keydown', { key: 'Escape' });
@@ -136,9 +143,9 @@ test('alpha pressure: owner dump column wording and tooltip', run(async b => {
   const c = card(b);
   initAlphaPressureCard();
   await settle();
-  c.btns.find(x => x.dataset.filter === 'dumpers').click();
+  c.btns.find(x => x.dataset.filter === 'sales').click();
   const html = c.list.innerHTML;
-  assert.match(html, /owner-aggressive" title="Owner Sell Ratio:\n• 90d: 95% \(30τ\)\n• 30d: 20% \(10τ\)\nTo CEX: 5τ\nExchanges: MEXC, Gate">95%<span class="owner-30d">\/20%<\/span>/);
+  assert.match(html, /owner-aggressive" title="Owner Sell Ratio:\nEstimated at the current emission\n• 90d: 95% \(30τ\)\n• 30d: 20% \(10τ\)\nTo CEX: 5τ\nExchanges: MEXC, Gate">95%<span class="owner-30d">\/20%<\/span>/);
   assert.match(html, /owner-moderate/);
   c.btns.find(x => x.dataset.filter === 'selling').click();
   assert.match(c.list.innerHTML, /owner-healthy/);
