@@ -7,31 +7,31 @@
       "title": "The race of the subnets, the next halving",
       "text": "Two new pages: /race/ plays the top 10 by daily emission day by day, /halving/ shows the projected date, all steps and the calculation. Every subnet page now has a history, and all of them exist in German under /de/.",
       "title_de": "Das Rennen der Subnets, das nächste Halving",
-      "text_de": "Zwei neue Seiten: /de/race/ spielt die Top 10 nach täglicher Emission Tag für Tag ab, /de/halving/ zeigt den voraussichtlichen Termin, alle Stufen und den Rechenweg. Jede Subnetz-Seite hat jetzt einen Verlauf, alle gibt es auch auf Deutsch unter /de/.",
+      "text_de": "Zwei neue Seiten: /de/race/ spielt die Top 10 nach täglicher Emission Tag für Tag ab, /de/halving/ zeigt den voraussichtlichen Termin, alle Stufen und den Rechenweg. Jede Subnet-Seite hat jetzt einen Verlauf, alle gibt es auch auf Deutsch unter /de/.",
       "link": "https://bittensor-labs.com/race/"
     },
     {
       "date": "2026-12-20",
       "title": "Subnet moves of the week",
-      "title_de": "Subnetz-Bewegungen der Woche",
+      "title_de": "Subnet-Bewegungen der Woche",
       "text": "New in the top 10: SN4; SN35 TTedu (was #1) no longer receives emission. Corrected on 23 December: places of subnets without emission are no longer counted as ranks.",
-      "text_de": "Neu in den Top 10: SN4; SN35 TTedu (war #1) bekommt keine Emission mehr. Korrigiert am 23. Dezember: Plätze von Subnetzen ohne Emission zählen nicht mehr als Rang.",
+      "text_de": "Neu in den Top 10: SN4; SN35 TTedu (war #1) bekommt keine Emission mehr. Korrigiert am 23. Dezember: Plätze von Subnets ohne Emission zählen nicht mehr als Rang.",
       "link": "https://bittensor-labs.com/subnet/4"
     },
     {
       "date": "2026-12-14",
       "title": "Subnet moves of the week",
-      "title_de": "Subnetz-Bewegungen der Woche",
+      "title_de": "Subnet-Bewegungen der Woche",
       "text": "New in the top 10: SN135; left the top 10: SN84. Corrected on 23 December: places of subnets without emission are no longer counted as ranks.",
-      "text_de": "Neu in den Top 10: SN135; aus den Top 10 gefallen: SN84. Korrigiert am 23. Dezember: Plätze von Subnetzen ohne Emission zählen nicht mehr als Rang.",
+      "text_de": "Neu in den Top 10: SN135; aus den Top 10 gefallen: SN84. Korrigiert am 23. Dezember: Plätze von Subnets ohne Emission zählen nicht mehr als Rang.",
       "link": "https://bittensor-labs.com/subnet/135"
     },
     {
       "date": "2026-12-10",
       "title": "Short pages for every subnet",
       "text": "Each subnet now has its own page at /subnet/<number> with rank, emission and the time of the data; the list is at /subnet/.",
-      "title_de": "Kurzseiten für jedes Subnetz",
-      "text_de": "Jedes Subnetz hat jetzt eine eigene Seite unter /subnet/<Nummer> mit Rang, Emission und Datenzeit; die Liste steht unter /subnet/.",
+      "title_de": "Kurzseiten für jedes Subnet",
+      "text_de": "Jedes Subnet hat jetzt eine eigene Seite unter /subnet/<Nummer> mit Rang, Emission und Datenzeit; die Liste steht unter /subnet/.",
       "link": "https://bittensor-labs.com/subnet/"
     },
     {
@@ -72,7 +72,7 @@
       "text": "τ mark and name, section links, price as text; one row on phones, and the hero subnet count includes the root network.",
       "link": "https://bittensor-labs.com/#whatsnew",
       "title_de": "v0.9.1: eine ruhige Kopfzeile",
-      "text_de": "τ-Zeichen und Name, Abschnittslinks, Kurs als Text; auf dem Handy eine Zeile, und die Subnetz-Zahl im Hero zählt das Root-Netzwerk mit."
+      "text_de": "τ-Zeichen und Name, Abschnittslinks, Kurs als Text; auf dem Handy eine Zeile, und die Subnet-Zahl im Hero zählt das Root-Netzwerk mit."
     }
   ]
 }

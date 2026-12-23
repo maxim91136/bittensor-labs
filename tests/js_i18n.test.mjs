@@ -26,7 +26,7 @@ test('translate: pattern rules for dynamic sentences', () => {
   assert.equal(translate('Updated: 5h ago'), 'Aktualisiert: vor 5 Std.');
   assert.equal(translate('Updated: 12m ago'), 'Aktualisiert: vor 12 Min.');
   assert.equal(translate('Updated: yesterday'), 'Aktualisiert: yesterday');
-  assert.equal(translate('Volume 24h $1.2M'), 'Volumen 24h $1,2M');
+  assert.equal(translate('Volume 24h $1.2M'), 'Volumen 24h $1,2\u00a0Mio.');
   assert.equal(translate('64 commits'), '64 Commits');
   assert.equal(translate('12 other subnets'), '12 weitere Subnets');
   assert.equal(translate('▲ Show Less'), '▲ Weniger anzeigen');

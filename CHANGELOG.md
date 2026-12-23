@@ -18,6 +18,10 @@ All notable changes to this project will be documented in this file.
 - With volume switched on, 1D and 3D put hourly bars under 15-minute points; both now share the same points.
 - The price tile at the top follows the choice of dollars or euros, like the header.
 - German chart labels: days and months in German order and names.
+- Price chart: a range chosen while the chart was still loading got lost, and the button and the chart disagreed.
+- Market conditions: two averages were labelled "2h" and "4h" but cover the last 3 and 10 readings; they now say so.
+- German page: "Mrd." and "Mio." instead of B and M, range buttons in German, the documentary is a "Dokumentarfilm".
+- Phone: the table of all halvings no longer runs out of its card in German; market tiles keep long values inside.
 - API status: a source that is only standing by is called "Backup", not "Partial".
 
 ## v0.10.0 (2026-12-23)

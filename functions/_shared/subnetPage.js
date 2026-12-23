@@ -160,7 +160,7 @@ export function renderIndex(raw, history = null, prices = null, lang = 'en') {
 <p class="lead">${de ? `${list.length} Subnets, ${ranked} davon mit Emission, geordnet nach geschätzter Emission pro Tag. Jeder Name führt zum Profil mit Verlauf.` : `${list.length} subnets, ${ranked} of them with emission, ranked by estimated daily emission. Every name leads to a profile with its history.`}</p>
 ${intro(lang)}
 <input class="search" type="search" data-filter="#subnets" placeholder="${de ? 'Name oder Nummer suchen' : 'Search name or number'}" aria-label="${de ? 'Subnet suchen' : 'Search subnets'}">
-<div class="card scroll"><table id="subnets"><thead><tr><th>#</th><th>Subnet</th><th>7 ${de ? 'Tage' : 'days'}</th><th>${de ? 'Emission/Tag' : 'Emission/day'}</th><th class="opt">${de ? 'Anteil' : 'Share'}</th><th class="opt">${de ? 'Alpha-Preis' : 'Alpha price'}</th><th class="opt">${de ? 'Verlauf' : 'History'}</th></tr></thead><tbody>
+<div class="card scroll"><table id="subnets"><thead><tr><th>#</th><th>Subnet</th><th>7\u00a0${de ? 'Tage' : 'days'}</th><th>${de ? 'Emission/Tag' : 'Emission/day'}</th><th class="opt">${de ? 'Anteil' : 'Share'}</th><th class="opt">${de ? 'Alpha-Preis' : 'Alpha price'}</th><th class="opt">${de ? 'Verlauf' : 'History'}</th></tr></thead><tbody>
 ${rows}
 </tbody></table></div>
 <p class="note">${de ? 'Stand' : 'Data as of'} ${f.time(stamp)}. ${de ? 'Verlauf: Emission pro Tag seit Beginn der Aufzeichnung, jede Linie mit eigenem Maßstab.' : 'History: emission per day since the start of the record, each line on its own scale.'}</p>`;

@@ -3,7 +3,7 @@
 
 **Open dashboard for the Bittensor network (TAO): [bittensor-labs.com](https://bittensor-labs.com/)**
 
-Price and charts, halving countdown, subnet rankings, validators, supply and network data on one page. English and German, light and dark. No account, no cookies, no tracking. Independent project, not affiliated with the Opentensor Foundation. Started on November 3, 2025.
+Price and charts, next halving, subnet rankings, validators, supply and network data on one page. English and German, light and dark. No account, no cookies, no tracking. Independent project, not affiliated with the Opentensor Foundation. Started on November 3, 2025.
 
 The version is in [`VERSION`](VERSION), all changes with dates are in [`CHANGELOG.md`](CHANGELOG.md).
 

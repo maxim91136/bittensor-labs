@@ -132,11 +132,13 @@ let _initialChartPromise = null;
 function loadInitialPriceChart() {
   if (_initialChartPromise) return _initialChartPromise;
   _initialChartPromise = (async () => {
+    const range = currentPriceRange;
     try {
       const [, priceHistory] = await Promise.all([
         (showEurPrices && !eurUsdRate) ? fetchEurUsdRate().catch(() => null) : null,
-        fetchPriceHistory(currentPriceRange)
+        fetchPriceHistory(range)
       ]);
+      if (range !== currentPriceRange) return; // another range was chosen meanwhile and draws itself
       if (priceHistory) {
         // Draw TAO right away; comparison lines follow as soon as they arrive
         syncChartConfig();
@@ -148,7 +150,7 @@ function loadInitialPriceChart() {
           showEthComparison ? fetchEthPriceHistory(currentPriceRange) : null,
           showSolComparison ? fetchSolPriceHistory(currentPriceRange) : null
         ]);
-        if (priceHistory && (btcHistory || ethHistory || solHistory)) {
+        if (range === currentPriceRange && priceHistory && (btcHistory || ethHistory || solHistory)) {
           syncChartConfig();
           createPriceChart(priceHistory, currentPriceRange, { btcHistory, ethHistory, solHistory });
         }
@@ -687,26 +689,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.time-btn[data-range]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
 
-        // Show chart skeleton (optional)
-        const priceCard = btn.closest('.dashboard-card');
-        if (priceCard) priceCard.classList.add('loading');
-
         // Fetch EUR rate if needed
         if (showEurPrices && !eurUsdRate) await fetchEurUsdRate();
-
-        // Load data and redraw chart
-        const priceHistory = await fetchPriceHistory(currentPriceRange);
-        const [btcHistory, ethHistory, solHistory] = await Promise.all([
-          showBtcComparison ? fetchBtcPriceHistory(currentPriceRange) : null,
-          showEthComparison ? fetchEthPriceHistory(currentPriceRange) : null,
-          showSolComparison ? fetchSolPriceHistory(currentPriceRange) : null
-        ]);
-        if (priceHistory) {
-          syncChartConfig();
-          createPriceChart(priceHistory, currentPriceRange, { btcHistory, ethHistory, solHistory });
-        }
-        // Hide skeleton
-        if (priceCard) priceCard.classList.remove('loading');
+        await refreshPriceChart();
       });
     });
 

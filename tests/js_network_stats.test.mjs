@@ -53,22 +53,22 @@ test('emission: halving estimate first, then projection average, then the static
   supply(9_000_000);
   const est = [{ remaining: 0 }, { emission_used: '3600.123', method: 'emission_7d', gps_stage: 'long_range', confidence: 'high' }];
   await updateNetworkStats({ ...base, halving_estimates: est });
-  assert.equal(text('emission'), '3600.13');
+  assert.equal(text('emission'), '3,600.13');
   assert.match(b.els.emission.title, /7-day average/);
   assert.match(badges.emissionCard.attrs['data-tooltip'], /Method: 7-day moving average\nPhase: far from the halving \(over 7 days\)\nConfidence: high/);
   await updateNetworkStats({ ...base, halving_estimates: [est[0], { emission_used: 1800, method: 'empirical_halved', gps_stage: 'weird_stage' }] });
   assert.match(b.els.emission.title, /measured before the halving, halved/);
   assert.match(badges.emissionCard.attrs['data-tooltip'], /measured before the halving, then halved\nPhase: weird stage/);
   await updateNetworkStats({ ...base, avg_emission_for_projection: 3599.991, projection_method: 'emission_30d' });
-  assert.equal(text('emission'), '3600.00');
+  assert.equal(text('emission'), '3,600.00');
   assert.match(b.els.emission.title, /emission_30d/);
   assert.match(badges.emissionCard.attrs['data-tooltip'], /Based on our own issuance history/);
   await updateNetworkStats({ ...base, emission: 7200 });
-  assert.equal(text('emission'), '7200.00');
+  assert.equal(text('emission'), '7,200.00');
   assert.match(badges.emissionCard.attrs['data-tooltip'], /Reported emission rate \(static\)/);
   // a formatted string must not turn into NaN
   await updateNetworkStats({ ...base, emission: '7,200' });
-  assert.equal(text('emission'), '7200.00');
+  assert.equal(text('emission'), '7,200.00');
   await updateNetworkStats({ ...base, emission: null });
   assert.equal(text('emission'), '—');
   assert.match(badges.emissionCard.attrs['data-tooltip'], /Emission: unavailable/);

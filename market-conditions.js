@@ -208,8 +208,8 @@ async function updateMarketConditionsCard(currentVolume, priceChange24h) {
   const maGrid = card.querySelector('#marketMAGrid');
   if (maGrid && aggregates) {
     const mas = [
-      { label: 'MA-2h', value: aggregates.ma_short, change: aggregates.pct_change_vs_ma_short },
-      { label: 'MA-4h', value: aggregates.ma_med, change: aggregates.pct_change_vs_ma_med },
+      { label: 'Last 3 readings', value: aggregates.ma_short, change: aggregates.pct_change_vs_ma_short },
+      { label: 'Last 10 readings', value: aggregates.ma_med, change: aggregates.pct_change_vs_ma_med },
       { label: 'MA-3d', value: aggregates.ma_3d, change: aggregates.pct_change_vs_ma_3d },
       { label: 'MA-7d', value: aggregates.ma_7d, change: aggregates.pct_change_vs_ma_7d }
     ];

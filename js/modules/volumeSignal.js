@@ -568,10 +568,10 @@ export async function updateVolumeSignal(currentVolume, priceChange24h, lastPric
     const maLines = [];
     maLines.push('\n\nMoving Averages:');
     if (aggregates.ma_short) {
-      maLines.push(`MA-2h: ${formatMADollar(aggregates.ma_short)} (${formatMAPct(aggregates.pct_change_vs_ma_short)})`);
+      maLines.push(`Last 3 readings: ${formatMADollar(aggregates.ma_short)} (${formatMAPct(aggregates.pct_change_vs_ma_short)})`);
     }
     if (aggregates.ma_med) {
-      maLines.push(`MA-4h: ${formatMADollar(aggregates.ma_med)} (${formatMAPct(aggregates.pct_change_vs_ma_med)})`);
+      maLines.push(`Last 10 readings: ${formatMADollar(aggregates.ma_med)} (${formatMAPct(aggregates.pct_change_vs_ma_med)})`);
     }
     if (aggregates.ma_3d) {
       maLines.push(`MA-3d: ${formatMADollar(aggregates.ma_3d)} (${formatMAPct(aggregates.pct_change_vs_ma_3d)})`);

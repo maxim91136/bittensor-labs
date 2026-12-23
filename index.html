@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#0a0e12" />
-  <meta name="description" content="Open dashboard for the Bittensor network: TAO price and charts, halving countdown, subnet rankings, validators, supply and network stats. Data may be delayed (free-tier APIs)." />
+  <meta name="description" content="Open dashboard for the Bittensor network: TAO price and charts, next halving, subnet rankings, validators, supply and network stats. Data may be delayed (free-tier APIs)." />
   <meta name="keywords" content="Bittensor, TAO, Blockchain, Dashboard, Network Stats, Price, Supply, Halving, Validators, Crypto, Analytics" />
   <title>Bittensor-Labs: TAO Price, Halving and Subnet Dashboard</title>
   <link rel="canonical" href="https://bittensor-labs.com/" />
@@ -13,14 +13,14 @@
   <script type="application/ld+json">
   {"@context":"https://schema.org","@graph":[
     {"@type":"WebSite","@id":"https://bittensor-labs.com/#site","name":"Bittensor-Labs","url":"https://bittensor-labs.com/","inLanguage":["en","de"],"publisher":{"@id":"https://dreierlabs.com/#org"}},
-    {"@type":"WebApplication","@id":"https://bittensor-labs.com/#app","name":"Bittensor-Labs","url":"https://bittensor-labs.com/","description":"Open dashboard for the Bittensor network: TAO price and charts, halving countdown, subnet rankings, validators, supply and network stats. Data may be delayed (free-tier APIs).","applicationCategory":"FinanceApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"dateCreated":"2025-11-03","isPartOf":{"@id":"https://bittensor-labs.com/#site"},"publisher":{"@id":"https://dreierlabs.com/#org"}},
+    {"@type":"WebApplication","@id":"https://bittensor-labs.com/#app","name":"Bittensor-Labs","url":"https://bittensor-labs.com/","description":"Open dashboard for the Bittensor network: TAO price and charts, next halving, subnet rankings, validators, supply and network stats. Data may be delayed (free-tier APIs).","applicationCategory":"FinanceApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"dateCreated":"2025-11-03","isPartOf":{"@id":"https://bittensor-labs.com/#site"},"publisher":{"@id":"https://dreierlabs.com/#org"}},
     {"@type":"Organization","@id":"https://dreierlabs.com/#org","name":"Dreier Labs","url":"https://dreierlabs.com/"}
   ]}
   </script>
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Bittensor-Labs" />
   <meta property="og:title" content="Bittensor-Labs: TAO Price, Halving and Subnet Dashboard" />
-  <meta property="og:description" content="Open dashboard for the Bittensor network: TAO price, halving countdown, subnet rankings, validators, supply and network stats." />
+  <meta property="og:description" content="Open dashboard for the Bittensor network: TAO price, next halving, subnet rankings, validators, supply and network stats." />
   <meta property="og:url" content="https://bittensor-labs.com/" />
   <meta property="og:image" content="https://bittensor-labs.com/assets/og.png" />
   <meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
@@ -34,7 +34,7 @@
   <link rel="preload" href="style.css?v=16.19" as="style" />
   <link rel="stylesheet" href="style.css?v=16.19" />
   <link rel="stylesheet" href="market-conditions.css" />
-  <link rel="stylesheet" href="ui.css?v=22" />
+  <link rel="stylesheet" href="ui.css?v=23" />
   <noscript><style>.terminal-boot{display:none!important}</style></noscript>
   <!-- Terminal font for max supply badge --><link rel="stylesheet" href="fonts/fonts.css">
   <script src="vendor/luxon.min.js" defer></script>
@@ -155,7 +155,7 @@
     <span class="cx-eyebrow">The incentive layer, live <span id="cx-block"></span></span>
     <h1 id="cx-headline">The Bittensor network, live.</h1>
     <p class="cx-lede" id="cx-lede">One map of the Bittensor network: where emission flows, what TAO trades at, and how far the next halving is.</p>
-    <p class="cx-lede cx-lede-2">Independent project, not affiliated with Opentensor. Price, halving countdown, subnet rankings, validators and supply in one view. Data may be delayed (free-tier APIs). Not financial advice.</p>
+    <p class="cx-lede cx-lede-2">Independent project, not affiliated with Opentensor. Price, next halving, subnet rankings, validators and supply in one view. Data may be delayed (free-tier APIs). Not financial advice.</p>
     <div class="cx-tiles">
       <div class="cx-tile"><span class="cx-tile-label">TAO price</span><span class="cx-tile-value" id="cx-price">—</span><span class="cx-tile-sub" id="cx-change">—</span></div>
       <div class="cx-tile"><span class="cx-tile-label">Next halving</span><span class="cx-tile-value cx-orange" id="cx-halving-pct">—</span><span class="cx-tile-sub" id="cx-halving-sub">—</span></div>
@@ -1179,18 +1179,19 @@ EDS (economic): who owns the tokens. Higher = broader ownership.">i</span>
         </div>
         <div class="source-item" style="grid-column: 3; grid-row: 2;">
           <span class="source-label">BTC, ETH, SOL</span>
-          <a href="https://coinmetrics.io/community-network-data/" target="_blank" rel="noopener">Coin Metrics</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>)
+          <a href="https://coinmetrics.io/community-network-data/" target="_blank" rel="noopener">Coin Metrics</a>
+          <a class="i18n-skip" href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>
         </div>
         <div class="source-item" style="grid-column: 4; grid-row: 2;">
           <span class="source-label">Source Code</span>
           <a href="https://github.com/maxim91136/bittensor-labs" target="_blank" rel="noopener">GitHub Repository</a>
         </div>
         <div class="source-item" style="grid-column: 1; grid-row: 3;">
-          <span class="source-label">My Reddit</span>
+          <span class="source-label">Reddit</span>
           <a href="https://www.reddit.com/user/WrongdoerSweet3851" target="_blank" rel="noopener">u/WrongdoerSweet3851</a>
         </div>
         <div class="source-item" style="grid-column: 2; grid-row: 3;">
-          <span class="source-label">My Discord</span>
+          <span class="source-label">Discord</span>
           <a href="https://discord.com/users/stormfmp" target="_blank" rel="noopener">STRM1109</a>
         </div>
         <div class="source-item source-item-wide" style="grid-column: 1 / -1; grid-row: 4;">
@@ -1198,7 +1199,7 @@ EDS (economic): who owns the tokens. Higher = broader ownership.">i</span>
           <span class="disclaimer-text">
             This dashboard is an unofficial, community-run project for informational purposes only and is not affiliated with, endorsed by, or certified by the Opentensor Foundation.
             <br><br>
-            Primary data sources are on-chain values read from the protocol's API (via our `/api/network`). For price and supplementary supply metrics we use third-party providers (e.g., Taostats, CoinGecko) as fallbacks where necessary. Data may be delayed or limited by third-party rate limits or network conditions and should not be relied on for real-time trading.
+            Network values are read from the Bittensor blockchain (/api/network). Price and supply come from third-party providers (Taostats, with CoinGecko as backup). Data may be delayed or limited by third-party rate limits or network conditions and should not be relied on for real-time trading.
               <br><br>
               Fear & Greed Index and global market metrics are sourced from CoinMarketCap. wTAO DEX trading data (Uniswap, etc.) is provided by DexScreener. When the stored price is older than 15 minutes, the price comes from the wTAO/USDC pool on Uniswap, read from the Ethereum blockchain.
             <br><br>
@@ -1206,7 +1207,7 @@ EDS (economic): who owns the tokens. Higher = broader ownership.">i</span>
             <br><br>
             All data is provided "as-is" without warranty of any kind; the authors disclaim any liability for losses arising from use of this site.
             <br><br>
-            We use Cloudflare to improve security and performance; we do not collect or store personal user data unless you explicitly provide it.
+            The site is delivered by Cloudflare for security and speed. It does not collect or store personal data unless you explicitly provide it.
             <br><br>
             “Bittensor”, “TAO” and other asset names are trademarks of their respective owners and are used here for identification only.
           </span>
@@ -1230,7 +1231,7 @@ EDS (economic): who owns the tokens. Higher = broader ownership.">i</span>
     </div>
   </div>
   <noscript>
-    <p class="laien-noscript"><strong>JavaScript is off.</strong> The live numbers (price, charts, halving countdown, subnets) are loaded by a script and cannot appear without it. Please enable JavaScript or reload the page.</p>
+    <p class="laien-noscript"><strong>JavaScript is off.</strong> The live numbers (price, charts, next halving, subnets) are loaded by a script and cannot appear without it. Please enable JavaScript or reload the page.</p>
   </noscript>
 </section>
 
@@ -1238,10 +1239,10 @@ EDS (economic): who owns the tokens. Higher = broader ownership.">i</span>
 <section id="whatsnew" class="whatsnew" aria-labelledby="whatsnewH">
   <h2 id="whatsnewH">What's new</h2>
   <ul>
-      <li><time datetime="2026-12-23">2026-12-23</time> <strong><a href="race/"><span lang="en">The race of the subnets, the next halving</span><span lang="de">Das Rennen der Subnets, das nächste Halving</span></a></strong> <span><span lang="en">Two new pages: /race/ plays the top 10 by daily emission day by day, /halving/ shows the projected date, all steps and the calculation. Every subnet page now has a history, and all of them exist in German under /de/.</span><span lang="de">Zwei neue Seiten: /de/race/ spielt die Top 10 nach täglicher Emission Tag für Tag ab, /de/halving/ zeigt den voraussichtlichen Termin, alle Stufen und den Rechenweg. Jede Subnetz-Seite hat jetzt einen Verlauf, alle gibt es auch auf Deutsch unter /de/.</span></span></li>
-      <li><time datetime="2026-12-20">2026-12-20</time> <strong><a href="subnet/4"><span lang="en">Subnet moves of the week</span><span lang="de">Subnetz-Bewegungen der Woche</span></a></strong> <span><span lang="en">New in the top 10: SN4; SN35 TTedu (was #1) no longer receives emission. Corrected on 23 December: places of subnets without emission are no longer counted as ranks.</span><span lang="de">Neu in den Top 10: SN4; SN35 TTedu (war #1) bekommt keine Emission mehr. Korrigiert am 23. Dezember: Plätze von Subnetzen ohne Emission zählen nicht mehr als Rang.</span></span></li>
-      <li><time datetime="2026-12-14">2026-12-14</time> <strong><a href="subnet/135"><span lang="en">Subnet moves of the week</span><span lang="de">Subnetz-Bewegungen der Woche</span></a></strong> <span><span lang="en">New in the top 10: SN135; left the top 10: SN84. Corrected on 23 December: places of subnets without emission are no longer counted as ranks.</span><span lang="de">Neu in den Top 10: SN135; aus den Top 10 gefallen: SN84. Korrigiert am 23. Dezember: Plätze von Subnetzen ohne Emission zählen nicht mehr als Rang.</span></span></li>
-      <li><time datetime="2026-12-10">2026-12-10</time> <strong><a href="subnet/"><span lang="en">Short pages for every subnet</span><span lang="de">Kurzseiten für jedes Subnetz</span></a></strong> <span><span lang="en">Each subnet now has its own page at /subnet/&lt;number&gt; with rank, emission and the time of the data; the list is at /subnet/.</span><span lang="de">Jedes Subnetz hat jetzt eine eigene Seite unter /subnet/&lt;Nummer&gt; mit Rang, Emission und Datenzeit; die Liste steht unter /subnet/.</span></span></li>
+      <li><time datetime="2026-12-23">2026-12-23</time> <strong><a href="race/"><span lang="en">The race of the subnets, the next halving</span><span lang="de">Das Rennen der Subnets, das nächste Halving</span></a></strong> <span><span lang="en">Two new pages: /race/ plays the top 10 by daily emission day by day, /halving/ shows the projected date, all steps and the calculation. Every subnet page now has a history, and all of them exist in German under /de/.</span><span lang="de">Zwei neue Seiten: /de/race/ spielt die Top 10 nach täglicher Emission Tag für Tag ab, /de/halving/ zeigt den voraussichtlichen Termin, alle Stufen und den Rechenweg. Jede Subnet-Seite hat jetzt einen Verlauf, alle gibt es auch auf Deutsch unter /de/.</span></span></li>
+      <li><time datetime="2026-12-20">2026-12-20</time> <strong><a href="subnet/4"><span lang="en">Subnet moves of the week</span><span lang="de">Subnet-Bewegungen der Woche</span></a></strong> <span><span lang="en">New in the top 10: SN4; SN35 TTedu (was #1) no longer receives emission. Corrected on 23 December: places of subnets without emission are no longer counted as ranks.</span><span lang="de">Neu in den Top 10: SN4; SN35 TTedu (war #1) bekommt keine Emission mehr. Korrigiert am 23. Dezember: Plätze von Subnets ohne Emission zählen nicht mehr als Rang.</span></span></li>
+      <li><time datetime="2026-12-14">2026-12-14</time> <strong><a href="subnet/135"><span lang="en">Subnet moves of the week</span><span lang="de">Subnet-Bewegungen der Woche</span></a></strong> <span><span lang="en">New in the top 10: SN135; left the top 10: SN84. Corrected on 23 December: places of subnets without emission are no longer counted as ranks.</span><span lang="de">Neu in den Top 10: SN135; aus den Top 10 gefallen: SN84. Korrigiert am 23. Dezember: Plätze von Subnets ohne Emission zählen nicht mehr als Rang.</span></span></li>
+      <li><time datetime="2026-12-10">2026-12-10</time> <strong><a href="subnet/"><span lang="en">Short pages for every subnet</span><span lang="de">Kurzseiten für jedes Subnet</span></a></strong> <span><span lang="en">Each subnet now has its own page at /subnet/&lt;number&gt; with rank, emission and the time of the data; the list is at /subnet/.</span><span lang="de">Jedes Subnet hat jetzt eine eigene Seite unter /subnet/&lt;Nummer&gt; mit Rang, Emission und Datenzeit; die Liste steht unter /subnet/.</span></span></li>
       <li><time datetime="2026-12-07">2026-12-07</time> <strong><span lang="en">v0.9.5: one grid, one rhythm</span><span lang="de">v0.9.5: ein Raster, ein Rhythmus</span></strong> <span><span lang="en">Price chart stays open; everything below is a collapsible card, closed by default.</span><span lang="de">Der Kurs-Chart bleibt offen; alles darunter sind einklappbare Karten, standardmäßig geschlossen.</span></span></li>
   </ul>
   <p><a href="feed.xml" type="application/atom+xml">Feed (Atom)</a> · <span>no account, no tracking</span></p>
