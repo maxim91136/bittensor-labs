@@ -10,7 +10,7 @@ test('the CSP allows only own scripts and the page needs nothing else', () => {
   const csp = read('_headers').match(/Content-Security-Policy: (.*)/)[1];
   assert.match(csp, /script-src 'self';/);
   const html = read('index.html');
-  const inline = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)]
+  const inline = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script[^>]*>/gi)]
     .filter(m => !/\bsrc=/.test(m[1]) && !/application\/ld\+json/.test(m[1]) && m[2].trim());
   assert.deepEqual(inline.map(m => m[0].slice(0, 80)), []);
   assert.ok(!/<[^>]+\son(click|load|error|input|change)=/i.test(html), 'inline handlers in index.html');
