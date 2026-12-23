@@ -1008,3 +1008,61 @@ html #topSubnetsCard .champion-medal-icon { width: 1.25em; height: 1.25em; }
   html .dev-repo-name { max-width: none !important; width: auto !important; overflow: visible !important; }
   html .dev-repo-bar-container { grid-column: 1 / -1; grid-row: 2; width: 100% !important; }
 }
+
+/* ==========================================================================
+   Light mode (0.9.7): one palette from the tokens. Legacy rules painted a grey
+   page, left half of the cards grey and kept white text from the dark mode.
+   ========================================================================== */
+html body.light-bg { --lg-amber: #a16207; --lg-orange: #c2410c; --lg-violet: #7c3aed; background: var(--r-bg) !important; background-image: none !important; }
+html body.light-bg .site-header, html body.light-bg header.site-header.light-bg { background: var(--r-header) !important; }
+html body.light-bg .site-footer, html body.light-bg footer { background: transparent !important; color: var(--r-text-2) !important; }
+html body.light-bg .exp-badge { color: var(--lg-orange) !important; }
+html body.light-bg .site-footer a { color: var(--r-sky-soft) !important; }
+html body.light-bg .site-footer :is(p, span) { color: var(--r-text-2) !important; -webkit-text-fill-color: currentColor !important; opacity: 1 !important; }
+html body.light-bg :is(.dashboard-card, .market-conditions-card, .disclaimer-card, .card-learn-more) { background: var(--r-surface) !important; background-image: none !important; border: 1px solid var(--r-border) !important; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important; }
+html body.light-bg .dashboard-card :is(table, thead, tbody, tr, .pressure-table-wrapper, .validators-table-wrapper, .wallets-table-wrapper, [class*="table-wrapper"]) { background-color: transparent !important; }
+html body.light-bg .dashboard-card th { background: var(--r-subtle) !important; color: var(--r-text-2) !important; }
+html body.light-bg .dashboard-card :is(td, tr) { border-color: var(--r-border) !important; }
+html body.light-bg :is(.dev-repo-item, .bracket-item, .exp-column, .score-component, .metric-group, .dev-repo-row, .bracket-row) { background: var(--r-elevated) !important; }
+/* text levels */
+html body.light-bg :is(.dev-repo-name, .bracket-threshold, .subnet-name) { color: var(--r-text) !important; }
+html body.light-bg :is(.dev-section-title, .dev-repo-commits, .dev-github-link, .dev-metric-sub, .dev-update, .dev-repo-archived, .distribution-subtitle, .percentile-label, .bracket-count, .distribution-meta, .distribution-credit, .distribution-update, .leaderboard-update, .decentralization-update, .exp-update, .score-description, .subnet-id, td.pool-col, .mcap-usd, .ma-label, .metric-value-sub, .cx-small, .whatsnew h2, .whatsnew time, .whatsnew p, .whatsnew li a, .whatsnew li span, .hero figcaption) { color: var(--r-text-2) !important; opacity: 1 !important; }
+html body.light-bg .toggle-separator { color: var(--r-border-strong) !important; }
+/* states */
+html body.light-bg .dashboard-card :is(.positive, .rank-up, .flow-positive, .pressure-buying, .owner-healthy, .owner-healthy .owner-30d, .emission-healthy, .sn-id, .dev-metric-value, .dev-metric-trend, .percentile-value, td.stake-col, td.balance-col),
+html body.light-bg :is(.price-change-7d.positive, #athPill, #athPill span) { color: var(--r-green) !important; opacity: 1 !important; }
+html body.light-bg .dashboard-card :is(.negative, .rank-down, .flow-negative, .pressure-selling, .owner-aggressive, .owner-30d, .emission-critical),
+html body.light-bg :is(.price-change-7d.negative, #atlPill, #atlPill span) { color: var(--r-red) !important; opacity: 1 !important; }
+html body.light-bg .dashboard-card :is(.owner-healthy .owner-30d) { color: var(--r-green) !important; }
+html body.light-bg .dashboard-card :is(.emission-rising, .rank-col.top-rank, .fav-btn, .cx-trend.warn, .metric-context.moderate, .champion-first td, td.rank-col:is(tr:first-child > *), td.stake-col:is(tr:first-child > *), td.balance-col:is(tr:first-child > *)) { color: var(--lg-amber) !important; }
+html body.light-bg .dashboard-card :is(.emission-struggling, td.mcap-col, .rank-7d, .metric-context.low, .exp-badge) { color: var(--lg-orange) !important; }
+html body.light-bg .dashboard-card .mcap-col .mcap-usd { color: var(--r-text-2) !important; }
+html body.light-bg #newcomersCard :is(.sn-id, td.rank-col, .pro-text), html body.light-bg #hybridScore { color: var(--lg-violet) !important; }
+html body.light-bg #newcomersCard :is(.momentum-badge.rising) { color: #14532d !important; }
+html body.light-bg #newcomersCard :is(.momentum-badge.falling) { color: #7f1d1d !important; }
+html body.light-bg #newcomersCard .prospect-row td[colspan] { color: var(--lg-orange) !important; }
+html body.light-bg .score-rating.good { color: #3f6212 !important; }
+html body.light-bg :is(.cx-fng-value, .cx-fng-h-val):is(.cx-fng-xfear, .cx-fng-fear) { color: var(--r-red) !important; }
+html body.light-bg :is(.cx-proof-label, .taotensor-consent-title, .cx-learn-kicker, .cx-learn-play, .site-footer strong, #dl360-marke span) { color: var(--lg-orange) !important; -webkit-text-fill-color: currentColor !important; }
+html body.light-bg .disclaimer-card a { color: var(--r-green) !important; -webkit-text-fill-color: currentColor !important; }
+html body.light-bg #alphaPressureTable .expand-btn { background: var(--r-elevated) !important; border: 1px solid var(--r-border-strong) !important; color: var(--r-text) !important; }
+/* dark mode: the same small print was too dark to read */
+html :is(.dev-metric-sub, .dev-update, .distribution-meta, .distribution-credit, .distribution-credit span, .distribution-update, .whatsnew time) { color: var(--r-text-2) !important; opacity: 1 !important; }
+html body.light-bg :is(#marketConditionsCard .positive, #marketConditionsCard #marketSignal.positive, #marketConditionsCard .ma-change.positive) { color: var(--r-green) !important; }
+html body.light-bg #topSubnetsCard .rank-7d { color: var(--lg-orange) !important; opacity: 1 !important; }
+html body.light-bg #disclaimerCard a, html body.light-bg .disclaimer-card a { color: var(--r-green) !important; }
+html :is(#atlDate, #athDate, .owner-30d) { opacity: 1 !important; }
+html #newcomersCard .mcap-usd { color: var(--r-text-2) !important; }
+html body:not(.light-bg) #newcomersCard .sn-id, html body:not(.light-bg) #newcomersCard td.rank-col { color: #c084fc !important; }
+html body.light-bg .stat-card, html body.light-bg .stat-card.light-bg { background: var(--r-elevated) !important; border: 1px solid var(--r-border) !important; box-shadow: none !important; }
+html body.light-bg .info-badge, html body.light-bg .info-badge.light-bg { background: var(--r-elevated) !important; color: var(--r-text-2) !important; }
+html body.light-bg #disclaimerCard.disclaimer-card.light-bg .source-item a { color: var(--r-green) !important; -webkit-text-fill-color: currentColor !important; }
+@media (max-width: 900px) { html body.light-bg .dashboard-card :is(table) td:is(:first-child, [colspan]):not(.pro-overlay-cell) { background-color: var(--r-surface) !important; } }
+html body.light-bg #marketSignal .metric-value[style*="22"], html body.light-bg #marketSignal .metric-value { filter: saturate(1.1) brightness(0.86); }
+html body.light-bg .price-pill.light-bg { border: 0 !important; }
+html body.light-bg :is(.whitepaper-btn, #refresh-indicator, .pill-currency-toggle) { background: transparent !important; }
+@media (max-width: 560px) { html body.light-bg #soundToggleBtn.light-bg, html body.light-bg .whitepaper-btn.light-bg { display: none !important; } }
+html body.light-bg .site-header .price-pill.light-bg:is(.price-up, .price-down, .price-neutral, *) { background: transparent !important; box-shadow: none !important; }
+html body.light-bg .site-header .price-pill::before, html body.light-bg .site-header .price-pill::after { display: none !important; }
+html body.light-bg .site-header .whitepaper-btn.light-bg { border: 0 !important; color: var(--r-text-2) !important; }
+html body.light-bg .site-header .whitepaper-btn svg, html body.light-bg .site-header .whitepaper-btn svg * { fill: currentColor !important; }

@@ -1,6 +1,8 @@
 // ===== Decentralization Score History Chart Module =====
 // Displays historical Network Decentralization Score trends
 
+import { chartInk } from './chartInk.js';
+
 let _chartInstance = null;
 
 /**
@@ -16,6 +18,8 @@ export function createDecentralizationChart(history, days = 30) {
   }
 
   const ctx = canvas.getContext('2d');
+
+  const ink = chartInk();
 
   // Destroy existing chart
   if (_chartInstance) {
@@ -108,7 +112,7 @@ export function createDecentralizationChart(history, days = 30) {
           display: true,
           position: 'top',
           labels: {
-            color: 'rgba(255, 255, 255, 0.8)',
+            color: ink.text,
             font: {
               family: "'JetBrains Mono', 'Courier New', monospace",
               size: 11
@@ -147,11 +151,11 @@ export function createDecentralizationChart(history, days = 30) {
         x: {
           type: 'category',
           grid: {
-            color: 'rgba(255, 255, 255, 0.05)',
+            color: ink.grid,
             drawBorder: false
           },
           ticks: {
-            color: 'rgba(255, 255, 255, 0.6)',
+            color: ink.text,
             font: {
               family: "'JetBrains Mono', monospace",
               size: 10
@@ -166,11 +170,11 @@ export function createDecentralizationChart(history, days = 30) {
           min: 0,
           max: 100,
           grid: {
-            color: 'rgba(255, 255, 255, 0.05)',
+            color: ink.grid,
             drawBorder: false
           },
           ticks: {
-            color: 'rgba(255, 255, 255, 0.6)',
+            color: ink.text,
             font: {
               family: "'JetBrains Mono', monospace",
               size: 10
@@ -182,7 +186,7 @@ export function createDecentralizationChart(history, days = 30) {
           title: {
             display: true,
             text: 'Dreier TAO Score',
-            color: 'rgba(255, 255, 255, 0.7)',
+            color: ink.text,
             font: {
               family: "'JetBrains Mono', monospace",
               size: 11,

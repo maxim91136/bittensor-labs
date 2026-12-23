@@ -20,6 +20,8 @@ All notable changes to this project will be documented in this file.
 - **Data time**: rankings and prices show the time of the source, not the time of the request.
 - **TAO distribution**: the number of all wallets is marked as an assumption when the source gives no total.
 - **Subnet count and subnet pages**: the root network is not counted as a subnet; a subnet without emission has no rank; times are readable.
+- **Light mode**: white text on light grey, half of the cards grey and half white, invisible chart axes. One palette now, colours only in the stylesheet, charts are repainted when the mode is switched.
+- **Missing preview image** in the Tensor Law card is no longer requested.
 - **Phones**: Fear & Greed and Market Conditions no longer overlap, tables fit the screen.
 ### Changed
 - **Projection model 1.1**: seven days are measured by time, only subnets with emission in the newest snapshot take part, the root network stays out. Weights unchanged.
