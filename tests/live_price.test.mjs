@@ -47,5 +47,12 @@ test('live_price: one source may fail, both failing is an error, a full answer i
     globalThis.caches = { default: { match: async k => store.get(k.url)?.clone(), put: async (k, v) => { store.set(k.url, v); } } };
     await run(node, XML);
     assert.deepEqual((await run(null, null))[1], both, 'answered from the cache');
+    const now = Date.now;
+    const later = async ms => { Date.now = () => NOW + ms; store.delete('https://live-price.cache/v3'); return (await run(429, XML))[1]; };
+    try {
+      const kept = await later(10 * 60000);
+      assert.deepEqual([kept.price, kept.last_updated], [150, both.last_updated], 'the last block counts with its own time');
+      assert.equal((await later(16 * 60000)).price, null, 'but not for longer than a quarter of an hour');
+    } finally { Date.now = now; }
   } finally { globalThis.fetch = real; console.warn = warn; delete globalThis.caches; }
 });

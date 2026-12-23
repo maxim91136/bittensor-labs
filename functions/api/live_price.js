@@ -5,6 +5,7 @@ const NODE = 'https://ethereum-rpc.publicnode.com'; // free, no key; its terms a
 const ECB = 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml';
 const SLOT0 = '0x3850c7bd';
 const DAY = 86400000;
+const KEEP = 15 * 60000; // how old a block may be when the node turns the next request down
 
 /** Price and block time from the answers to slot0() and the latest block, or null. */
 export function poolPrice(answers) {
@@ -30,14 +31,12 @@ export function ecbRate(xml) {
   return day && rate > 0 ? { rate, day } : null;
 }
 
-const dbg = [];
 async function load(url, read, init = {}) {
   try {
     const res = await fetch(url, { ...init, signal: globalThis.AbortSignal.timeout(5000) });
-    dbg.push(new URL(url).hostname + ' ' + res.status + ' ' + (res.ok ? '' : (await res.clone().text()).slice(0, 120)));
     if (!res.ok) console.warn(`live_price: ${new URL(url).hostname} answered ${res.status}`);
     return res.ok ? await read(res) : null;
-  } catch (e) { dbg.push(String(e)); return null; }
+  } catch { return null; }
 }
 
 function fromChain() {
@@ -45,32 +44,37 @@ function fromChain() {
     { jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: POOL, data: SLOT0 }, 'latest'] },
     { jsonrpc: '2.0', id: 2, method: 'eth_getBlockByNumber', params: ['latest', false] }
   ]);
-  return load(NODE, async r => { const t = await r.text(); dbg.push(t.length > 3000 ? 'long' : t.slice(0, 200)); return poolPrice(JSON.parse(t)); }, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+  return load(NODE, async r => poolPrice(await r.json()), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
 }
 
 export async function onRequestGet(context) {
   const cache = globalThis.caches?.default;
-  const key = new Request('https://live-price.cache/dbg');
+  const key = new Request('https://live-price.cache/v3');
+  const lastKey = new Request('https://live-price.cache/last-block');
   const hit = await cache?.match(key);
   if (hit) return hit;
 
-  const [chain, eur, stored] = await Promise.all([
+  const [fresh, eur, stored] = await Promise.all([
     fromChain(),
     load(ECB, async r => ecbRate(await r.text())),
     context.env?.METRICS_KV?.get('price_history', 'json').catch(() => null)
   ]);
+  // The free node turns down about every second request. The last block read then still counts, with its own time.
+  const last = fresh ? null : await (await cache?.match(lastKey))?.json();
+  const chain = fresh ?? (last && Date.now() - last.time < KEEP ? last : null);
   const body = {
     price: chain?.price ?? null,
     change24h: chain ? dayChange(chain.price, chain.time, stored?.data?.['3']) : null,
     last_updated: chain ? new Date(chain.time).toISOString() : null,
     _source: 'Uniswap (wTAO)',
     usd_per_eur: eur?.rate ?? null,
-    eur_day: eur?.day ?? null, dbg: dbg.splice(0)
+    eur_day: eur?.day ?? null
   };
   const res = new Response(JSON.stringify(body), {
     status: chain || eur ? 200 : 502,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=5' }
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=${fresh ? 60 : 15}` }
   });
-  if (cache && chain && eur) context.waitUntil(cache.put(key, res.clone()));
+  if (cache && fresh) context.waitUntil(cache.put(lastKey, new Response(JSON.stringify(fresh), { headers: { 'Cache-Control': `public, max-age=${KEEP / 1000}` } })));
+  if (cache && res.ok) context.waitUntil(cache.put(key, res.clone()));
   return res;
 }
