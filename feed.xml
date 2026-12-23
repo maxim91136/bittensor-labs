@@ -4,7 +4,14 @@
   <link href="https://bittensor-labs.com/feed.xml" rel="self"/>
   <link href="https://bittensor-labs.com/"/>
   <id>https://bittensor-labs.com/</id>
-  <updated>2026-12-20T00:00:00Z</updated>
+  <updated>2026-12-23T00:00:00Z</updated>
+  <entry>
+    <title>The race of the subnets, the next halving</title>
+    <link href="https://bittensor-labs.com/race/"/>
+    <id>https://bittensor-labs.com/race/#2026-12-23-594173</id>
+    <updated>2026-12-23T00:00:00Z</updated>
+    <summary>Two new pages: /race/ plays the top 10 by daily emission day by day, /halving/ shows the projected date, all steps and the calculation. Every subnet page now has a history, and all of them exist in German under /de/.</summary>
+  </entry>
   <entry>
     <title>Subnet moves of the week</title>
     <link href="https://bittensor-labs.com/subnet/4"/>
