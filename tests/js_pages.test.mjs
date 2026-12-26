@@ -123,3 +123,9 @@ test('pageLinks: links to the pages follow the language at the moment of use', a
     b.document.dispatchEvent({ type: 'click', target: {} });
   } finally { b.restore(); }
 });
+
+test('pages.css: the stage keeps the stacking of the bars to itself, so they stay below the sticky header', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('../pages/pages.css', import.meta.url), 'utf8');
+  assert.match(css, /^\.stage \{[^}]*isolation: isolate/m);
+});

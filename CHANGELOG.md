@@ -7,6 +7,9 @@ All notable changes to this project will be documented in this file.
 ### Added
 - Daily backup of the measured series outside Cloudflare, with reading back after every run.
 
+### Fixed
+- `/race/`: the bars no longer slide over the header while scrolling.
+
 ### Changed
 - **Dreier TAO Score**: the own network decentralization model (wallets, validators, subnets) and its experimental 2.0 version now carry the name Dreier TAO Score (German: Dreier-TAO-Score), so it is not confused with other decentralization scores. Formula and numbers unchanged.
 - **Owner Sell Ratio** replaces the label "Owner Dump Score" (same value: owner outflow / owner take); the Talent Scouting warning is now the "Underdog Trust Filter".
