@@ -75,7 +75,7 @@ export function shell({ lang, path, title, description, body, script = null, dat
 ${index ? `<link rel="canonical" href="${esc(self)}">
 <link rel="alternate" hreflang="en" href="${esc(SITE + path)}"><link rel="alternate" hreflang="de" href="${esc(`${SITE}/de${path}`)}"><link rel="alternate" hreflang="x-default" href="${esc(SITE + path)}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Bittensor-Labs"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(self)}"><meta property="og:image" content="${SITE}/assets/og.png"><meta name="twitter:card" content="summary_large_image">` : '<meta name="robots" content="noindex">'}
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/pages/pages.css?v=3"><script src="/pages/pages.js?v=1"></script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/pages/pages.css?v=4"><script src="/pages/pages.js?v=1"></script>
 ${jsonld ? `<script type="application/ld+json">${json(jsonld)}</script>` : ''}</head><body>
 <a class="skip" href="#main">${de ? 'Zum Inhalt' : 'Skip to content'}</a>
 <header class="top"><div class="wrap"><a class="mark" href="/"><b aria-hidden="true">τ</b>bittensor-labs</a><nav aria-label="${de ? 'Bereiche' : 'Sections'}">${nav}</nav>
