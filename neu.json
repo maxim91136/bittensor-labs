@@ -3,6 +3,14 @@
   "title": "Bittensor-Labs: What's new",
   "entries": [
     {
+      "date": "2026-12-27",
+      "title": "Subnet moves of the week",
+      "title_de": "Subnet-Bewegungen der Woche",
+      "text": "SN139 Tisney rose 38 places to #94; SN12 Horde fell 49 places to #107; new in the top 10: SN35, SN141, SN140; left the top 10: SN26, SN4, SN113.",
+      "text_de": "SN139 Tisney stieg um 38 Plätze auf #94; SN12 Horde fiel um 49 Plätze auf #107; neu in den Top 10: SN35, SN141, SN140; aus den Top 10 gefallen: SN26, SN4, SN113.",
+      "link": "https://bittensor-labs.com/subnet/139"
+    },
+    {
       "date": "2026-12-23",
       "title": "The race of the subnets, the next halving",
       "text": "Two new pages: /race/ plays the top 10 by daily emission day by day, /halving/ shows the projected date, all steps and the calculation. Every subnet page now has a history, and all of them exist in German under /de/.",
