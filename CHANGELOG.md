@@ -605,7 +605,7 @@ Version reset to 0.9: new interface, design still being refined before 1.0.
 - **Pre-Halving Throttling**: Automatic switch to 7d MA at 7 days before halving
   - Terminal approach threshold: 30d → 7d
   - Provides symmetry with post-halving GPS Stage 1 (7d stabilization)
-  - Empirically validated: Halving #1 showed 7d achieved perfect accuracy
+  - Empirically validated: Halving #1 showed 7d was right to the minute
 
 ### Technical
 - Modified terminal approach threshold in `fetch_network.py` (lines 639, 659)
@@ -627,7 +627,7 @@ Version reset to 0.9: new interface, design still being refined before 1.0.
   - Example calculation showing 7193.74 → 3596.87 τ/day
   - GPS stages documentation (3 stages with transitions)
   - Transparency metadata explanation
-  - Results section showcasing 100% accuracy
+  - Results section showcasing the call to the minute
 
 - **CHANGELOG.md**: Comprehensive v1.0.0-rc.33 entry
   - World's First Doug's Cheat implementation section
@@ -648,7 +648,7 @@ Version reset to 0.9: new interface, design still being refined before 1.0.
 
 ## v1.0.0-rc.33 (2025-12-15)
 ### 🎯 World's First: Doug's Cheat Implementation
-**Halving #1 Accuracy: 100% (0 seconds error) - Predicted 13:31 UTC, occurred 13:31 UTC**
+**Halving #1: right to the minute - predicted 13:31 UTC, occurred 13:31 UTC**
 
 Major breakthrough in halving projection methodology - world's first implementation of "Doug's Cheat":
 
@@ -740,7 +740,7 @@ None - fully backwards compatible
 
 ### Notes
 - **First-of-its-kind**: World's first Doug's Cheat implementation for halving projections
-- **100% Accuracy**: Halving #1 predicted to the exact second (13:31 UTC)
+- **To the minute**: Halving #1 predicted to the minute (13:31 UTC)
 - **Auto-Transitioning**: GPS stages advance automatically as time passes
 - **Future-Proof**: Works for all future halvings with measured pre-halving data
 - See `docs/HALVING_ESTIMATES.md` for complete technical documentation
