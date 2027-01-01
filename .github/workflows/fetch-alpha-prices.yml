@@ -42,3 +42,11 @@ jobs:
           CF_METRICS_NAMESPACE_ID: ${{ secrets.CF_METRICS_NAMESPACE_ID }}
           NETWORK: finney
         run: python .github/scripts/fetch_alpha_prices.py
+
+      - name: Fail run if Cloudflare rejects the token
+        if: always()
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_METRICS_NAMESPACE_ID: ${{ secrets.CF_METRICS_NAMESPACE_ID }}
+        run: python3 .github/scripts/kv_check.py

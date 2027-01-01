@@ -1067,3 +1067,7 @@ html .sn-link:hover, html .sn-link:focus-visible { text-decoration: underline; t
   html #marketConditionsCard .metric-value,
   html #marketConditionsCard .metric-value-main { font-size: 20px !important; letter-spacing: 0 !important; }
 }
+
+/* Hinweis bei veralteten Daten (js/modules/staleNotice.js) */
+.stale-notice { box-sizing: border-box; width: min(1184px, 100% - 32px); margin: 16px auto 0; padding: 12px 16px; border: 1px solid #d97706; border-radius: 10px; background: rgba(217,119,6,0.12); color: var(--text); font-size: 0.95rem; line-height: 1.45; text-align: center; }
+html:not([lang="de"]) .stale-notice [lang="de"], html[lang="de"] .stale-notice [lang="en"] { display: none; }
