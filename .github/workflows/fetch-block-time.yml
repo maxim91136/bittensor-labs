@@ -66,3 +66,11 @@ jobs:
 
           echo ""
           echo "✅ Block time data uploaded to KV"
+
+      - name: Fail run if Cloudflare rejects the token
+        if: always()
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_METRICS_NAMESPACE_ID: ${{ secrets.CF_METRICS_NAMESPACE_ID }}
+        run: python3 .github/scripts/kv_check.py

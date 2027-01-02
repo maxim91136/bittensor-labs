@@ -6,8 +6,10 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 - Daily backup of the measured series outside Cloudflare, with reading back after every run.
+- A notice on the start page when data is older than usual.
 
 ### Fixed
+- Data runs now fail visibly when Cloudflare rejects the access token.
 - `/race/`: the bars no longer slide over the header while scrolling.
 
 ### Changed
