@@ -846,6 +846,8 @@ html:not([lang="de"]) .whatsnew [lang="de"], html[lang="de"] .whatsnew [lang="en
   font-size: 13px; font-weight: 600; color: #1a0f05; text-decoration: none;
 }
 .cx-proof-btn:hover { background: #fdba74; border-color: #fdba74; }
+/* style.css colours every a:visited and a:hover green; keep the dark text readable on orange */
+a.cx-proof-btn:is(:link, :visited, :hover) { color: #1a0f05; text-decoration: none; }
 @media (max-width: 700px) {
   .cx-proof-inner { border-radius: 16px; padding: 13px; }
   .cx-proof-links { width: 100%; }
